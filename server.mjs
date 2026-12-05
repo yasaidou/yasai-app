@@ -1,0 +1,259 @@
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import crypto from 'node:crypto';
+
+const root = fileURLToPath(new URL('./public/', import.meta.url));
+const port = Number(process.env.PORT || 3000);
+const databaseUrl = process.env.DATABASE_URL || '';
+const supabaseUrl = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
+const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const bucket = process.env.SUPABASE_STORAGE_BUCKET || 'board-photos';
+
+let pool = null;
+const memory = { harvest: [], posts: [], comments: [] };
+
+async function initDb() {
+  if (!databaseUrl) {
+    console.warn('DATABASE_URL is not set; using in-memory storage (local test only).');
+    return;
+  }
+  const { default: pg } = await import('pg');
+  pool = new pg.Pool({
+    connectionString: databaseUrl,
+    ssl: databaseUrl.includes('supabase') ? { rejectUnauthorized: false } : undefined,
+    max: 5,
+  });
+  await pool.query(`
+    create table if not exists harvest_reports (
+      id bigserial primary key,
+      device_id text not null,
+      prefecture text not null default '',
+      city text not null default '',
+      lat double precision,
+      lng double precision,
+      crop text not null,
+      year int not null,
+      season text not null check (season in ('spring','autumn')),
+      result text not null check (result in ('good','normal','bad')),
+      created_at timestamptz not null default now(),
+      updated_at timestamptz not null default now(),
+      unique(device_id, crop, year, season)
+    );
+    create table if not exists board_posts (
+      id bigserial primary key,
+      device_id text not null default '',
+      nickname text not null default '',
+      prefecture text not null default '',
+      city text not null default '',
+      lat double precision,
+      lng double precision,
+      body text not null,
+      animal text check (animal in ('bear','boar')),
+      photo_url text,
+      created_at timestamptz not null default now()
+    );
+    create table if not exists board_comments (
+      id bigserial primary key,
+      post_id bigint not null references board_posts(id) on delete cascade,
+      device_id text not null default '',
+      nickname text not null default '',
+      prefecture text not null default '',
+      city text not null default '',
+      body text not null,
+      photo_url text,
+      created_at timestamptz not null default now()
+    );
+    create index if not exists harvest_reports_geo_idx on harvest_reports(lat,lng);
+    create index if not exists board_posts_geo_idx on board_posts(lat,lng,created_at desc);
+  `);
+}
+
+function sendJson(res, status, value) {
+  const body = JSON.stringify(value);
+  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+  res.end(body);
+}
+
+async function readJson(req) {
+  let body = '';
+  for await (const chunk of req) {
+    body += chunk;
+    if (body.length > 2_500_000) throw new Error('payload too large');
+  }
+  return body ? JSON.parse(body) : {};
+}
+
+function clean(value, max) {
+  return String(value ?? '').trim().slice(0, max);
+}
+function num(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+function distanceKm(aLat, aLng, bLat, bLng) {
+  if ([aLat,aLng,bLat,bLng].some(v => v === null || v === undefined)) return Infinity;
+  const rad = x => x * Math.PI / 180;
+  const dLat = rad(bLat-aLat), dLng = rad(bLng-aLng);
+  const h = Math.sin(dLat/2)**2 + Math.cos(rad(aLat))*Math.cos(rad(bLat))*Math.sin(dLng/2)**2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1-h));
+}
+function inRadius(row, lat, lng, radius) {
+  if (!radius || radius >= 10000) return true;
+  return distanceKm(lat, lng, row.lat, row.lng) <= radius;
+}
+
+async function uploadPhoto(dataUrl) {
+  if (!dataUrl) return null;
+  const match = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
+  if (!match) throw new Error('invalid photo');
+  const bytes = Buffer.from(match[2], 'base64');
+  if (bytes.length > 1_500_000) throw new Error('photo too large');
+  if (!supabaseUrl || !serviceKey) return dataUrl; // local/dev fallback; production should set Supabase env vars
+  const ext = match[1] === 'jpeg' ? 'jpg' : match[1];
+  const path = `${new Date().toISOString().slice(0,10)}/${crypto.randomUUID()}.${ext}`;
+  // Create bucket if needed (ignore "already exists" errors).
+  await fetch(`${supabaseUrl}/storage/v1/bucket`, {
+    method: 'POST',
+    headers: { apikey: serviceKey, authorization: `Bearer ${serviceKey}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ id: bucket, name: bucket, public: true }),
+  }).catch(() => {});
+  const response = await fetch(`${supabaseUrl}/storage/v1/object/${bucket}/${path}`, {
+    method: 'POST',
+    headers: {
+      apikey: serviceKey,
+      authorization: `Bearer ${serviceKey}`,
+      'content-type': `image/${match[1]}`,
+      'x-upsert': 'false',
+    },
+    body: bytes,
+  });
+  if (!response.ok) throw new Error(`photo upload failed: ${response.status}`);
+  return `${supabaseUrl}/storage/v1/object/public/${bucket}/${path}`;
+}
+
+async function getState(params) {
+  const lat = num(params.get('lat')), lng = num(params.get('lng'));
+  const radius = num(params.get('radius')) || 10;
+  const year = num(params.get('year')) || new Date().getFullYear();
+  let harvest, posts, comments;
+  if (pool) {
+    harvest = (await pool.query('select * from harvest_reports where year=$1 order by updated_at desc', [year])).rows;
+    posts = (await pool.query('select * from board_posts order by created_at desc limit 200')).rows;
+    comments = (await pool.query('select * from board_comments order by created_at asc limit 1000')).rows;
+  } else {
+    harvest = memory.harvest.filter(r => r.year === year);
+    posts = [...memory.posts].reverse();
+    comments = memory.comments;
+  }
+  harvest = harvest.filter(r => inRadius(r, lat, lng, radius));
+  posts = posts.filter(r => inRadius(r, lat, lng, radius)).slice(0, 100);
+  const postIds = new Set(posts.map(p => String(p.id)));
+  comments = comments.filter(c => postIds.has(String(c.post_id)));
+  return { harvest, posts, comments, serverTime: new Date().toISOString() };
+}
+
+async function createHarvest(input) {
+  const row = {
+    device_id: clean(input.deviceId, 80),
+    prefecture: clean(input.prefecture, 40),
+    city: clean(input.city, 60),
+    lat: num(input.lat), lng: num(input.lng),
+    crop: clean(input.crop, 40),
+    year: num(input.year) || new Date().getFullYear(),
+    season: input.season === 'autumn' ? 'autumn' : 'spring',
+    result: ['good','normal','bad'].includes(input.result) ? input.result : null,
+  };
+  if (!row.device_id || !row.crop || !row.result) throw new Error('missing harvest fields');
+  if (pool) {
+    const { rows } = await pool.query(`
+      insert into harvest_reports(device_id,prefecture,city,lat,lng,crop,year,season,result)
+      values($1,$2,$3,$4,$5,$6,$7,$8,$9)
+      on conflict(device_id,crop,year,season) do update set
+        prefecture=excluded.prefecture, city=excluded.city, lat=excluded.lat, lng=excluded.lng,
+        result=excluded.result, updated_at=now()
+      returning *`, [row.device_id,row.prefecture,row.city,row.lat,row.lng,row.crop,row.year,row.season,row.result]);
+    return rows[0];
+  }
+  const i = memory.harvest.findIndex(r => r.device_id===row.device_id && r.crop===row.crop && r.year===row.year && r.season===row.season);
+  const saved = { ...row, id: i >= 0 ? memory.harvest[i].id : Date.now(), updated_at: new Date().toISOString() };
+  if (i >= 0) memory.harvest[i] = saved; else memory.harvest.push(saved);
+  return saved;
+}
+
+async function createPost(input) {
+  const row = {
+    device_id: clean(input.deviceId, 80),
+    nickname: clean(input.nickname, 10),
+    prefecture: clean(input.prefecture, 40),
+    city: clean(input.city, 60),
+    lat: num(input.lat), lng: num(input.lng),
+    body: clean(input.body, 500),
+    animal: ['bear','boar'].includes(input.animal) ? input.animal : null,
+    photo_url: await uploadPhoto(input.photoDataUrl),
+  };
+  if (!row.body) throw new Error('body is required');
+  if (pool) {
+    const { rows } = await pool.query(`
+      insert into board_posts(device_id,nickname,prefecture,city,lat,lng,body,animal,photo_url)
+      values($1,$2,$3,$4,$5,$6,$7,$8,$9) returning *`,
+      [row.device_id,row.nickname,row.prefecture,row.city,row.lat,row.lng,row.body,row.animal,row.photo_url]);
+    return rows[0];
+  }
+  const saved = { ...row, id: Date.now(), created_at: new Date().toISOString() };
+  memory.posts.push(saved);
+  return saved;
+}
+
+async function createComment(postId, input) {
+  const row = {
+    post_id: postId,
+    device_id: clean(input.deviceId, 80),
+    nickname: clean(input.nickname, 10),
+    prefecture: clean(input.prefecture, 40),
+    city: clean(input.city, 60),
+    body: clean(input.body, 500),
+    photo_url: await uploadPhoto(input.photoDataUrl),
+  };
+  if (!row.body) throw new Error('body is required');
+  if (pool) {
+    const { rows } = await pool.query(`
+      insert into board_comments(post_id,device_id,nickname,prefecture,city,body,photo_url)
+      values($1,$2,$3,$4,$5,$6,$7) returning *`,
+      [row.post_id,row.device_id,row.nickname,row.prefecture,row.city,row.body,row.photo_url]);
+    return rows[0];
+  }
+  const saved = { ...row, id: Date.now()+Math.random(), created_at: new Date().toISOString() };
+  memory.comments.push(saved);
+  return saved;
+}
+
+const mime = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp', '.svg':'image/svg+xml' };
+
+const server = http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, `http://${req.headers.host}`);
+    if (url.pathname === '/healthz') return sendJson(res, 200, { ok: true });
+    if (url.pathname === '/api/state' && req.method === 'GET') return sendJson(res, 200, await getState(url.searchParams));
+    if (url.pathname === '/api/harvest' && req.method === 'POST') return sendJson(res, 201, await createHarvest(await readJson(req)));
+    if (url.pathname === '/api/board' && req.method === 'POST') return sendJson(res, 201, await createPost(await readJson(req)));
+    const commentMatch = /^\/api\/board\/(\d+)\/comments$/.exec(url.pathname);
+    if (commentMatch && req.method === 'POST') return sendJson(res, 201, await createComment(Number(commentMatch[1]), await readJson(req)));
+    if (url.pathname.startsWith('/api/')) return sendJson(res, 404, { error: 'not found' });
+
+    const requested = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
+    const safe = normalize(requested).replace(/^(\.\.[/\\])+/, '');
+    const file = join(root, safe);
+    if (!file.startsWith(root)) return sendJson(res, 403, { error: 'forbidden' });
+    const data = await readFile(file);
+    res.writeHead(200, { 'content-type': mime[extname(file)] || 'application/octet-stream', 'cache-control': 'public, max-age=300' });
+    res.end(data);
+  } catch (error) {
+    console.error(error);
+    sendJson(res, error.code === 'ENOENT' ? 404 : 400, { error: error.message || 'error' });
+  }
+});
+
+await initDb();
+server.listen(port, () => console.log(`yasai app listening on ${port}`));

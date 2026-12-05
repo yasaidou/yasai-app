@@ -1,0 +1,1 @@
+{"dependencies":{"pg":"^8.13.1"},"engines":{"node":">=20"},"name":"yasai-harvest-app","private":true,"scripts":{"check":"node --check server.mjs","start":"node server.mjs"},"type":"module","version":"0.1.0"}
