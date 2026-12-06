@@ -23,6 +23,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
 .post img,.comment img{max-width:100%;border-radius:12px;margin-top:10px}.meta{color:var(--muted);font-size:15px}.comment{border-top:1px solid #eadfc8;padding:10px 0 0;margin-top:10px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{background:white;color:var(--ink);border:2px solid #cbb98f}.chips button.selected{background:#ffe1dd;border-color:var(--red)}
 .notice{background:#eef6e8;border:2px solid #b9d3a8;border-radius:14px;padding:12px}.hidden{display:none!important}
+.hero{display:flex;gap:14px;align-items:center}.hero img{width:200px;max-width:46%;height:auto;border-radius:16px;border:2px solid var(--line)}
 #map{height:300px;border:2px solid #cbb98f;border-radius:14px;margin:10px 0;background:#e8e2d2;z-index:0}
 .map-note{font-size:15px;color:var(--muted);margin:4px 0 0}
 @media(max-width:520px){h1{font-size:28px}.result button{padding:10px 4px}.pie{width:190px;height:190px}}
@@ -30,14 +31,21 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
 </head>
 <body>
 <main>
-  <h1>今年の野菜はどうだった？</h1>
-  <p>近所の畑の豊作・不作が、ひと目で分かります。登録はいりません。</p>
+  <div class="hero">
+    <img src="/hero.jpg" alt="畑で野菜を持つ親子">
+    <div>
+      <h1>今年の野菜はどうだった？</h1>
+      <p>近所の畑の豊作・不作が、ひと目で分かります。登録はいりません。</p>
+    </div>
+  </div>
+  <div id="commentNotice"></div>
   <div id="alerts"></div>
 
   <section class="card" aria-labelledby="areaTitle">
     <h2 id="areaTitle">エリア選択</h2>
     <div id="map" aria-label="選んだ地域の地図"></div>
     <p class="map-note" id="mapNote">地図が読み込めない時は、下の地域と広さだけでも使えます。</p>
+    <p class="small">作況マップ：選んだ野菜の報告がピンで出ます。<span style="color:#4c9a3f">●</span>豊作 <span style="color:#c9a227">●</span>平年並み <span style="color:#d84f35">●</span>不作</p>
     <label for="place">地域</label>
     <select id="place"></select>
     <label for="radius">広さ：<span id="radiusLabel"></span></label>
@@ -52,9 +60,30 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
       <strong>この地域は、まだ情報が少ないです</strong><br>
       あなたの畑はどうでしたか？ ボタンを押すだけで投稿できます。登録はいりません。あなたの1件が、近所の人の目安になります。
     </div>
-    <label for="cropSelect">見たい野菜を選んでください</label>
-    <select id="cropSelect"></select>
+    <label>見たい野菜を選んでください</label>
+    <div class="chips" id="cropButtons"></div>
+    <select id="cropSelect" class="hidden" aria-hidden="true"></select>
     <div id="seasonSummary"></div>
+    <div id="recentReports"></div>
+  </section>
+
+  <section class="card">
+    <h2>天気から見る診断</h2>
+    <p class="small">選んだ地域と季節の雨の量を、過去10年の平均と比べます。あなたの畑が不作でも、雨のせいかもしれません。</p>
+    <button type="button" id="diagnoseBtn">今年の天気を調べる</button>
+    <div id="diagnosisResult"></div>
+  </section>
+
+  <section class="card">
+    <h2>植えたものの報告</h2>
+    <p class="small">植えたら記録しておくと、近所の人の植える目安になります。</p>
+    <label for="plantCrop">植えた野菜</label>
+    <select id="plantCrop"></select>
+    <label for="plantDate">植えた日</label>
+    <input id="plantDate" type="date">
+    <button type="button" id="plantBtn">植えたを記録する</button>
+    <p id="plantMessage" role="status"></p>
+    <div id="plantings"></div>
   </section>
 
   <section class="card" id="postHarvest">
@@ -107,21 +136,33 @@ const PLACES=[
  {prefecture:"神奈川県",city:"綾瀬市",lat:35.44,lng:139.43},
  {prefecture:"神奈川県",city:"厚木市",lat:35.44,lng:139.36},
  {prefecture:"神奈川県",city:"横浜市",lat:35.44,lng:139.64},
- {prefecture:"東京都",city:"町田市",lat:35.55,lng:139.45}
+ {prefecture:"東京都",city:"町田市",lat:35.55,lng:139.45},
+ {prefecture:"北海道",city:"札幌市",lat:43.06,lng:141.35},{prefecture:"北海道",city:"旭川市",lat:43.77,lng:142.37},{prefecture:"北海道",city:"函館市",lat:41.77,lng:140.73},{prefecture:"北海道",city:"帯広市",lat:42.92,lng:143.20},
+ {prefecture:"青森県",city:"青森市",lat:40.82,lng:140.74},{prefecture:"岩手県",city:"盛岡市",lat:39.70,lng:141.15},{prefecture:"宮城県",city:"仙台市",lat:38.27,lng:140.87},{prefecture:"秋田県",city:"秋田市",lat:39.72,lng:140.10},{prefecture:"山形県",city:"山形市",lat:38.24,lng:140.34},{prefecture:"福島県",city:"福島市",lat:37.75,lng:140.47},{prefecture:"福島県",city:"郡山市",lat:37.40,lng:140.38},{prefecture:"福島県",city:"会津若松市",lat:37.49,lng:139.93},
+ {prefecture:"茨城県",city:"水戸市",lat:36.34,lng:140.45},{prefecture:"茨城県",city:"つくば市",lat:36.08,lng:140.08},{prefecture:"栃木県",city:"宇都宮市",lat:36.56,lng:139.88},{prefecture:"群馬県",city:"前橋市",lat:36.39,lng:139.06},{prefecture:"群馬県",city:"高崎市",lat:36.32,lng:139.00},
+ {prefecture:"埼玉県",city:"さいたま市",lat:35.86,lng:139.65},{prefecture:"埼玉県",city:"川越市",lat:35.93,lng:139.49},{prefecture:"埼玉県",city:"所沢市",lat:35.80,lng:139.47},{prefecture:"埼玉県",city:"熊谷市",lat:36.15,lng:139.39},
+ {prefecture:"千葉県",city:"千葉市",lat:35.61,lng:140.12},{prefecture:"千葉県",city:"船橋市",lat:35.69,lng:139.98},{prefecture:"千葉県",city:"柏市",lat:35.87,lng:139.98},{prefecture:"千葉県",city:"成田市",lat:35.78,lng:140.32},
+ {prefecture:"東京都",city:"八王子市",lat:35.67,lng:139.32},{prefecture:"東京都",city:"立川市",lat:35.71,lng:139.41},{prefecture:"東京都",city:"東京23区",lat:35.68,lng:139.75},
+ {prefecture:"神奈川県",city:"川崎市",lat:35.53,lng:139.70},{prefecture:"神奈川県",city:"藤沢市",lat:35.34,lng:139.49},{prefecture:"神奈川県",city:"小田原市",lat:35.26,lng:139.15},
+ {prefecture:"新潟県",city:"新潟市",lat:37.92,lng:139.06},{prefecture:"新潟県",city:"長岡市",lat:37.45,lng:138.85},{prefecture:"富山県",city:"富山市",lat:36.70,lng:137.21},{prefecture:"石川県",city:"金沢市",lat:36.56,lng:136.66},{prefecture:"福井県",city:"福井市",lat:36.07,lng:136.22},{prefecture:"山梨県",city:"甲府市",lat:35.66,lng:138.57},{prefecture:"長野県",city:"長野市",lat:36.65,lng:138.18},{prefecture:"長野県",city:"松本市",lat:36.24,lng:137.97},{prefecture:"岐阜県",city:"岐阜市",lat:35.42,lng:136.76},{prefecture:"静岡県",city:"静岡市",lat:34.98,lng:138.38},{prefecture:"静岡県",city:"浜松市",lat:34.71,lng:137.73},{prefecture:"愛知県",city:"名古屋市",lat:35.18,lng:136.91},{prefecture:"愛知県",city:"豊田市",lat:35.08,lng:137.16},{prefecture:"愛知県",city:"岡崎市",lat:34.96,lng:137.16},
+ {prefecture:"三重県",city:"津市",lat:34.72,lng:136.51},{prefecture:"滋賀県",city:"大津市",lat:35.02,lng:135.85},{prefecture:"京都府",city:"京都市",lat:35.01,lng:135.77},{prefecture:"大阪府",city:"大阪市",lat:34.69,lng:135.50},{prefecture:"大阪府",city:"堺市",lat:34.57,lng:135.48},{prefecture:"兵庫県",city:"神戸市",lat:34.69,lng:135.20},{prefecture:"兵庫県",city:"姫路市",lat:34.82,lng:134.69},{prefecture:"奈良県",city:"奈良市",lat:34.69,lng:135.80},{prefecture:"和歌山県",city:"和歌山市",lat:34.23,lng:135.17},
+ {prefecture:"鳥取県",city:"鳥取市",lat:35.50,lng:134.24},{prefecture:"島根県",city:"松江市",lat:35.47,lng:133.05},{prefecture:"岡山県",city:"岡山市",lat:34.66,lng:133.92},{prefecture:"岡山県",city:"倉敷市",lat:34.58,lng:133.77},{prefecture:"広島県",city:"広島市",lat:34.39,lng:132.46},{prefecture:"広島県",city:"福山市",lat:34.49,lng:133.36},{prefecture:"山口県",city:"山口市",lat:34.19,lng:131.47},{prefecture:"徳島県",city:"徳島市",lat:34.07,lng:134.55},{prefecture:"香川県",city:"高松市",lat:34.34,lng:134.04},{prefecture:"愛媛県",city:"松山市",lat:33.84,lng:132.77},{prefecture:"高知県",city:"高知市",lat:33.56,lng:133.53},
+ {prefecture:"福岡県",city:"福岡市",lat:33.59,lng:130.40},{prefecture:"福岡県",city:"北九州市",lat:33.88,lng:130.87},{prefecture:"福岡県",city:"久留米市",lat:33.32,lng:130.51},{prefecture:"佐賀県",city:"佐賀市",lat:33.26,lng:130.30},{prefecture:"長崎県",city:"長崎市",lat:32.75,lng:129.87},{prefecture:"熊本県",city:"熊本市",lat:32.79,lng:130.74},{prefecture:"大分県",city:"大分市",lat:33.24,lng:131.61},{prefecture:"宮崎県",city:"宮崎市",lat:31.91,lng:131.42},{prefecture:"鹿児島県",city:"鹿児島市",lat:31.56,lng:130.56},{prefecture:"沖縄県",city:"那覇市",lat:26.21,lng:127.68}
 ];
 const RADII=[1,2,3,5,10,20,30,50,100,10000];
 const $=id=>document.getElementById(id);
 const year=new Date().getFullYear();
-let season="spring", animal="", state={harvest:[],posts:[],comments:[]};
+let season="spring", animal="", state={harvest:[],posts:[],comments:[],plantings:[]};
 let deviceId=localStorage.getItem("yasai-device-id");
 if(!deviceId){deviceId=crypto.randomUUID();localStorage.setItem("yasai-device-id",deviceId)}
 $("nickname").value=localStorage.getItem("yasai-nickname")||"";
 $("yearLabel").textContent=year;
 for(const p of PLACES){const o=document.createElement("option");o.textContent=p.prefecture+p.city;$("place").append(o)}
-for(const c of CROPS){const o=document.createElement("option");o.value=c;o.textContent=c;$("cropSelect").append(o)}
+for(const c of CROPS){const o=document.createElement("option");o.value=c;o.textContent=c;$("cropSelect").append(o);const o2=document.createElement("option");o2.value=c;o2.textContent=c;$("plantCrop").append(o2);const b=document.createElement("button");b.type="button";b.textContent=c;b.dataset.cropBtn=c;b.onclick=()=>{$("cropSelect").value=c;render()};$("cropButtons").append(b)}
+$("plantDate").value=new Date().toISOString().slice(0,10);
 function place(){return PLACES[$("place").selectedIndex]||PLACES[0]}
 function radius(){return RADII[Number($("radius").value)]}
-let areaMap=null,areaMarker=null,areaCircle=null;
+let areaMap=null,areaMarker=null,areaCircle=null,harvestLayer=null;
 function zoomFor(r){return r<=1?13:r<=3?12:r<=5?11:r<=10?10:r<=20?9:r<=50?8:7}
 function updateMap(){
  const p=place(),r=radius();
@@ -175,6 +216,7 @@ function pieHtml(crop,seasonName,label){
 }
 function render(){
  const crop=$("cropSelect").value||CROPS[0];
+ document.querySelectorAll("#cropButtons button").forEach(b=>b.classList.toggle("selected",b.dataset.cropBtn===crop));
  $("seasonSummary").innerHTML=pieHtml(crop,"spring","春植え")+pieHtml(crop,"autumn","秋植え");
  $("emptyNotice").classList.toggle("hidden",state.harvest.length>=5);
  const mine=new Map(state.harvest.filter(x=>x.device_id===deviceId&&x.season===season).map(x=>[x.crop,x.result]));
@@ -189,7 +231,66 @@ function render(){
  }).join("");
  $("posts").innerHTML=state.posts.length?state.posts.map(postHtml).join(""):"<p>まだつぶやきがありません。</p>";
  document.querySelectorAll("[data-comment-submit]").forEach(b=>b.onclick=()=>postComment(b.dataset.commentSubmit));
+ renderExtras(crop);
+ renderHarvestPins(crop);
 }
+function renderHarvestPins(crop){
+ if(typeof L==="undefined"||!areaMap)return;
+ try{
+  if(harvestLayer)harvestLayer.remove();
+  harvestLayer=L.layerGroup().addTo(areaMap);
+  const colors={good:"#4c9a3f",normal:"#e6c65c",bad:"#d84f35"};
+  const labels={good:"豊作",normal:"平年並み",bad:"不作"};
+  for(const x of state.harvest){
+   if(x.crop!==crop||x.lat==null||x.lng==null)continue;
+   const n=Number(x.id)||0;
+   const jLat=((n*37)%11-5)*0.004, jLng=((n*53)%11-5)*0.004;
+   L.circleMarker([x.lat+jLat,x.lng+jLng],{radius:10,color:"#ffffff",weight:2,fillColor:colors[x.result]||"#999999",fillOpacity:.95})
+    .bindPopup(`${esc(x.crop)}・${x.season==="spring"?"春植え":"秋植え"}<br><strong>${labels[x.result]||""}</strong><br>${esc(x.city||"")}・${fmtDate(x.updated_at||x.created_at)}`)
+    .addTo(harvestLayer);
+  }
+ }catch(e){/* pins are optional */}
+}
+function renderExtras(crop){
+ const rows=state.harvest.filter(x=>x.crop===crop).slice(0,10);
+ const rn={good:"豊作",normal:"ふつう",bad:"不作"};
+ $("recentReports").innerHTML=rows.length?`<h3>近所の報告（新しい順）</h3>`+rows.map(x=>`<p class="small">${esc(x.city||"")}・${x.season==="spring"?"春植え":"秋植え"}・${rn[x.result]||""}・${fmtDate(x.updated_at||x.created_at)}</p>`).join(""):"";
+ const seen=Number(localStorage.getItem("yasai-comments-seen")||0);
+ const myPostIds=new Set(state.posts.filter(p=>p.device_id===deviceId).map(p=>String(p.id)));
+ const fresh=state.comments.filter(c=>myPostIds.has(String(c.post_id))&&c.device_id!==deviceId&&new Date(c.created_at).getTime()>seen);
+ if(seen===0){localStorage.setItem("yasai-comments-seen",String(Date.now()))}
+ $("commentNotice").innerHTML=fresh.length?`<div class="notice">あなたの投稿に、新しいコメントが${fresh.length}件あります。<br><button type="button" id="seenBtn">見た（お知らせを消す）</button></div>`:"";
+ const sb=$("seenBtn"); if(sb)sb.onclick=()=>{localStorage.setItem("yasai-comments-seen",String(Date.now()));$("commentNotice").innerHTML=""};
+ const pl=state.plantings||[];
+ $("plantings").innerHTML=pl.length?`<h3>近所の植えたもの</h3>`+pl.slice(0,20).map(x=>`<p class="small">${esc(x.crop)}・${esc(x.city||"")}・${esc(String(x.planted_on).slice(0,10))}に植えた</p>`).join(""):"<p class='small'>まだ植えたものの報告はありません。</p>";
+}
+$("plantBtn").onclick=async()=>{
+ const p=place();
+ try{await api("/api/planting",{method:"POST",body:JSON.stringify({deviceId,...p,crop:$("plantCrop").value,plantedOn:$("plantDate").value})});
+ $("plantMessage").textContent="記録しました。ありがとうございます。";await load();}
+ catch(e){$("plantMessage").textContent="記録できませんでした。少し待って、もう一度押してください。"}
+};
+$("diagnoseBtn").onclick=async()=>{
+ const p=place(),out=$("diagnosisResult");
+ const win=season==="spring"?["03-01","05-31"]:["09-01","11-30"];
+ const label=season==="spring"?"春植え（3〜5月）":"秋植え（9〜11月）";
+ out.innerHTML="<p>天気を調べています…</p>";
+ try{
+  const key=`yasai-diag-${p.city}-${season}-${year}`;
+  const cached=localStorage.getItem(key);
+  if(cached){out.innerHTML=cached;return}
+  const url=`https://archive-api.open-meteo.com/v1/archive?latitude=${p.lat}&longitude=${p.lng}&start_date=${year-10}-01-01&end_date=${year}-12-31&daily=precipitation_sum&timezone=Asia%2FTokyo`;
+  const res=await fetch(url); if(!res.ok)throw new Error("weather");
+  const data=await res.json();
+  const times=data.daily.time,rain=data.daily.precipitation_sum;
+  const sum=y=>{let t=0;for(let i=0;i<times.length;i++){if(times[i].startsWith(String(y))&&times[i].slice(5)>=win[0]&&times[i].slice(5)<=win[1])t+=rain[i]||0}return Math.round(t)};
+  const thisYear=sum(year); let past=0; for(let y=year-10;y<year;y++)past+=sum(y); const avg=Math.round(past/10);
+  const ratio=avg?thisYear/avg:1;
+  const verdict=ratio>=1.3?"雨が多かったです。不作なら、天気の影響が大きいかもしれません。":ratio<=0.7?"雨が少なかったです。水やりの影響が出たかもしれません。":"雨の量は平年なみです。不作なら、天気より育て方の影響かもしれません。";
+  const html=`<p>${esc(p.prefecture)}${esc(p.city)}の${label}の雨：今年 <strong>${thisYear}mm</strong>、過去10年の平均 <strong>${avg}mm</strong>（${Math.round(ratio*100)}%）</p><p><strong>${verdict}</strong></p>`;
+  localStorage.setItem(key,html); out.innerHTML=html;
+ }catch(e){out.innerHTML="<p>天気のデータを取得できませんでした。少し待って、もう一度押してください。</p>"}
+};
 function postHtml(p){
  const comments=state.comments.filter(c=>String(c.post_id)===String(p.id));
  const title=p.animal?`<strong>⚠ ${p.animal==="bear"?"クマ":"イノシシ"}の出没・被害</strong><br>`:"";
