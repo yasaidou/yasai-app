@@ -12,7 +12,7 @@ const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const bucket = process.env.SUPABASE_STORAGE_BUCKET || 'board-photos';
 
 let pool = null;
-const memory = { harvest: [], posts: [], comments: [] };
+const memory = { harvest: [], posts: [], comments: [], plantings: [] };
 
 async function initDb() {
   if (!databaseUrl) {
@@ -63,6 +63,17 @@ async function initDb() {
       city text not null default '',
       body text not null,
       photo_url text,
+      created_at timestamptz not null default now()
+    );
+    create table if not exists planting_reports (
+      id bigserial primary key,
+      device_id text not null default '',
+      prefecture text not null default '',
+      city text not null default '',
+      lat double precision,
+      lng double precision,
+      crop text not null,
+      planted_on date not null default current_date,
       created_at timestamptz not null default now()
     );
     create index if not exists harvest_reports_geo_idx on harvest_reports(lat,lng);
@@ -137,21 +148,24 @@ async function getState(params) {
   const lat = num(params.get('lat')), lng = num(params.get('lng'));
   const radius = num(params.get('radius')) || 10;
   const year = num(params.get('year')) || new Date().getFullYear();
-  let harvest, posts, comments;
+  let harvest, posts, comments, plantings;
   if (pool) {
     harvest = (await pool.query('select * from harvest_reports where year=$1 order by updated_at desc', [year])).rows;
     posts = (await pool.query('select * from board_posts order by created_at desc limit 200')).rows;
     comments = (await pool.query('select * from board_comments order by created_at asc limit 1000')).rows;
+    plantings = (await pool.query('select * from planting_reports order by planted_on desc limit 200')).rows;
   } else {
     harvest = memory.harvest.filter(r => r.year === year);
     posts = [...memory.posts].reverse();
     comments = memory.comments;
+    plantings = [...memory.plantings].reverse();
   }
   harvest = harvest.filter(r => inRadius(r, lat, lng, radius));
   posts = posts.filter(r => inRadius(r, lat, lng, radius)).slice(0, 100);
+  plantings = plantings.filter(r => inRadius(r, lat, lng, radius)).slice(0, 50);
   const postIds = new Set(posts.map(p => String(p.id)));
   comments = comments.filter(c => postIds.has(String(c.post_id)));
-  return { harvest, posts, comments, serverTime: new Date().toISOString() };
+  return { harvest, posts, comments, plantings, serverTime: new Date().toISOString() };
 }
 
 async function createHarvest(input) {
@@ -179,6 +193,28 @@ async function createHarvest(input) {
   const i = memory.harvest.findIndex(r => r.device_id===row.device_id && r.crop===row.crop && r.year===row.year && r.season===row.season);
   const saved = { ...row, id: i >= 0 ? memory.harvest[i].id : Date.now(), updated_at: new Date().toISOString() };
   if (i >= 0) memory.harvest[i] = saved; else memory.harvest.push(saved);
+  return saved;
+}
+
+async function createPlanting(input) {
+  const row = {
+    device_id: clean(input.deviceId, 80),
+    prefecture: clean(input.prefecture, 40),
+    city: clean(input.city, 60),
+    lat: num(input.lat), lng: num(input.lng),
+    crop: clean(input.crop, 40),
+    planted_on: /^\d{4}-\d{2}-\d{2}$/.test(String(input.plantedOn || '')) ? String(input.plantedOn) : new Date().toISOString().slice(0, 10),
+  };
+  if (!row.crop) throw new Error('crop is required');
+  if (pool) {
+    const { rows } = await pool.query(`
+      insert into planting_reports(device_id,prefecture,city,lat,lng,crop,planted_on)
+      values($1,$2,$3,$4,$5,$6,$7) returning *`,
+      [row.device_id,row.prefecture,row.city,row.lat,row.lng,row.crop,row.planted_on]);
+    return rows[0];
+  }
+  const saved = { ...row, id: Date.now(), created_at: new Date().toISOString() };
+  memory.plantings.push(saved);
   return saved;
 }
 
@@ -237,6 +273,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/healthz') return sendJson(res, 200, { ok: true });
     if (url.pathname === '/api/state' && req.method === 'GET') return sendJson(res, 200, await getState(url.searchParams));
     if (url.pathname === '/api/harvest' && req.method === 'POST') return sendJson(res, 201, await createHarvest(await readJson(req)));
+    if (url.pathname === '/api/planting' && req.method === 'POST') return sendJson(res, 201, await createPlanting(await readJson(req)));
     if (url.pathname === '/api/board' && req.method === 'POST') return sendJson(res, 201, await createPost(await readJson(req)));
     const commentMatch = /^\/api\/board\/(\d+)\/comments$/.exec(url.pathname);
     if (commentMatch && req.method === 'POST') return sendJson(res, 201, await createComment(Number(commentMatch[1]), await readJson(req)));
