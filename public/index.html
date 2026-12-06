@@ -399,7 +399,9 @@ $("diagnoseBtn").onclick=async()=>{
   const key=`yasai-diag-${p.city}-${season}-${year}`;
   const cached=localStorage.getItem(key);
   if(cached){out.innerHTML=cached;return}
-  const url=`https://archive-api.open-meteo.com/v1/archive?latitude=${p.lat}&longitude=${p.lng}&start_date=${year-10}-01-01&end_date=${year}-12-31&daily=precipitation_sum&timezone=Asia%2FTokyo`;
+  const todayStr=new Date().toISOString().slice(0,10);
+  const endStr=`${year}-12-31`<todayStr?`${year}-12-31`:todayStr;
+  const url=`https://archive-api.open-meteo.com/v1/archive?latitude=${p.lat}&longitude=${p.lng}&start_date=${year-10}-01-01&end_date=${endStr}&daily=precipitation_sum&timezone=Asia%2FTokyo`;
   const res=await fetch(url); if(!res.ok)throw new Error("weather");
   const data=await res.json();
   const times=data.daily.time,rain=data.daily.precipitation_sum;
