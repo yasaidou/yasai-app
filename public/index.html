@@ -93,22 +93,35 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
   </section>
 
   <section class="card">
-    <h2>天気から見る診断</h2>
-    <p class="small">選んだ地域と季節の雨の量を、過去10年の平均と比べます。あなたの畑が不作でも、雨のせいかもしれません。</p>
-    <button type="button" id="diagnoseBtn">今年の天気を調べる</button>
+    <h2>天気と育て方の診断</h2>
+    <p class="small">その時期の天気と、あなたの育て方と、近所の様子を比べて調べます。分かることだけで大丈夫です。</p>
+    <label for="diagCrop">何を作りましたか？</label>
+    <select id="diagCrop"></select>
+    <div class="row">
+      <div><label for="diagPlantMonth">何月に植えましたか？</label><select id="diagPlantMonth"></select></div>
+      <div><label for="diagHarvestMonth">何月に収穫しましたか？</label><select id="diagHarvestMonth"></select></div>
+    </div>
+    <label>できばえはどうでしたか？</label>
+    <div class="chips" id="diagResultChips">
+      <button type="button" data-v="great">よく取れた</button>
+      <button type="button" data-v="ok">ふつう</button>
+      <button type="button" data-v="few">少し少なかった</button>
+      <button type="button" data-v="poor">とても少なかった</button>
+    </div>
+    <label>肥料をあげましたか？</label>
+    <div class="chips" id="diagFertChips">
+      <button type="button" data-v="yes">した</button>
+      <button type="button" data-v="no">していない</button>
+      <button type="button" data-v="unknown">わからない</button>
+    </div>
+    <label>去年も同じ場所で、同じ野菜（仲間）を作りましたか？</label>
+    <div class="chips" id="diagRotChips">
+      <button type="button" data-v="yes">作った</button>
+      <button type="button" data-v="no">作っていない</button>
+      <button type="button" data-v="unknown">わからない</button>
+    </div>
+    <button type="button" id="diagnoseBtn">診断する</button>
     <div id="diagnosisResult"></div>
-  </section>
-
-  <section class="card">
-    <h2>植えたものの報告</h2>
-    <p class="small">植えたら記録しておくと、近所の人の植える目安になります。</p>
-    <label for="plantCrop">植えた野菜</label>
-    <select id="plantCrop"></select>
-    <label for="plantDate">植えた日</label>
-    <input id="plantDate" type="date">
-    <button type="button" id="plantBtn">植えたを記録する</button>
-    <p id="plantMessage" role="status"></p>
-    <div id="plantings"></div>
   </section>
 
   <section class="card" id="postHarvest">
@@ -214,8 +227,7 @@ function syncCities(keepCity){
  const found=PLACES.find(x=>x.city===saved)||PLACES[0];
  $("placePref").value=found.prefecture; syncCities(found.city);
 })();
-for(const c of CROPS){const o=document.createElement("option");o.value=c;o.textContent=c;$("cropSelect").append(o);const o2=document.createElement("option");o2.value=c;o2.textContent=c;$("plantCrop").append(o2)}
-$("plantDate").value=new Date().toISOString().slice(0,10);
+for(const c of CROPS){const o=document.createElement("option");o.value=c;o.textContent=c;$("cropSelect").append(o)}
 function place(){return PLACES.find(x=>x.city===$("placeCity").value&&x.prefecture===$("placePref").value)||PLACES.find(x=>x.city===$("placeCity").value)||PLACES[0]}
 function radius(){return RADII[Number($("radius").value)]}
 let areaMap=null,areaMarker=null,areaCircle=null,harvestLayer=null;
@@ -348,7 +360,7 @@ function render(){
    return `<div class="alert ${a}">⚠ 近くで${nm}の${a==="bear"?"目撃":"出没・被害"}情報があります<br><span style="font-weight:400">${rr>=10000?"全国":`半径${rr}キロ以内`}で、30日以内に${rows.length}件の報告があります。畑に出る前に、クマ・イノシシの情報がないか確かめてください。</span>${a==="boar"?'<br><button type="button" class="secondary" style="margin-top:8px" onclick="showBoard(true)">動物の情報を見る</button>':""}</div>`;
  }).join("");
  renderWhatsNew();
- const mixed=[...state.posts.map(p=>({t:new Date(p.created_at).getTime(),html:postHtml(p)})),...state.plantings.map(p=>({t:new Date(p.created_at).getTime(),html:`<article class="post"><p>🌱 ${esc(p.crop)}を植えました</p><p class="small">${esc(p.city)}・${new Date(p.planted_on).toLocaleDateString("ja-JP")}</p></article>`}))].sort((a,b)=>b.t-a.t).slice(0,10);
+ const mixed=state.posts.map(p=>({t:new Date(p.created_at).getTime(),html:postHtml(p)})).sort((a,b)=>b.t-a.t).slice(0,10);
  $("posts").innerHTML=mixed.length?mixed.map(x=>x.html).join(""):"<p>まだ投稿がありません。最初のつぶやきをどうぞ。</p>";
  document.querySelectorAll("[data-comment-submit]").forEach(b=>b.onclick=()=>postComment(b.dataset.commentSubmit));
  renderExtras(crop);
@@ -381,36 +393,74 @@ function renderExtras(crop){
  if(seen===0){localStorage.setItem("yasai-comments-seen",String(Date.now()))}
  $("commentNotice").innerHTML=fresh.length?`<div class="notice">あなたの投稿に、新しいコメントが${fresh.length}件あります。<br><button type="button" id="seenBtn">見た（お知らせを消す）</button></div>`:"";
  const sb=$("seenBtn"); if(sb)sb.onclick=()=>{localStorage.setItem("yasai-comments-seen",String(Date.now()));$("commentNotice").innerHTML=""};
- const pl=state.plantings||[];
- $("plantings").innerHTML=pl.length?`<h3>近所の植えたもの</h3>`+pl.slice(0,20).map(x=>`<p class="small">${esc(x.crop)}・${esc(x.city||"")}・${esc(String(x.planted_on).slice(0,10))}に植えた</p>`).join(""):"<p class='small'>まだ植えたものの報告はありません。</p>";
 }
-$("plantBtn").onclick=async()=>{
- const p=place();
- try{await api("/api/planting",{method:"POST",body:JSON.stringify({deviceId,...p,crop:$("plantCrop").value,plantedOn:$("plantDate").value})});
- $("plantMessage").textContent="記録しました。ありがとうございます。";await load();}
- catch(e){$("plantMessage").textContent="記録できませんでした。少し待って、もう一度押してください。"}
-};
+for(const c of CROPS){const o=document.createElement("option");o.value=c;o.textContent=c;$("diagCrop").append(o)}
+$("diagCrop").value="じゃがいも";
+for(let m=1;m<=12;m++){for(const id of ["diagPlantMonth","diagHarvestMonth"]){const o=document.createElement("option");o.value=m;o.textContent=m+"月";$(id).append(o)}}
+$("diagPlantMonth").value=9; $("diagHarvestMonth").value=11;
+const diagSel={result:"",fert:"",rot:""};
+function chipGroup(id,key){
+ $(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{
+   diagSel[key]=diagSel[key]===b.dataset.v?"":b.dataset.v;
+   $(id).querySelectorAll("button").forEach(x=>x.classList.toggle("selected",x.dataset.v===diagSel[key]));
+ });
+}
+chipGroup("diagResultChips","result"); chipGroup("diagFertChips","fert"); chipGroup("diagRotChips","rot");
 $("diagnoseBtn").onclick=async()=>{
  const p=place(),out=$("diagnosisResult");
- const win=season==="spring"?["03-01","05-31"]:["09-01","11-30"];
- const label=season==="spring"?"春植え（3〜5月）":"秋植え（9〜11月）";
- out.innerHTML="<p>天気を調べています…</p>";
+ const crop=$("diagCrop").value;
+ const pm=Number($("diagPlantMonth").value),hm=Number($("diagHarvestMonth").value);
+ if(hm<pm){out.innerHTML="<p>収穫した月が、植えた月より前になっています。確かめてください。</p>";return}
+ if(!diagSel.result){out.innerHTML="<p>できばえを選んでください。</p>";return}
+ out.innerHTML="<p>天気と近所の様子を調べています…（少し時間がかかります）</p>";
  try{
-  const key=`yasai-diag-${p.city}-${season}-${year}`;
-  const cached=localStorage.getItem(key);
-  if(cached){out.innerHTML=cached;return}
   const todayStr=new Date().toISOString().slice(0,10);
   const endStr=`${year}-12-31`<todayStr?`${year}-12-31`:todayStr;
-  const url=`https://archive-api.open-meteo.com/v1/archive?latitude=${p.lat}&longitude=${p.lng}&start_date=${year-10}-01-01&end_date=${endStr}&daily=precipitation_sum&timezone=Asia%2FTokyo`;
+  const url=`https://archive-api.open-meteo.com/v1/archive?latitude=${p.lat}&longitude=${p.lng}&start_date=${year-10}-01-01&end_date=${endStr}&daily=precipitation_sum,temperature_2m_max,temperature_2m_mean&timezone=Asia%2FTokyo`;
   const res=await fetch(url); if(!res.ok)throw new Error("weather");
-  const data=await res.json();
-  const times=data.daily.time,rain=data.daily.precipitation_sum;
-  const sum=y=>{let t=0;for(let i=0;i<times.length;i++){if(times[i].startsWith(String(y))&&times[i].slice(5)>=win[0]&&times[i].slice(5)<=win[1])t+=rain[i]||0}return Math.round(t)};
-  const thisYear=sum(year); let past=0; for(let y=year-10;y<year;y++)past+=sum(y); const avg=Math.round(past/10);
-  const ratio=avg?thisYear/avg:1;
-  const verdict=ratio>=1.3?"雨が多かったです。不作なら、天気の影響が大きいかもしれません。":ratio<=0.7?"雨が少なかったです。水やりの影響が出たかもしれません。":"雨の量は平年なみです。不作なら、天気より育て方の影響かもしれません。";
-  const html=`<p>${esc(p.prefecture)}${esc(p.city)}の${label}の雨：今年 <strong>${thisYear}mm</strong>、過去10年の平均 <strong>${avg}mm</strong>（${Math.round(ratio*100)}%）</p><p><strong>${verdict}</strong></p>`;
-  localStorage.setItem(key,html); out.innerHTML=html;
+  const d=await res.json(),T=d.daily.time,R=d.daily.precipitation_sum,MX=d.daily.temperature_2m_max,MN=d.daily.temperature_2m_mean;
+  const inWin=s=>{const m=Number(s.slice(5,7));return m>=pm&&m<=hm};
+  const stats=y=>{let rain=0,hot=0,tsum=0,n=0;for(let i=0;i<T.length;i++){if(T[i].startsWith(String(y))&&inWin(T[i])){rain+=R[i]||0;if(MX[i]>=30)hot++;if(MN[i]!=null){tsum+=MN[i];n++}}}return{rain:Math.round(rain),hot,avg:n?Math.round(tsum/n*10)/10:0}};
+  const ty=stats(year);let pr=0,ph=0,pt=0;for(let y=year-10;y<year;y++){const s=stats(y);pr+=s.rain;ph+=s.hot;pt+=s.avg}
+  const avg={rain:Math.round(pr/10),hot:Math.round(ph/10*10)/10,avg:Math.round(pt/10*10)/10};
+  const ratio=avg.rain?ty.rain/avg.rain:1;
+  const rainDev=Math.min(Math.abs(ratio-1)/0.6,1),hotDev=avg.hot?Math.min(Math.abs(ty.hot-avg.hot)/avg.hot,1):0,tempDev=Math.min(Math.abs(ty.avg-avg.avg)/3,1);
+  const weatherScore=Math.round(Math.min(100,rainDev*60+hotDev*20+tempDev*20));
+  let careScore=0;
+  if(diagSel.fert==="no")careScore+=35; else if(diagSel.fert==="unknown")careScore+=15;
+  if(diagSel.rot==="yes")careScore+=35; else if(diagSel.rot==="unknown")careScore+=15;
+  careScore=Math.min(100,careScore);
+  const word=s=>s>=60?"大きい":s>=30?"少しある":"小さい";
+  const bar=(label,score,color)=>`<p style="margin:10px 0 2px">${label} <strong>${score} / 100</strong>（${word(score)}）</p><div style="background:#eee2c8;border-radius:8px;height:14px"><div style="width:${score}%;height:14px;border-radius:8px;background:${color}"></div></div>`;
+  const seasonGuess=pm>=2&&pm<=6?"spring":"autumn";
+  const nc=counts(crop,seasonGuess);
+  const neigh=nc.total?`<p>近所の様子：${esc(crop)}の報告は${nc.total}件で、豊作${nc.good}件・ふつう${nc.normal}件・不作${nc.bad}件です。${nc.bad>nc.good?"近所でも不作が多いです。":""}</p>`:`<p>近所の様子：まだ${esc(crop)}の報告が少ないので、比べられませんでした。</p>`;
+  let headline,reason;
+  if(diagSel.result==="great"){headline="良い年でした。この調子です";reason="できばえが良かった記録として、来年の目安になります。"}
+  else if(weatherScore>=careScore+15){headline="天気の影響が大きいです";reason=ratio>=1.3?"雨が平年よりかなり多く、畑が傷みやすい年でした。":ratio<=0.7?"雨が平年よりかなり少なく、水不足になりやすい年でした。":"天気の崩れが大きい年でした。"}
+  else if(careScore>=weatherScore+15){headline="育て方の見直しが大きいです";reason="天気は平年なみでした。肥料と場所のローテーションを見直すと、来年は良くなるかもしれません。"}
+  else{headline="天気と育て方、両方の影響がありそうです";reason="天気の崩れと、育て方の見直し点が、同じくらいありました。"}
+  const advice=[];
+  if(ratio>=1.3)advice.push("雨が多い年は、水はけの良い高い畝にする");
+  if(ratio<=0.7)advice.push("雨が少ない年は、マルチや水やりの工夫をする");
+  if(ty.hot>avg.hot+2)advice.push("暑い日が多い年は、植える時期を少しずらす");
+  if(diagSel.fert==="no")advice.push("肥料は、その野菜の基準の量をあげる");
+  if(diagSel.rot==="yes")advice.push("同じ場所での連作は避けて、場所を変える");
+  if(nc.total&&nc.bad>nc.good)advice.push("近所で不作が多い年は、無理に自分を責めなくて大丈夫");
+  if(!advice.length)advice.push("今年のやり方を記録しておくと、来年の目安になります");
+  out.innerHTML=`<h3>診断の結果</h3>
+  <p style="font-size:22px;font-weight:800">${headline}</p>
+  <p>${reason}</p>
+  ${bar("天気の悪さ",weatherScore,"#d84f35")}
+  ${bar("育て方の見直し点",careScore,"#e0a83c")}
+  <p class="small">点は100点満点で、高いほどその影響が大きいという目安です。</p>
+  <h3>天気のこと</h3>
+  <p class="small">植えた月から収穫した月までの天気を、例年と比べました。（例年＝過去10年の同じ時期の平均）</p>
+  <p>雨の量：今年 ${ty.rain}ミリ ／ 例年 約${avg.rain}ミリ<br>暑い日（30℃以上）：今年 ${ty.hot}日 ／ 例年 約${avg.hot}日<br>平均気温：今年 ${ty.avg}℃ ／ 例年 約${avg.avg}℃</p>
+  <h3>近所と比べて</h3>${neigh}
+  <h3>来年のために</h3>
+  <p>${advice.map(a=>"・"+a).join("<br>")}</p>
+  <p class="small">天気のデータ：Open-Meteo（過去の天気の記録）をもとに計算しています。</p>`;
  }catch(e){out.innerHTML="<p>天気のデータを取得できませんでした。少し待って、もう一度押してください。</p>"}
 };
 function postHtml(p){
@@ -482,7 +532,7 @@ $("autumnBtn").onclick=()=>{season="autumn";syncSeasonBtns();render()};
 syncSeasonBtns();
 function renderWhatsNew(){
  const seen=Number(localStorage.getItem("yasai-seen-news")||0);
- const items=[...state.posts.map(p=>({t:new Date(p.created_at).getTime(),label:p.animal==="bear"?"クマがいた":p.animal==="boar"?"イノシシが出た":(p.body||"つぶやき")})),...state.plantings.map(p=>({t:new Date(p.created_at).getTime(),label:`${p.crop}を植えた報告`}))].sort((a,b)=>b.t-a.t);
+ const items=state.posts.map(p=>({t:new Date(p.created_at).getTime(),label:p.animal==="bear"?"クマがいた":p.animal==="boar"?"イノシシが出た":(p.body||"つぶやき")})).sort((a,b)=>b.t-a.t);
  const fresh=items.filter(x=>x.t>seen);
  if(!fresh.length){$("whatsNew").innerHTML="";return}
  const p=place();
