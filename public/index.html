@@ -256,6 +256,11 @@ async function load(){
  $("boardRegion").textContent=`${p.prefecture} ${p.city}`;
  updateMap();
  state=await api(`/api/state?lat=${p.lat}&lng=${p.lng}&radius=${r}&year=${year}`);
+ if(!cropTouched&&state.harvest.length){
+   const tally={}; for(const h of state.harvest)tally[h.crop]=(tally[h.crop]||0)+1;
+   const top=Object.entries(tally).sort((a,b)=>b[1]-a[1])[0][0];
+   if(CROPS.includes(top))$("cropSelect").value=top;
+ }
  render();
 }
 function counts(crop,seasonName){
@@ -322,7 +327,8 @@ function initMiniMaps(){
    mm.m.setView([p.lat,p.lng],r>=10000?5:zoomFor(r));
    mm.marker.setLatLng([p.lat,p.lng]);
    mm.circle.setLatLng([p.lat,p.lng]); mm.circle.setRadius(Math.min(r,100)*1000);
-   setTimeout(()=>{try{mm.m.invalidateSize()}catch(e){}},60);
+   setTimeout(()=>{try{mm.m.invalidateSize();mm.m.setView([p.lat,p.lng],r>=10000?5:zoomFor(r))}catch(e){}},350);
+   setTimeout(()=>{try{mm.m.invalidateSize()}catch(e){}},1200);
   }catch(e){/* mini maps are optional */}
  }
 }
@@ -491,7 +497,9 @@ $("openBoard").onclick=()=>showBoard(true);
 $("backHome").onclick=()=>showBoard(false);
 $("placePref").onchange=()=>{syncCities();localStorage.setItem("yasai-place",place().city);load()};
 $("placeCity").onchange=()=>{localStorage.setItem("yasai-place",place().city);load()};
-$("radius").oninput=load;$("cropSelect").onchange=render;
+$("radius").oninput=load;
+let cropTouched=false;
+$("cropSelect").onchange=()=>{cropTouched=true;render()};
 $("inviteUrl").textContent=location.href;
 $("copyLink").onclick=async()=>{await navigator.clipboard.writeText(`畑のアプリのお知らせです。近所の野菜の豊作・不作や、クマなどの動物の出没情報が分かるアプリを使っています。登録はいりません。開くだけで、近所の畑の様子が見られます。使う人が増えるほど、近所の様子がよく分かります。よかったら一緒に使いませんか。\n${location.href}`);$("copyMessage").textContent="コピーしました。LINEやメールに貼って送れます。"};
 $("gotoPost").onclick=()=>{$("postHarvest").scrollIntoView({behavior:"smooth"})};
