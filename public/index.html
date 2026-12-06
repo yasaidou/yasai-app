@@ -122,27 +122,29 @@ for(const c of CROPS){const o=document.createElement("option");o.value=c;o.textC
 function place(){return PLACES[$("place").selectedIndex]||PLACES[0]}
 function radius(){return RADII[Number($("radius").value)]}
 let areaMap=null,areaMarker=null,areaCircle=null;
+function zoomFor(r){return r<=1?13:r<=3?12:r<=5?11:r<=10?10:r<=20?9:r<=50?8:7}
 function updateMap(){
  const p=place(),r=radius();
- if(typeof L==="undefined"){return}
- if(!areaMap){
-  areaMap=L.map("map",{scrollWheelZoom:false});
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap contributors"}).addTo(areaMap);
-  areaMarker=L.marker([p.lat,p.lng]).addTo(areaMap);
-  areaCircle=L.circle([p.lat,p.lng],{radius:r*1000,color:"#47703a",weight:3,fillColor:"#6f9e57",fillOpacity:.18}).addTo(areaMap);
- }
- areaMarker.setLatLng([p.lat,p.lng]).bindPopup(`${p.prefecture}${p.city}`);
- if(r>=10000){
-  if(areaMap.hasLayer(areaCircle))areaMap.removeLayer(areaCircle);
-  areaMap.setView([36.2,138.25],5);
-  $("mapNote").textContent="全国を表示しています。";
- }else{
-  if(!areaMap.hasLayer(areaCircle))areaCircle.addTo(areaMap);
-  areaCircle.setLatLng([p.lat,p.lng]);areaCircle.setRadius(r*1000);
-  areaMap.fitBounds(areaCircle.getBounds(),{padding:[12,12]});
-  $("mapNote").textContent=`${p.prefecture}${p.city}を中心に、半径${r}kmの丸を表示しています。`;
- }
- setTimeout(()=>areaMap.invalidateSize(),50);
+ $("mapNote").textContent=r>=10000?"全国を表示しています。":`${p.prefecture}${p.city}を中心に、半径${r}kmの丸を表示しています。`;
+ if(typeof L==="undefined")return;
+ try{
+  if(!areaMap){
+   areaMap=L.map("map",{scrollWheelZoom:false}).setView([p.lat,p.lng],zoomFor(r));
+   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxZoom:18,attribution:"© OpenStreetMap contributors"}).addTo(areaMap);
+   areaMarker=L.marker([p.lat,p.lng]).addTo(areaMap);
+   areaCircle=L.circle([p.lat,p.lng],{radius:Math.min(r,100)*1000,color:"#47703a",weight:3,fillColor:"#6f9e57",fillOpacity:.18}).addTo(areaMap);
+  }
+  areaMarker.setLatLng([p.lat,p.lng]).bindPopup(`${p.prefecture}${p.city}`);
+  if(r>=10000){
+   if(areaMap.hasLayer(areaCircle))areaMap.removeLayer(areaCircle);
+   areaMap.setView([36.2,138.25],5);
+  }else{
+   if(!areaMap.hasLayer(areaCircle))areaCircle.addTo(areaMap);
+   areaCircle.setLatLng([p.lat,p.lng]);areaCircle.setRadius(r*1000);
+   areaMap.setView([p.lat,p.lng],zoomFor(r));
+  }
+  setTimeout(()=>{try{areaMap.invalidateSize()}catch(e){}},80);
+ }catch(e){}
 }
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function fmtDate(s){const d=new Date(s);return `${d.getMonth()+1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`}
