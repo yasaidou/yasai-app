@@ -24,33 +24,58 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{background:white;color:var(--ink);border:2px solid #cbb98f}.chips button.selected{background:#ffe1dd;border-color:var(--red)}
 .notice{background:#eef6e8;border:2px solid #b9d3a8;border-radius:14px;padding:12px}.hidden{display:none!important}
 .hero{display:flex;gap:14px;align-items:center}.hero img{width:200px;max-width:46%;height:auto;border-radius:16px;border:2px solid var(--line)}
-#map{height:300px;border:2px solid #cbb98f;border-radius:14px;margin:10px 0;background:#e8e2d2;z-index:0}
+.cropbox{background:#f3ead3;border-radius:16px;padding:10px 12px;margin:10px 0}
+.cropbox-head{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:800;margin-bottom:8px}
+.cropicon-sm{width:44px;height:44px;border-radius:10px;background-image:url('/icons.jpg');background-size:500% 500%;background-repeat:no-repeat;background-color:#fff;flex:0 0 auto}
+.cropbox .result button{padding:9px 4px;font-size:17px}
+#springBtn.selected,#autumnBtn.selected{background:#4a3826;color:#fff;border-color:#4a3826}
+#bulkBtn{width:100%;margin-top:10px}
+.seasoncard{border-top:2px solid var(--line);padding-top:14px;margin-top:16px}
+.sc-head{display:flex;align-items:center;gap:12px}
+.cropicon{width:84px;height:84px;flex:0 0 auto;border-radius:14px;background-image:url('/icons.jpg');background-size:500% 500%;background-repeat:no-repeat;background-color:#fff}
+.sc-name{font-size:34px;font-weight:800;flex:1;line-height:1.15}
+.sc-mapwrap{text-align:center}
+.minimap{width:104px;height:104px;border-radius:50%;border:2px solid var(--line);overflow:hidden;background:#e8e2d2;z-index:0}
+.sc-radius{font-size:14px;color:var(--muted);margin-top:2px}
+.seasoncard h3{font-size:26px;margin:12px 0 4px}
+.verdict{font-size:21px;font-weight:800;margin:2px 0 8px}
+.verdict.good{color:#4c8a3f}.verdict.normal{color:#b97d1e}.verdict.bad{color:#c22f1d}
+.piesvg{width:100%;max-width:330px;height:auto;display:block;margin:0 auto}
+.piesvg text{font-size:13px;fill:#3c332a;font-weight:700}
+.piesvg .inlabel{fill:#ffffff;font-size:14px}
+.piesvg .insub{fill:#ffffff;font-size:12px}
+#map{height:210px;border:2px solid #cbb98f;border-radius:14px;margin:10px 0;background:#e8e2d2;z-index:0}
 .map-note{font-size:15px;color:var(--muted);margin:4px 0 0}
 @media(max-width:520px){h1{font-size:28px}.result button{padding:10px 4px}.pie{width:190px;height:190px}}
 </style>
 </head>
 <body>
 <main>
+  <div id="commentNotice"></div>
+  <div id="whatsNew"></div>
+  <div id="alerts"></div>
   <div class="hero">
     <img src="/hero.jpg" alt="畑で野菜を持つ親子">
     <div>
       <h1>今年の野菜はどうだった？</h1>
-      <p>近所の畑の豊作・不作が、ひと目で分かります。登録はいりません。</p>
+      <p>あなたの近所の畑の豊作・不作が、ひと目で分かります</p>
     </div>
   </div>
-  <div id="commentNotice"></div>
-  <div id="alerts"></div>
 
   <section class="card" aria-labelledby="areaTitle">
     <h2 id="areaTitle">エリア選択</h2>
     <div id="map" aria-label="選んだ地域の地図"></div>
-    <p class="map-note" id="mapNote">地図が読み込めない時は、下の地域と広さだけでも使えます。</p>
+    <p class="map-note">地図：© OpenStreetMap contributors</p>
     <p class="small">作況マップ：選んだ野菜の報告がピンで出ます。<span style="color:#4c9a3f">●</span>豊作 <span style="color:#c9a227">●</span>平年並み <span style="color:#d84f35">●</span>不作</p>
-    <label for="place">地域</label>
-    <select id="place"></select>
+    <p class="map-note hidden" id="mapNote"></p>
+    <label for="placePref">あなたの地域（都道府県）</label>
+    <select id="placePref"></select>
+    <label for="placeCity">市区町村</label>
+    <select id="placeCity"></select>
+    <p class="small">選ぶだけです。番地などの詳しい住所は入りません。</p>
     <label for="radius">広さ：<span id="radiusLabel"></span></label>
     <input id="radius" type="range" min="0" max="9" step="1" value="4">
-    <p class="small" id="radiusText"></p>
+    <p id="radiusText" style="text-align:center;font-weight:700;font-size:19px"></p>
   </section>
 
   <section class="card">
@@ -59,10 +84,10 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <div id="emptyNotice" class="notice hidden">
       <strong>この地域は、まだ情報が少ないです</strong><br>
       あなたの畑はどうでしたか？ ボタンを押すだけで投稿できます。登録はいりません。あなたの1件が、近所の人の目安になります。
+      <button type="button" id="gotoPost" style="margin-top:10px">自分の野菜のできばえを投稿する</button>
     </div>
-    <label>見たい野菜を選んでください</label>
-    <div class="chips" id="cropButtons"></div>
-    <select id="cropSelect" class="hidden" aria-hidden="true"></select>
+    <label for="cropSelect">見たい野菜を選んでください</label>
+    <select id="cropSelect"></select>
     <div id="seasonSummary"></div>
     <div id="recentReports"></div>
   </section>
@@ -88,46 +113,60 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
 
   <section class="card" id="postHarvest">
     <h2>あなたの野菜はどうだった？</h2>
-    <p class="small">投稿されるのは地域と結果だけです。住所や名前は出ません。同じ野菜・同じ季節にもう一度押すと、前の投稿を上書きします。</p>
+    <p>作った野菜は、<strong>全部まとめて</strong>選べます。作っていない野菜は、そのままで大丈夫です。</p>
+    <p><strong>植えた時期</strong></p>
     <div class="row">
-      <button type="button" id="springBtn">春植え</button>
-      <button type="button" id="autumnBtn" class="secondary">秋植え</button>
+      <button type="button" id="springBtn">春に植えた</button>
+      <button type="button" id="autumnBtn" class="secondary">秋に植えた</button>
     </div>
+    <p style="margin-top:14px">投稿される地域：<strong id="postRegion"></strong></p>
+    <p class="small">地域は上の「エリア選択」で、都道府県と市区町村を選べます。</p>
+    <p><strong>野菜ごとに、できばえを選んでください</strong></p>
     <div id="cropList"></div>
+    <button type="button" id="bulkBtn">野菜を選んでください</button>
     <p id="harvestMessage" role="status"></p>
+    <p class="small">投稿されるのは地域と結果だけです。住所や名前は出ません。同じボタンをもう一度押すと、取り消せます。同じ野菜・同じ季節の投稿は、このスマホからは1件だけです。あとから投稿し直すと、前の投稿が新しい内容に変わります。</p>
   </section>
 
   <div id="boardPage" class="hidden">
-  <button type="button" class="secondary" id="backHome">← トップページに戻る</button>
+  <button type="button" class="secondary" id="backHome">トップへもどる</button>
   <section class="card" id="board">
     <h2>つぶやき掲示板</h2>
     <p class="small" id="boardSummary"></p>
-    <label for="nickname">ニックネーム（任意・10文字まで）</label>
-    <input id="nickname" maxlength="10" autocomplete="nickname">
-    <label for="postBody">つぶやき</label>
-    <textarea id="postBody" rows="3" maxlength="500" placeholder="近所の畑の様子など"></textarea>
-    <label>動物の印（危険な動物だけ）</label>
+    <p>投稿に表示される地域：<strong id="boardRegion"></strong>。住所や本当の名前は出ません。</p>
+    <p class="small" style="background:#fdeceb;border:2px solid #d84f35;border-radius:12px;padding:10px">お願い：住所・電話番号・本当の名前など、人が分かることは書かないでください。ニックネームは、作った名前を使ってください。写真にも、住所や人が分かるものを写さないでください。</p>
+    <label for="nickname">ニックネーム（なくても大丈夫です）</label>
+    <input id="nickname" maxlength="10" autocomplete="nickname" placeholder="例：畑のたろう">
+    <label for="postBody">一言どうぞ（60文字まで）</label>
+    <textarea id="postBody" rows="3" maxlength="60" placeholder="例：今日は大根を植えました／余った苗あります"></textarea>
+    <label>危険な動物を見たら、印を付けてください</label>
+    <p class="small">印を付けた投稿は、目立つ表示になり、警戒バナーにも出ます。付けなくても大丈夫です。</p>
     <div class="chips" id="animalChips">
       <button type="button" data-animal="" class="selected">印なし</button>
       <button type="button" data-animal="bear">⚠ クマ</button>
       <button type="button" data-animal="boar">⚠ イノシシ</button>
     </div>
-    <label for="postPhoto">写真（任意・1枚）</label>
+    <label for="postPhoto">写真をつける（なくても大丈夫です）</label>
     <input id="postPhoto" type="file" accept="image/*">
-    <p class="small">本名や住所は書かないでください。投稿は後から消せません。</p>
     <button type="button" id="submitPost">つぶやきを投稿する</button>
     <p id="boardMessage" role="status"></p>
+    <h3>近所のつぶやき（新しい順）</h3>
     <div id="posts"></div>
   </section>
   </div>
 
-  <button type="button" id="openBoard" style="width:100%;margin:0 0 14px">つぶやき掲示板を見る・書く →</button>
+  <button type="button" id="openBoard" style="width:100%;margin:0 0 14px;background:#e8873a;text-align:left">つぶやき掲示板<br><span style="font-weight:400;font-size:16px" id="openBoardSub">近所のつぶやきが見られます</span><br>掲示板を開く →</button>
 
   <section class="card">
     <h2>近所の人を誘う</h2>
-    <p>開くだけで、近所の畑の様子が見られます。</p>
-    <button type="button" id="copyLink">このページの住所をコピーする</button>
+    <p class="small">誘われた方は、登録なしで近所の様子を見るだけでも使えます</p>
+    <p>使う人が増えるほど、近所の豊作・不作や動物の情報がよく分かるようになります。家族や近所の人に、誘ってみてください。</p>
+    <p><strong>誘うときの文面</strong></p>
+    <p class="small" style="background:#fbf7ea;border:2px solid var(--line);border-radius:12px;padding:10px">畑のアプリのお知らせです。近所の野菜の豊作・不作や、クマなどの動物の出没情報が分かるアプリを使っています。登録はいりません。開くだけで、近所の畑の様子が見られます。使う人が増えるほど、近所の様子がよく分かります。よかったら一緒に使いませんか。<br><span id="inviteUrl"></span></p>
+    <button type="button" id="copyLink">この文面をコピーする</button>
     <p id="copyMessage" role="status"></p>
+    <p><strong>誘い方のコツ</strong></p>
+    <p class="small">1. 畑や集まりで、画面をそのまま見せる<br>2. 相手のスマホで開いてもらい、地域を選ぶだけ・登録なし<br>3. 最初は見るだけでも大丈夫<br>4. 慣れたら豊作・不作を押してもらう</p>
   </section>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -162,10 +201,22 @@ let deviceId=localStorage.getItem("yasai-device-id");
 if(!deviceId){deviceId=crypto.randomUUID();localStorage.setItem("yasai-device-id",deviceId)}
 $("nickname").value=localStorage.getItem("yasai-nickname")||"";
 $("yearLabel").textContent=year;
-for(const p of PLACES){const o=document.createElement("option");o.textContent=p.prefecture+p.city;$("place").append(o)}
-for(const c of CROPS){const o=document.createElement("option");o.value=c;o.textContent=c;$("cropSelect").append(o);const o2=document.createElement("option");o2.value=c;o2.textContent=c;$("plantCrop").append(o2);const b=document.createElement("button");b.type="button";b.textContent=c;b.dataset.cropBtn=c;b.onclick=()=>{$("cropSelect").value=c;render()};$("cropButtons").append(b)}
+const PREFS=[...new Set(PLACES.map(p=>p.prefecture))];
+for(const pr of PREFS){const o=document.createElement("option");o.value=pr;o.textContent=pr;$("placePref").append(o)}
+function syncCities(keepCity){
+ const pref=$("placePref").value;
+ $("placeCity").innerHTML="";
+ for(const p of PLACES.filter(x=>x.prefecture===pref)){const o=document.createElement("option");o.value=p.city;o.textContent=p.city;$("placeCity").append(o)}
+ if(keepCity&&PLACES.some(x=>x.prefecture===pref&&x.city===keepCity))$("placeCity").value=keepCity;
+}
+(function initPlace(){
+ const saved=localStorage.getItem("yasai-place");
+ const found=PLACES.find(x=>x.city===saved)||PLACES[0];
+ $("placePref").value=found.prefecture; syncCities(found.city);
+})();
+for(const c of CROPS){const o=document.createElement("option");o.value=c;o.textContent=c;$("cropSelect").append(o);const o2=document.createElement("option");o2.value=c;o2.textContent=c;$("plantCrop").append(o2)}
 $("plantDate").value=new Date().toISOString().slice(0,10);
-function place(){return PLACES[$("place").selectedIndex]||PLACES[0]}
+function place(){return PLACES.find(x=>x.city===$("placeCity").value&&x.prefecture===$("placePref").value)||PLACES.find(x=>x.city===$("placeCity").value)||PLACES[0]}
 function radius(){return RADII[Number($("radius").value)]}
 let areaMap=null,areaMarker=null,areaCircle=null,harvestLayer=null;
 function zoomFor(r){return r<=1?13:r<=3?12:r<=5?11:r<=10?10:r<=20?9:r<=50?8:7}
@@ -198,9 +249,11 @@ async function api(path,options={}){const r=await fetch(path,{headers:{"content-
 async function load(){
  const p=place(),r=radius();
  $("radiusLabel").textContent=r>=10000?"全国":`${r}km以内`;
- $("radiusText").textContent=r>=10000?"全国の情報を表示する":`${p.city}から${r}km以内の情報を表示する`;
+ $("radiusText").innerHTML=r>=10000?"全国の<br>情報を表示する":`${esc(p.city)}から${r}km以内の<br>情報を表示する`;
  $("areaSummary").textContent=r>=10000?"（全国）":`（${p.prefecture}${p.city}・半径${r}km）`;
  $("boardSummary").textContent=r>=10000?"全国のつぶやきを表示しております":`${p.city}から半径${r}キロのつぶやきを表示しております`;
+ $("openBoardSub").textContent=r>=10000?"全国のつぶやきが見られます":`${p.city}から半径${r}キロの近所のつぶやきが見られます`;
+ $("boardRegion").textContent=`${p.prefecture} ${p.city}`;
  updateMap();
  state=await api(`/api/state?lat=${p.lat}&lng=${p.lng}&radius=${r}&year=${year}`);
  render();
@@ -209,32 +262,88 @@ function counts(crop,seasonName){
  const rows=state.harvest.filter(x=>x.crop===crop&&x.season===seasonName);
  return {good:rows.filter(x=>x.result==="good").length,normal:rows.filter(x=>x.result==="normal").length,bad:rows.filter(x=>x.result==="bad").length,total:rows.length};
 }
-function pieHtml(crop,seasonName,label){
+function iconPos(crop){const i=Math.max(0,CROPS.indexOf(crop));return `${(i%5)*25}% ${Math.floor(i/5)*25}%`}
+function pieSvg(crop,seasonName){
  const c=counts(crop,seasonName),pct=n=>c.total?Math.round(n/c.total*100):0;
- const g=pct(c.good),n=pct(c.normal);
- const bg=c.total?`conic-gradient(#6f9e57 0 ${g}%,#e6c65c ${g}% ${g+n}%,#c96a4a ${g+n}% 100%)`:"#ddd";
- const top=c.total===0?"":(c.good>=c.normal&&c.good>=c.bad?"豊作":c.normal>=c.bad?"ふつう":"不作");
- return `<h3>${year}年・${label}</h3>
- ${c.total?`<p>この地域では、${top}の情報が多いです</p>`:`<p>まだ情報がありません</p>`}
- <div class="pie" style="background:${bg}"><span>${esc(crop)}<br>${c.total}件</span></div>
- <div class="legend"><span><i class="dot" style="background:#6f9e57"></i> 豊作 ${c.good}件・${pct(c.good)}%</span><span><i class="dot" style="background:#e6c65c"></i> ふつう ${c.normal}件・${pct(c.normal)}%</span><span><i class="dot" style="background:#c96a4a"></i> 不作 ${c.bad}件・${pct(c.bad)}%</span></div>`;
+ const cx=150,cy=118,r=86;
+ if(!c.total)return `<svg class="piesvg" viewBox="0 0 300 236"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#dddddd"/><text x="${cx}" y="${cy+5}" text-anchor="middle">まだ情報がありません</text></svg>`;
+ const parts=[["good","#6f9e57","豊作",c.good],["normal","#e0a83c","ふつう",c.normal],["bad","#c0392b","不作",c.bad]];
+ let a0=-Math.PI/2,paths="",labels="";
+ for(const [key,color,name,n] of parts){
+  const frac=n/c.total,a1=a0+frac*Math.PI*2,mid=(a0+a1)/2;
+  if(n>0){
+   const x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1);
+   const large=frac>0.5?1:0;
+   paths+=frac>=0.999?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}"/>`:`<path d="M${cx},${cy} L${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 ${large} 1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="${color}"/>`;
+  }
+  const lx=cx+Math.cos(mid)*(r+16),ly=cy+Math.sin(mid)*(r+16);
+  if(frac>=0.22){
+   const ix=cx+Math.cos(mid)*r*0.58,iy=cy+Math.sin(mid)*r*0.58;
+   const nm=key==="bad"?"不作":""+name;
+   labels+=`<text class="inlabel" x="${ix.toFixed(1)}" y="${(iy-2).toFixed(1)}" text-anchor="middle">${nm}</text>`+(key==="bad"?`<text class="insub" x="${ix.toFixed(1)}" y="${(iy+13).toFixed(1)}" text-anchor="middle">（不良を含む）</text>`:"")+`<text class="insub" x="${ix.toFixed(1)}" y="${(iy+(key==="bad"?28:15)).toFixed(1)}" text-anchor="middle">${n}件・${pct(n)}%</text>`;
+  }else{
+   const ex=cx+Math.cos(mid)*r,ey=cy+Math.sin(mid)*r;
+   labels+=`<line x1="${ex.toFixed(1)}" y1="${ey.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="#8a7a5f" stroke-width="1"/><text x="${lx.toFixed(1)}" y="${(ly-3).toFixed(1)}" text-anchor="middle">${name}</text><text x="${lx.toFixed(1)}" y="${(ly+13).toFixed(1)}" text-anchor="middle">${n}件・${pct(n)}%</text>`;
+  }
+  a0=a1;
+ }
+ return `<svg class="piesvg" viewBox="0 0 300 236">${paths}${labels}</svg>`;
+}
+function pieHtml(crop,seasonName,label){
+ const c=counts(crop,seasonName);
+ const tie=c.total>0&&c.good===c.bad&&c.good>=c.normal&&c.good>0;
+ const topKey=c.total===0?"":tie?"normal":(c.good>=c.normal&&c.good>=c.bad?"good":c.normal>=c.bad?"normal":"bad");
+ const topWord=tie?"":({good:"豊作",normal:"ふつう",bad:"不作（不良を含む）"}[topKey]||"");
+ const r=radius(),p=place();
+ return `<div class="seasoncard">
+  <div class="sc-head">
+   <span class="cropicon" style="background-position:${iconPos(crop)}"></span>
+   <div class="sc-name">${esc(crop)}</div>
+   <div class="sc-mapwrap"><div class="minimap" id="mini-${seasonName}"></div><div class="sc-radius">${r>=10000?"全国":"半径"+r+"km"}</div></div>
+  </div>
+  <h3>${year}年・${label}</h3>
+  ${c.total?(tie?`<p class="verdict normal">この地域では、豊作と不作が半々くらいです</p>`:`<p class="verdict ${topKey}">この地域では、${topWord}の情報が多いです</p>`):`<p>まだ情報がありません</p>`}
+  ${pieSvg(crop,seasonName)}
+ </div>`;
+}
+const miniMaps={};
+function initMiniMaps(){
+ if(typeof L==="undefined")return;
+ const p=place(),r=radius();
+ for(const s of ["spring","autumn"]){
+  const el=$("mini-"+s); if(!el)continue;
+  try{
+   if(!miniMaps[s]){
+    const m=L.map(el,{zoomControl:false,attributionControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,tap:false});
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxZoom:18}).addTo(m);
+    miniMaps[s]={m,marker:L.circleMarker([p.lat,p.lng],{radius:5,color:"#c22f1d",fillColor:"#c22f1d",fillOpacity:1}).addTo(m),circle:L.circle([p.lat,p.lng],{radius:Math.min(r,100)*1000,color:"#47703a",weight:2,fillColor:"#6f9e57",fillOpacity:.18}).addTo(m)};
+   }
+   const mm=miniMaps[s];
+   mm.m.setView([p.lat,p.lng],r>=10000?5:zoomFor(r));
+   mm.marker.setLatLng([p.lat,p.lng]);
+   mm.circle.setLatLng([p.lat,p.lng]); mm.circle.setRadius(Math.min(r,100)*1000);
+   setTimeout(()=>{try{mm.m.invalidateSize()}catch(e){}},60);
+  }catch(e){/* mini maps are optional */}
+ }
 }
 function render(){
  const crop=$("cropSelect").value||CROPS[0];
- document.querySelectorAll("#cropButtons button").forEach(b=>b.classList.toggle("selected",b.dataset.cropBtn===crop));
  $("seasonSummary").innerHTML=pieHtml(crop,"spring","春植え")+pieHtml(crop,"autumn","秋植え");
+ initMiniMaps();
  $("emptyNotice").classList.toggle("hidden",state.harvest.length>=5);
- const mine=new Map(state.harvest.filter(x=>x.device_id===deviceId&&x.season===season).map(x=>[x.crop,x.result]));
- $("cropList").innerHTML=CROPS.map(c=>`<div class="crop"><div class="cropname">${esc(c)}</div><div class="result">
-   ${[["good","豊作"],["normal","ふつう"],["bad","不作<br><small>（不良を含む）</small>"]].map(([v,l])=>`<button type="button" data-crop="${esc(c)}" data-result="${v}" class="${mine.get(c)===v?"selected":""}">${l}</button>`).join("")}
- </div></div>`).join("");
- document.querySelectorAll("[data-crop]").forEach(b=>b.onclick=()=>postHarvest(b.dataset.crop,b.dataset.result));
- const recent=state.posts.filter(p=>p.animal&&(Date.now()-new Date(p.created_at))<14*864e5);
+ const pp=place(); $("postRegion").textContent=`${pp.prefecture} ${pp.city}`;
+ ensurePending();
+ renderCropList();
+ const recent=state.posts.filter(p=>p.animal&&(Date.now()-new Date(p.created_at))<30*864e5);
+ const rr=radius();
  $("alerts").innerHTML=["bear","boar"].map(a=>{
    const rows=recent.filter(p=>p.animal===a); if(!rows.length)return "";
-   return `<div class="alert ${a}">⚠ ${a==="bear"?"クマ":"イノシシ"}の出没・被害の情報が${rows.length}件あります。畑に出る前に、クマ・イノシシの情報がないか確かめてください。</div>`;
+   const nm=a==="bear"?"クマ":"イノシシ";
+   return `<div class="alert ${a}">⚠ 近くで${nm}の${a==="bear"?"目撃":"出没・被害"}情報があります<br><span style="font-weight:400">${rr>=10000?"全国":`半径${rr}キロ以内`}で、30日以内に${rows.length}件の報告があります。畑に出る前に、クマ・イノシシの情報がないか確かめてください。</span>${a==="boar"?'<br><button type="button" class="secondary" style="margin-top:8px" onclick="showBoard(true)">動物の情報を見る</button>':""}</div>`;
  }).join("");
- $("posts").innerHTML=state.posts.length?state.posts.map(postHtml).join(""):"<p>まだつぶやきがありません。</p>";
+ renderWhatsNew();
+ const mixed=[...state.posts.map(p=>({t:new Date(p.created_at).getTime(),html:postHtml(p)})),...state.plantings.map(p=>({t:new Date(p.created_at).getTime(),html:`<article class="post"><p>🌱 ${esc(p.crop)}を植えました</p><p class="small">${esc(p.city)}・${new Date(p.planted_on).toLocaleDateString("ja-JP")}</p></article>`}))].sort((a,b)=>b.t-a.t).slice(0,10);
+ $("posts").innerHTML=mixed.length?mixed.map(x=>x.html).join(""):"<p>まだ投稿がありません。最初のつぶやきをどうぞ。</p>";
  document.querySelectorAll("[data-comment-submit]").forEach(b=>b.onclick=()=>postComment(b.dataset.commentSubmit));
  renderExtras(crop);
  renderHarvestPins(crop);
@@ -304,16 +413,41 @@ function postHtml(p){
   <p>${title}${esc(p.body).replace(/\n/g,"<br>")}</p>
   ${p.photo_url?`<img src="${esc(p.photo_url)}" alt="投稿写真">`:""}
   <div>${comments.map(c=>`<div class="comment"><div class="meta">${esc(c.nickname||"名なし")}さん・${esc(c.city||"")}・${fmtDate(c.created_at)}</div><p>${esc(c.body).replace(/\n/g,"<br>")}</p>${c.photo_url?`<img src="${esc(c.photo_url)}" alt="コメント写真">`:""}</div>`).join("")}</div>
-  <label>コメント（${comments.length}件）<textarea id="comment-${p.id}" rows="2" maxlength="500"></textarea></label>
+  <label>コメント（${comments.length}件）<textarea id="comment-${p.id}" rows="2" maxlength="60" placeholder="例：うちも同じです"></textarea></label>
   <button type="button" data-comment-submit="${p.id}">コメントする</button>
  </article>`;
 }
-async function postHarvest(crop,result){
- const p=place();
- try{await api("/api/harvest",{method:"POST",body:JSON.stringify({deviceId,...p,crop,year,season,result})});
- $("harvestMessage").textContent=`${crop}を投稿しました。ありがとうございます。`;await load();}
- catch(e){$("harvestMessage").textContent="投稿できませんでした。少し待って、もう一度押してください。"}
+let pending={}, pendingSeason=null;
+function ensurePending(){
+ if(pendingSeason===season)return;
+ pending={}; pendingSeason=season;
+ for(const x of state.harvest)if(x.device_id===deviceId&&x.season===season)pending[x.crop]=x.result;
 }
+function renderCropList(){
+ $("cropList").innerHTML=CROPS.map(c=>`<div class="cropbox"><div class="cropbox-head"><span class="cropicon-sm" style="background-position:${iconPos(c)}"></span>${esc(c)}${pending[c]?'<span style="margin-left:auto;font-size:15px;color:#4c8a3f">✓ 選択中</span>':""}</div><div class="result">
+   ${[["good","豊作"],["normal","ふつう"],["bad","不作<br><small>（不良を含む）</small>"]].map(([v,l])=>`<button type="button" data-crop="${esc(c)}" data-result="${v}" class="${pending[c]===v?"selected":""}">${l}</button>`).join("")}
+ </div></div>`).join("");
+ document.querySelectorAll("[data-crop]").forEach(b=>b.onclick=()=>{
+   const c=b.dataset.crop,v=b.dataset.result;
+   if(pending[c]===v)delete pending[c]; else pending[c]=v;
+   renderCropList();
+ });
+ const n=Object.keys(pending).length;
+ $("bulkBtn").textContent=n?`選んだ${n}件をまとめて投稿する`:"野菜を選んでください";
+ $("bulkBtn").disabled=!n;
+}
+$("bulkBtn").onclick=async()=>{
+ const entries=Object.entries(pending);
+ if(!entries.length){$("harvestMessage").textContent="まず野菜のできばえを選んでください。";return}
+ const p=place();
+ const before=new Map(state.harvest.filter(x=>x.device_id===deviceId&&x.season===season).map(x=>[x.crop,x.result]));
+ const overwrites=entries.filter(([c,v])=>before.has(c)&&before.get(c)!==v).length;
+ try{
+  for(const [crop,result] of entries)await api("/api/harvest",{method:"POST",body:JSON.stringify({deviceId,...p,crop,year,season,result})});
+  $("harvestMessage").textContent=`ありがとうございます。${entries.length}件の結果を、近所の様子に反映しました`+(overwrites?`（うち${overwrites}件は、前の投稿を新しい内容に直しました）`:"");
+  pendingSeason=null; await load();
+ }catch(e){$("harvestMessage").textContent="投稿できませんでした。少し待って、もう一度押してください。"}
+};
 async function photoDataUrl(input){
  const file=input.files?.[0]; if(!file)return null;
  const bitmap=await createImageBitmap(file);
@@ -334,18 +468,33 @@ async function postComment(postId){
  catch(e){alert("コメントできませんでした。少し待って、もう一度試してください。")}
 }
 $("animalChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;animal=b.dataset.animal;document.querySelectorAll("#animalChips button").forEach(x=>x.classList.toggle("selected",x===b))});
-$("springBtn").onclick=()=>{season="spring";$("springBtn").classList.remove("secondary");$("autumnBtn").classList.add("secondary");render()};
-$("autumnBtn").onclick=()=>{season="autumn";$("autumnBtn").classList.remove("secondary");$("springBtn").classList.add("secondary");render()};
+function syncSeasonBtns(){$("springBtn").classList.toggle("selected",season==="spring");$("autumnBtn").classList.toggle("selected",season==="autumn");$("springBtn").classList.toggle("secondary",season!=="spring");$("autumnBtn").classList.toggle("secondary",season!=="autumn")}
+$("springBtn").onclick=()=>{season="spring";syncSeasonBtns();render()};
+$("autumnBtn").onclick=()=>{season="autumn";syncSeasonBtns();render()};
+syncSeasonBtns();
+function renderWhatsNew(){
+ const seen=Number(localStorage.getItem("yasai-seen-news")||0);
+ const items=[...state.posts.map(p=>({t:new Date(p.created_at).getTime(),label:p.animal==="bear"?"クマがいた":p.animal==="boar"?"イノシシが出た":(p.body||"つぶやき")})),...state.plantings.map(p=>({t:new Date(p.created_at).getTime(),label:`${p.crop}を植えた報告`}))].sort((a,b)=>b.t-a.t);
+ const fresh=items.filter(x=>x.t>seen);
+ if(!fresh.length){$("whatsNew").innerHTML="";return}
+ const p=place();
+ $("whatsNew").innerHTML=`<button type="button" id="whatsNewBtn" style="width:100%;background:#e8873a;margin-bottom:14px;text-align:left">新しいお知らせが${fresh.length}件あります<br><span style="font-weight:400;font-size:16px">掲示板（${esc(p.city)}）：${esc(fresh[0].label)}<br>見てみる →</span></button>`;
+ $("whatsNewBtn").onclick=()=>{localStorage.setItem("yasai-seen-news",String(Date.now()));renderWhatsNew();showBoard(true)};
+}
 function showBoard(show){
- const homeEls=document.querySelectorAll("main > section, main > .hero, main > #alerts, main > #commentNotice, main > #openBoard");
+ const homeEls=document.querySelectorAll("main > section, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard");
  homeEls.forEach(el=>el.classList.toggle("hidden",show));
  $("boardPage").classList.toggle("hidden",!show);
  window.scrollTo(0,0);
 }
 $("openBoard").onclick=()=>showBoard(true);
 $("backHome").onclick=()=>showBoard(false);
-$("place").onchange=load;$("radius").oninput=load;$("cropSelect").onchange=render;
-$("copyLink").onclick=async()=>{await navigator.clipboard.writeText(location.href);$("copyMessage").textContent="コピーしました。"};
+$("placePref").onchange=()=>{syncCities();localStorage.setItem("yasai-place",place().city);load()};
+$("placeCity").onchange=()=>{localStorage.setItem("yasai-place",place().city);load()};
+$("radius").oninput=load;$("cropSelect").onchange=render;
+$("inviteUrl").textContent=location.href;
+$("copyLink").onclick=async()=>{await navigator.clipboard.writeText(`畑のアプリのお知らせです。近所の野菜の豊作・不作や、クマなどの動物の出没情報が分かるアプリを使っています。登録はいりません。開くだけで、近所の畑の様子が見られます。使う人が増えるほど、近所の様子がよく分かります。よかったら一緒に使いませんか。\n${location.href}`);$("copyMessage").textContent="コピーしました。LINEやメールに貼って送れます。"};
+$("gotoPost").onclick=()=>{$("postHarvest").scrollIntoView({behavior:"smooth"})};
 load().catch(()=>{$("seasonSummary").innerHTML="<p>読み込めませんでした。少し待って、ページを開き直してください。</p>"});
 </script>
 </body>
