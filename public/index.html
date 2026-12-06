@@ -97,6 +97,8 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <p id="harvestMessage" role="status"></p>
   </section>
 
+  <div id="boardPage" class="hidden">
+  <button type="button" class="secondary" id="backHome">← トップページに戻る</button>
   <section class="card" id="board">
     <h2>つぶやき掲示板</h2>
     <p class="small" id="boardSummary"></p>
@@ -117,6 +119,9 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <p id="boardMessage" role="status"></p>
     <div id="posts"></div>
   </section>
+  </div>
+
+  <button type="button" id="openBoard" style="width:100%;margin:0 0 14px">つぶやき掲示板を見る・書く →</button>
 
   <section class="card">
     <h2>近所の人を誘う</h2>
@@ -331,6 +336,14 @@ async function postComment(postId){
 $("animalChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;animal=b.dataset.animal;document.querySelectorAll("#animalChips button").forEach(x=>x.classList.toggle("selected",x===b))});
 $("springBtn").onclick=()=>{season="spring";$("springBtn").classList.remove("secondary");$("autumnBtn").classList.add("secondary");render()};
 $("autumnBtn").onclick=()=>{season="autumn";$("autumnBtn").classList.remove("secondary");$("springBtn").classList.add("secondary");render()};
+function showBoard(show){
+ const homeEls=document.querySelectorAll("main > section, main > .hero, main > #alerts, main > #commentNotice, main > #openBoard");
+ homeEls.forEach(el=>el.classList.toggle("hidden",show));
+ $("boardPage").classList.toggle("hidden",!show);
+ window.scrollTo(0,0);
+}
+$("openBoard").onclick=()=>showBoard(true);
+$("backHome").onclick=()=>showBoard(false);
 $("place").onchange=load;$("radius").oninput=load;$("cropSelect").onchange=render;
 $("copyLink").onclick=async()=>{await navigator.clipboard.writeText(location.href);$("copyMessage").textContent="コピーしました。"};
 load().catch(()=>{$("seasonSummary").innerHTML="<p>読み込めませんでした。少し待って、ページを開き直してください。</p>"});
