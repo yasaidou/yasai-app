@@ -196,6 +196,34 @@ async function createHarvest(input) {
   return saved;
 }
 
+async function replaceHarvest(input) {
+  const device_id = clean(input.deviceId, 80);
+  const year = num(input.year) || new Date().getFullYear();
+  const season = input.season === 'autumn' ? 'autumn' : 'spring';
+  const base = { prefecture: clean(input.prefecture, 40), city: clean(input.city, 60), lat: num(input.lat), lng: num(input.lng) };
+  const entries = [];
+  for (const [crop, result] of Object.entries(input.entries || {})) {
+    if (['good','normal','bad'].includes(result)) entries.push({ crop: clean(crop, 40), result });
+  }
+  if (!device_id) throw new Error('missing device');
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      await client.query('begin');
+      await client.query('delete from harvest_reports where device_id=$1 and year=$2 and season=$3', [device_id, year, season]);
+      for (const e of entries) {
+        await client.query('insert into harvest_reports(device_id,prefecture,city,lat,lng,crop,year,season,result) values($1,$2,$3,$4,$5,$6,$7,$8,$9)',
+          [device_id, base.prefecture, base.city, base.lat, base.lng, e.crop, year, season, e.result]);
+      }
+      await client.query('commit');
+    } catch (err) { await client.query('rollback'); throw err; } finally { client.release(); }
+    return { ok: true, count: entries.length };
+  }
+  memory.harvest = memory.harvest.filter(r => !(r.device_id===device_id && r.year===year && r.season===season));
+  for (const e of entries) memory.harvest.push({ device_id, ...base, crop: e.crop, year, season, result: e.result, id: Date.now()+Math.random(), updated_at: new Date().toISOString() });
+  return { ok: true, count: entries.length };
+}
+
 async function createPlanting(input) {
   const row = {
     device_id: clean(input.deviceId, 80),
@@ -273,6 +301,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/healthz') return sendJson(res, 200, { ok: true });
     if (url.pathname === '/api/state' && req.method === 'GET') return sendJson(res, 200, await getState(url.searchParams));
     if (url.pathname === '/api/harvest' && req.method === 'POST') return sendJson(res, 201, await createHarvest(await readJson(req)));
+    if (url.pathname === '/api/harvest/replace' && req.method === 'POST') return sendJson(res, 201, await replaceHarvest(await readJson(req)));
     if (url.pathname === '/api/planting' && req.method === 'POST') return sendJson(res, 201, await createPlanting(await readJson(req)));
     if (url.pathname === '/api/board' && req.method === 'POST') return sendJson(res, 201, await createPost(await readJson(req)));
     const commentMatch = /^\/api\/board\/(\d+)\/comments$/.exec(url.pathname);
