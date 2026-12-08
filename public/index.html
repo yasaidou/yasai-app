@@ -25,9 +25,9 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
 .notice{background:#eef6e8;border:2px solid #b9d3a8;border-radius:14px;padding:12px}.hidden{display:none!important}
 .hero{display:flex;gap:14px;align-items:center}.hero img{width:200px;max-width:46%;height:auto;border-radius:16px;border:2px solid var(--line)}
 .cropbox{background:#f3ead3;border-radius:16px;padding:8px 10px;margin:8px 0;display:flex;align-items:center;gap:8px}
-.cropbox-head{display:flex;align-items:center;gap:6px;font-size:19px;font-weight:800;flex:0 0 auto;white-space:nowrap}
+.cropbox-head{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:17px;font-weight:800;flex:0 0 auto;text-align:center;line-height:1.2}
 .cropicon-sm{width:34px;height:34px;border-radius:10px;background-image:url('/icons.jpg');background-size:500% 500%;background-repeat:no-repeat;background-color:#fff;flex:0 0 auto}
-.cropbox .result{flex:1}
+.cropbox .result{flex:1;grid-template-columns:1fr 1fr 1.45fr}
 .cropbox .result button{padding:6px 2px;font-size:16px;min-height:44px;line-height:1.25}
 #springBtn.selected,#autumnBtn.selected{background:#4a3826;color:#fff;border-color:#4a3826}
 #bulkBtn{width:100%;margin-top:10px}
