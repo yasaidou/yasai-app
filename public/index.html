@@ -76,8 +76,8 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
       <div><label for="placePref" style="margin:0 0 4px;font-size:16px">都道府県</label><select id="placePref"></select></div>
       <div><label for="placeCity" style="margin:0 0 4px;font-size:16px">市区町村</label><select id="placeCity"></select></div>
     </div>
-    <input id="radius" type="range" min="0" max="9" step="1" value="4" aria-label="広さ">
-    <p id="radiusText" style="text-align:center;font-weight:700;font-size:19px"></p>
+    <input id="radius" type="range" min="0" max="9" step="1" value="4" aria-label="広さ" style="margin:4px 0 0">
+    <p id="radiusText" style="text-align:center;font-weight:700;font-size:19px;margin:4px 0 0"></p>
   </section>
 
   <section class="card">
@@ -162,7 +162,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <div id="cropList"></div>
     <button type="button" id="bulkBtn">野菜を選んでください</button>
     <p id="harvestMessage" role="status"></p>
-    <p class="small">投稿されるのは地域と結果だけです。住所や名前は出ません。同じボタンをもう一度押すと、取り消せます。同じ野菜・同じ季節の投稿は、このスマホからは1件だけです。あとから投稿し直すと、前の投稿が新しい内容に変わります。</p>
+    <p class="small">投稿されるのは地域と結果だけです。住所や名前は出ません。同じボタンをもう一度押すと、取り消せます。同じ野菜・同じ季節の投稿は、このスマホからは1件だけです。あとから投稿し直すと、前の投稿が新しい内容に変わります。選ばなかった野菜は、前の投稿が消えます。</p>
   </section>
 
   <div id="boardPage" class="hidden">
@@ -291,7 +291,7 @@ function fmtDate(s){const d=new Date(s);return `${d.getMonth()+1}月${d.getDate(
 async function api(path,options={}){const r=await fetch(path,{headers:{"content-type":"application/json"},...options});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||"通信に失敗しました");return data}
 async function load(){
  const p=place(),r=radius();
- $("radiusText").innerHTML=r>=10000?"全国の<br>情報":`${esc(p.city)}から${r}km以内の<br>情報`;
+ $("radiusText").innerHTML=r>=10000?"全国の情報":`${esc(p.city)}から${r}km以内の情報`;
  $("areaSummary").textContent=r>=10000?"（全国）":`（${p.prefecture}${p.city}・半径${r}km）`;
  $("boardSummary").textContent=r>=10000?"全国のつぶやきを表示しております":`${p.city}から半径${r}キロのつぶやきを表示しております`;
  $("openBoardSub").textContent=r>=10000?"全国のつぶやきが見られます":`${p.city}から半径${r}キロの近所のつぶやきが見られます`;
@@ -553,16 +553,17 @@ function renderCropList(){
 }
 $("bulkBtn").onclick=async()=>{
  const entries=Object.entries(pending);
- if(!entries.length){$("harvestMessage").textContent="まず野菜のできばえを選んでください。";return}
+ if(!entries.length&&!state.harvest.some(x=>x.device_id===deviceId&&x.season===season)){$("harvestMessage").textContent="まず野菜のできばえを選んでください。";return}
  const p=place();
  const before=new Map(state.harvest.filter(x=>x.device_id===deviceId&&x.season===season).map(x=>[x.crop,x.result]));
  const overwrites=entries.filter(([c,v])=>before.has(c)&&before.get(c)!==v).length;
- const btn=$("bulkBtn"),total=entries.length;let done=0;
- const progress=()=>{$("harvestMessage").innerHTML=`<div class="notice" style="margin-top:12px;padding:14px;text-align:center"><strong>投稿中です</strong>（${total}件中 ${done}件できました）<br>そのままお待ちください。</div>`};
- btn.disabled=true; btn.textContent="投稿しています…"; progress();
+ const btn=$("bulkBtn"),total=entries.length;
+ const removed=[...before.keys()].filter(c=>!(c in pending)).length;
+ btn.disabled=true; btn.textContent="投稿しています…";
+ $("harvestMessage").innerHTML=`<div class="notice" style="margin-top:12px;padding:14px;text-align:center"><strong>投稿中です</strong><br>そのままお待ちください。</div>`;
  try{
-  await Promise.all(entries.map(([crop,result])=>api("/api/harvest",{method:"POST",body:JSON.stringify({deviceId,...p,crop,year,season,result})}).then(()=>{done++;progress()})));
-  $("harvestMessage").innerHTML=`<div class="notice" style="margin-top:12px;padding:16px;text-align:center"><div style="font-size:24px;font-weight:800">✓ 投稿が完了しました</div><div style="margin-top:6px">ありがとうございます。${entries.length}件の結果を、近所の様子に反映しました${overwrites?`（うち${overwrites}件は、前の投稿を新しい内容に直しました）`:""}</div></div>`;
+  await api("/api/harvest/replace",{method:"POST",body:JSON.stringify({deviceId,...p,year,season,entries:Object.fromEntries(entries)})});
+  $("harvestMessage").innerHTML=`<div class="notice" style="margin-top:12px;padding:16px;text-align:center"><div style="font-size:24px;font-weight:800">✓ 投稿が完了しました</div><div style="margin-top:6px">${total?`ありがとうございます。${total}件の結果を、近所の様子に反映しました${overwrites?`（うち${overwrites}件は、前の投稿を新しい内容に直しました）`:""}${removed?`（選ばなかった${removed}件は、前の投稿を消しました）`:""}`:"前の投稿をすべて消しました"}</div></div>`;
   pendingSeason=null; await load();
   $("harvestMessage").scrollIntoView({behavior:"smooth",block:"center"});
  }catch(e){$("harvestMessage").textContent="投稿できませんでした。少し待って、もう一度押してください。";renderCropList()}
