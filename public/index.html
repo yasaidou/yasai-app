@@ -2173,8 +2173,8 @@ function renderExtras(crop){
 }
 for(const c of CROPS){const o=document.createElement("option");o.value=c;o.textContent=c;$("diagCrop").append(o)}
 $("diagCrop").value="じゃがいも";
-for(let m=1;m<=12;m++){for(const id of ["diagPlantMonth","diagHarvestMonth"]){const o=document.createElement("option");o.value=m;o.textContent=m+"月";$(id).append(o)}}
-$("diagPlantMonth").value=9; $("diagHarvestMonth").value=11;
+for(let y=year-2;y<=year;y++){for(let m=1;m<=12;m++){for(const id of ["diagPlantMonth","diagHarvestMonth"]){const o=document.createElement("option");o.value=y+"-"+m;o.textContent=y+"年"+m+"月";$(id).append(o)}}}
+$("diagPlantMonth").value=year+"-9"; $("diagHarvestMonth").value=year+"-11";
 const diagSel={result:"",seed:"",drain:"",rot:""};
 const diagMulti={fert:new Set(),sym:new Set()};
 function chipGroup(id,key){
@@ -2195,18 +2195,20 @@ chipMulti("diagFertChips","fert","no"); chipMulti("diagSymChips","sym","none");
 $("diagnoseBtn").onclick=async()=>{
  const p=place(),out=$("diagnosisResult");
  const crop=$("diagCrop").value;
- const pm=Number($("diagPlantMonth").value),hm=Number($("diagHarvestMonth").value);
+ const [py,pm]=$("diagPlantMonth").value.split("-").map(Number);
+ const [hy,hm]=$("diagHarvestMonth").value.split("-").map(Number);
+ if(hy*12+hm<py*12+pm){out.innerHTML="<p>収穫した年月が、植えた年月より前になっています。確かめてください。</p>";return}
  if(!diagSel.result){out.innerHTML="<p>できばえを選んでください。</p>";return}
  out.innerHTML="<p>天気と近所の様子を調べています…（少し時間がかかります）</p>";
  try{
   const todayStr=new Date().toISOString().slice(0,10);
-  const endStr=`${year}-12-31`<todayStr?`${year}-12-31`:todayStr;
-  const url=`https://archive-api.open-meteo.com/v1/archive?latitude=${p.lat}&longitude=${p.lng}&start_date=${year-11}-01-01&end_date=${endStr}&daily=precipitation_sum,temperature_2m_max,temperature_2m_mean,sunshine_duration&timezone=Asia%2FTokyo`;
+  const endStr=`${hy}-12-31`<todayStr?`${hy}-12-31`:todayStr;
+  const url=`https://archive-api.open-meteo.com/v1/archive?latitude=${p.lat}&longitude=${p.lng}&start_date=${py-10}-01-01&end_date=${endStr}&daily=precipitation_sum,temperature_2m_max,temperature_2m_mean,sunshine_duration&timezone=Asia%2FTokyo`;
   const res=await fetch(url); if(!res.ok)throw new Error("weather");
   const d=await res.json(),T=d.daily.time,R=d.daily.precipitation_sum,MX=d.daily.temperature_2m_max,MN=d.daily.temperature_2m_mean,SS=d.daily.sunshine_duration||[];
-  const wrap=hm<pm;
-  const stats=y=>{let rain=0,hot=0,tsum=0,n=0,sun=0;for(let i=0;i<T.length;i++){const Y=Number(T[i].slice(0,4)),m=Number(T[i].slice(5,7));const inW=wrap?((Y===y-1&&m>=pm)||(Y===y&&m<=hm)):(Y===y&&m>=pm&&m<=hm);if(inW){rain+=R[i]||0;if(MX[i]>=30)hot++;if(MN[i]!=null){tsum+=MN[i];n++}sun+=(SS[i]||0)/3600}}return{rain:Math.round(rain),hot,avg:n?Math.round(tsum/n*10)/10:0,sun:Math.round(sun)}};
-  const ty=stats(year);let pr=0,ph=0,pt=0,ps=0;for(let y=year-10;y<year;y++){const s=stats(y);pr+=s.rain;ph+=s.hot;pt+=s.avg;ps+=s.sun}
+  const sIdx=py*12+(pm-1),eIdx=hy*12+(hm-1);
+  const stats=Y=>{const off=(hy-Y)*12;let rain=0,hot=0,tsum=0,n=0,sun=0;for(let i=0;i<T.length;i++){const idx=Number(T[i].slice(0,4))*12+(Number(T[i].slice(5,7))-1);if(idx>=sIdx-off&&idx<=eIdx-off){rain+=R[i]||0;if(MX[i]>=30)hot++;if(MN[i]!=null){tsum+=MN[i];n++}sun+=(SS[i]||0)/3600}}return{rain:Math.round(rain),hot,avg:n?Math.round(tsum/n*10)/10:0,sun:Math.round(sun)}};
+  const ty=stats(hy);let pr=0,ph=0,pt=0,ps=0;for(let y=hy-10;y<hy;y++){const s=stats(y);pr+=s.rain;ph+=s.hot;pt+=s.avg;ps+=s.sun}
   const avg={rain:Math.round(pr/10),hot:Math.round(ph/10*10)/10,avg:Math.round(pt/10*10)/10,sun:Math.round(ps/10)};
   const ratio=avg.rain?ty.rain/avg.rain:1;
   const rainDev=Math.min(Math.abs(ratio-1)/0.6,1),hotDev=avg.hot?Math.min(Math.abs(ty.hot-avg.hot)/avg.hot,1):0,tempDev=Math.min(Math.abs(ty.avg-avg.avg)/3,1),sunDev=avg.sun?Math.min(Math.abs(ty.sun/avg.sun-1)/0.35,1):0;
