@@ -93,6 +93,10 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <div id="recentReports"></div>
   </section>
 
+  <button type="button" id="openDiag" style="width:100%;margin:0 0 14px;text-align:left">天気と育て方の診断<br><span style="font-weight:400;font-size:16px">その時期の天気と、あなたの育て方を比べて調べます</span><br>診断を開く →</button>
+
+  <div id="diagPage" class="hidden">
+  <button type="button" class="secondary" id="backHome2">トップへもどる</button>
   <section class="card">
     <h2>天気と育て方の診断</h2>
     <p class="small">その時期の天気と、あなたの育て方と、近所の様子を比べて調べます。分かることだけで大丈夫です。</p>
@@ -115,11 +119,10 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
       <button type="button" data-v="own">去年残した自家もの</button>
       <button type="button" data-v="given">もらった</button>
     </div>
-    <label>肥料は何をあげましたか？</label>
+    <label>肥料は何をあげましたか？（いくつでも選べます）</label>
     <div class="chips" id="diagFertChips">
       <button type="button" data-v="chem">化成肥料</button>
       <button type="button" data-v="org">堆肥などの有機</button>
-      <button type="button" data-v="both">両方</button>
       <button type="button" data-v="no">あげていない</button>
     </div>
     <label>畑の水はけはどうですか？</label>
@@ -134,7 +137,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
       <button type="button" data-v="second">2年目</button>
       <button type="button" data-v="third">3年以上</button>
     </div>
-    <label>葉や実で、気になったことはありましたか？</label>
+    <label>葉や実で、気になったことはありましたか？（いくつでも選べます）</label>
     <div class="chips" id="diagSymChips">
       <button type="button" data-v="yellow">葉が黄色くなった</button>
       <button type="button" data-v="spot">斑点・枯れが出た</button>
@@ -144,6 +147,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <button type="button" id="diagnoseBtn">診断する</button>
     <div id="diagnosisResult"></div>
   </section>
+  </div>
 
   <section class="card" id="postHarvest">
     <h2>あなたの野菜はどうだった？</h2>
@@ -418,14 +422,23 @@ for(const c of CROPS){const o=document.createElement("option");o.value=c;o.textC
 $("diagCrop").value="じゃがいも";
 for(let m=1;m<=12;m++){for(const id of ["diagPlantMonth","diagHarvestMonth"]){const o=document.createElement("option");o.value=m;o.textContent=m+"月";$(id).append(o)}}
 $("diagPlantMonth").value=9; $("diagHarvestMonth").value=11;
-const diagSel={result:"",seed:"",fert:"",drain:"",rot:"",sym:""};
+const diagSel={result:"",seed:"",drain:"",rot:""};
+const diagMulti={fert:new Set(),sym:new Set()};
 function chipGroup(id,key){
  $(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{
    diagSel[key]=diagSel[key]===b.dataset.v?"":b.dataset.v;
    $(id).querySelectorAll("button").forEach(x=>x.classList.toggle("selected",x.dataset.v===diagSel[key]));
  });
 }
-chipGroup("diagResultChips","result"); chipGroup("diagSeedChips","seed"); chipGroup("diagFertChips","fert"); chipGroup("diagDrainChips","drain"); chipGroup("diagRotChips","rot"); chipGroup("diagSymChips","sym");
+chipGroup("diagResultChips","result"); chipGroup("diagSeedChips","seed"); chipGroup("diagDrainChips","drain"); chipGroup("diagRotChips","rot");
+function chipMulti(id,key,exclusive){
+ $(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  const v=b.dataset.v,s=diagMulti[key];
+  if(s.has(v))s.delete(v); else{if(v===exclusive)s.clear(); else s.delete(exclusive); s.add(v);}
+  $(id).querySelectorAll("button").forEach(x=>x.classList.toggle("selected",s.has(x.dataset.v)));
+ });
+}
+chipMulti("diagFertChips","fert","no"); chipMulti("diagSymChips","sym","none");
 $("diagnoseBtn").onclick=async()=>{
  const p=place(),out=$("diagnosisResult");
  const crop=$("diagCrop").value;
@@ -448,11 +461,11 @@ $("diagnoseBtn").onclick=async()=>{
   const weatherScore=Math.round(Math.min(100,rainDev*50+hotDev*15+tempDev*15+sunDev*20));
   let careScore=0;
   if(diagSel.seed==="own")careScore+=20; else if(diagSel.seed==="given")careScore+=10;
-  if(diagSel.fert==="no")careScore+=35; else if(diagSel.fert==="chem")careScore+=10; else if(diagSel.fert==="org")careScore+=5;
+  if(diagMulti.fert.has("no"))careScore+=35; else if(diagMulti.fert.has("chem")&&!diagMulti.fert.has("org"))careScore+=10; else if(diagMulti.fert.has("org")&&!diagMulti.fert.has("chem"))careScore+=5;
   if(diagSel.drain==="bad")careScore+=20; else if(diagSel.drain==="mid")careScore+=5;
   if(diagSel.drain==="bad"&&ratio>=1.3)careScore+=10;
   if(diagSel.rot==="third")careScore+=35; else if(diagSel.rot==="second")careScore+=15;
-  if(diagSel.sym&&diagSel.sym!=="none")careScore+=10;
+  if([...diagMulti.sym].some(v=>v!=="none"))careScore+=10;
   careScore=Math.min(100,careScore);
   const word=s=>s>=60?"大きい":s>=30?"少しある":"小さい";
   const bar=(label,score,color)=>`<p style="margin:10px 0 2px">${label} <strong>${score} / 100</strong>（${word(score)}）</p><div style="background:#eee2c8;border-radius:8px;height:14px"><div style="width:${score}%;height:14px;border-radius:8px;background:${color}"></div></div>`;
@@ -469,14 +482,15 @@ $("diagnoseBtn").onclick=async()=>{
   if(ratio<=0.7)advice.push("雨が少ない年は、マルチや水やりの工夫をする");
   if(ty.hot>avg.hot+2)advice.push("暑い日が多い年は、植える時期を少しずらす");
   if(diagSel.seed==="own")advice.push("自家ものの種や種いもは、病気や老化で弱りやすい。来年は新しいものを買う");
-  if(diagSel.fert==="no")advice.push("肥料は、その野菜の基準の量をあげる");
-  if(diagSel.fert==="chem")advice.push("化成肥料だけでなく、堆肥などの有機も入れると土が元気になる");
+  if(diagMulti.fert.has("no"))advice.push("肥料は、その野菜の基準の量をあげる");
+  if(diagMulti.fert.has("chem")&&!diagMulti.fert.has("org"))advice.push("化成肥料だけでなく、堆肥などの有機も入れると土が元気になる");
+  if(diagMulti.fert.has("org")&&!diagMulti.fert.has("chem"))advice.push("堆肥は効きがゆっくり。化成肥料を少し足すと育ちが安定する");
   if(diagSel.drain==="bad")advice.push("水はけが悪い畑は、高い畝にして、周りに溝を掘って水の逃げ道を作る");
   if(diagSel.rot==="third")advice.push("3年以上同じ場所なら、来年は場所を変えるか、違う仲間の野菜にする");
   else if(diagSel.rot==="second")advice.push("同じ場所で2年目。来年あたりから場所を変えると安心");
-  if(diagSel.sym==="yellow")advice.push("葉が黄色くなるのは、肥料不足や根の傷みのサインのことが多い");
-  if(diagSel.sym==="spot")advice.push("斑点や枯れは病気のサインのことが多い。枯れた葉は畑に残さず片づける");
-  if(diagSel.sym==="bug")advice.push("虫の被害が多いときは、防虫ネットや早めの見回りが効く");
+  if(diagMulti.sym.has("yellow"))advice.push("葉が黄色くなるのは、肥料不足や根の傷みのサインのことが多い");
+  if(diagMulti.sym.has("spot"))advice.push("斑点や枯れは病気のサインのことが多い。枯れた葉は畑に残さず片づける");
+  if(diagMulti.sym.has("bug"))advice.push("虫の被害が多いときは、防虫ネットや早めの見回りが効く");
   if(nc.total&&nc.bad>nc.good)advice.push("近所で不作が多い年は、無理に自分を責めなくて大丈夫");
   if(!advice.length)advice.push("今年のやり方を記録しておくと、来年の目安になります");
   out.innerHTML=`<h3>診断の結果</h3>
@@ -571,13 +585,25 @@ function renderWhatsNew(){
  $("whatsNewBtn").onclick=()=>{localStorage.setItem("yasai-seen-news",String(Date.now()));renderWhatsNew();showBoard(true)};
 }
 function showBoard(show){
- const homeEls=document.querySelectorAll("main > section, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard");
+ const homeEls=document.querySelectorAll("main > section, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard, main > #openDiag");
  homeEls.forEach(el=>el.classList.toggle("hidden",show));
  $("boardPage").classList.toggle("hidden",!show);
+ $("diagPage").classList.add("hidden");
+ if(!show)setTimeout(()=>{try{updateMap()}catch(e){} try{initMiniMaps()}catch(e){}},100);
+ window.scrollTo(0,0);
+}
+function showDiag(show){
+ const homeEls=document.querySelectorAll("main > section, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard, main > #openDiag");
+ homeEls.forEach(el=>el.classList.toggle("hidden",show));
+ $("diagPage").classList.toggle("hidden",!show);
+ $("boardPage").classList.add("hidden");
+ if(!show)setTimeout(()=>{try{updateMap()}catch(e){} try{initMiniMaps()}catch(e){}},100);
  window.scrollTo(0,0);
 }
 $("openBoard").onclick=()=>showBoard(true);
 $("backHome").onclick=()=>showBoard(false);
+$("openDiag").onclick=()=>showDiag(true);
+$("backHome2").onclick=()=>showDiag(false);
 $("placePref").onchange=()=>{syncCities();localStorage.setItem("yasai-place",place().city);load()};
 $("placeCity").onchange=()=>{localStorage.setItem("yasai-place",place().city);load()};
 $("radius").oninput=load;
