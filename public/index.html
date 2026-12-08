@@ -95,8 +95,6 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <div id="recentReports"></div>
   </section>
 
-  <button type="button" id="openDiag" style="width:100%;margin:0 0 14px;text-align:left">天気と育て方の診断<br><span style="font-weight:400;font-size:16px">その時期の天気と、あなたの育て方を比べて調べます</span><br>診断を開く →</button>
-
   <div id="diagPage" class="hidden">
   <button type="button" class="secondary" id="backHome2">トップへもどる</button>
   <section class="card">
@@ -194,6 +192,8 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <div id="posts"></div>
   </section>
   </div>
+
+  <button type="button" id="openDiag" style="width:100%;margin:0 0 14px;text-align:left">天気と育て方の診断<br><span style="font-weight:400;font-size:16px">その時期の天気と、あなたの育て方を比べて調べます</span><br>診断を開く →</button>
 
   <button type="button" id="openBoard" style="width:100%;margin:0 0 14px;background:#e8873a;text-align:left">つぶやき掲示板<br><span style="font-weight:400;font-size:16px" id="openBoardSub">近所のつぶやきが見られます</span><br>掲示板を開く →</button>
 
@@ -318,6 +318,7 @@ function pieSvg(crop,seasonName){
  if(!c.total)return `<svg class="piesvg" viewBox="0 0 300 236"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#dddddd"/><text x="${cx}" y="${cy+5}" text-anchor="middle">まだ情報がありません</text></svg>`;
  const parts=[["good","#6f9e57","豊作",c.good],["normal","#e0a83c","平年並",c.normal],["bad","#c0392b","不作・不良",c.bad]];
  let a0=-Math.PI/2,paths="",labels="";
+ const zeroCount=parts.filter(x=>x[3]===0).length;let zeroIdx=0;
  for(const [key,color,name,n] of parts){
   const frac=n/c.total,a1=a0+frac*Math.PI*2,mid=(a0+a1)/2;
   if(n>0){
@@ -331,8 +332,11 @@ function pieSvg(crop,seasonName){
    const nm=""+name;
    labels+=`<text class="inlabel" x="${ix.toFixed(1)}" y="${(iy-2).toFixed(1)}" text-anchor="middle">${nm}</text>`+`<text class="insub" x="${ix.toFixed(1)}" y="${(iy+15).toFixed(1)}" text-anchor="middle">${n}件・${pct(n)}%</text>`;
   }else{
-   const ex=cx+Math.cos(mid)*r,ey=cy+Math.sin(mid)*r;
-   labels+=`<line x1="${ex.toFixed(1)}" y1="${ey.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="#8a7a5f" stroke-width="1"/><text x="${lx.toFixed(1)}" y="${(ly-3).toFixed(1)}" text-anchor="middle">${name}</text><text x="${lx.toFixed(1)}" y="${(ly+13).toFixed(1)}" text-anchor="middle">${n}件・${pct(n)}%</text>`;
+   let da=mid;
+   if(n===0){da=-Math.PI/2+(zeroIdx-(zeroCount-1)/2)*0.7;zeroIdx++}
+   const ex=cx+Math.cos(da)*r,ey=cy+Math.sin(da)*r;
+   const lx2=cx+Math.cos(da)*(r+16),ly2=cy+Math.sin(da)*(r+16);
+   labels+=`<line x1="${ex.toFixed(1)}" y1="${ey.toFixed(1)}" x2="${lx2.toFixed(1)}" y2="${ly2.toFixed(1)}" stroke="#8a7a5f" stroke-width="1"/><text x="${lx2.toFixed(1)}" y="${(ly2-3).toFixed(1)}" text-anchor="middle">${name}</text><text x="${lx2.toFixed(1)}" y="${(ly2+13).toFixed(1)}" text-anchor="middle">${n}件・${pct(n)}%</text>`;
   }
   a0=a1;
  }
