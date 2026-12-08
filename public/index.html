@@ -555,12 +555,15 @@ $("bulkBtn").onclick=async()=>{
  const p=place();
  const before=new Map(state.harvest.filter(x=>x.device_id===deviceId&&x.season===season).map(x=>[x.crop,x.result]));
  const overwrites=entries.filter(([c,v])=>before.has(c)&&before.get(c)!==v).length;
+ const btn=$("bulkBtn"),total=entries.length;let done=0;
+ const progress=()=>{$("harvestMessage").innerHTML=`<div class="notice" style="margin-top:12px;padding:14px;text-align:center"><strong>投稿中です</strong>（${total}件中 ${done}件できました）<br>そのままお待ちください。</div>`};
+ btn.disabled=true; btn.textContent="投稿しています…"; progress();
  try{
-  for(const [crop,result] of entries)await api("/api/harvest",{method:"POST",body:JSON.stringify({deviceId,...p,crop,year,season,result})});
+  await Promise.all(entries.map(([crop,result])=>api("/api/harvest",{method:"POST",body:JSON.stringify({deviceId,...p,crop,year,season,result})}).then(()=>{done++;progress()})));
   $("harvestMessage").innerHTML=`<div class="notice" style="margin-top:12px;padding:16px;text-align:center"><div style="font-size:24px;font-weight:800">✓ 投稿が完了しました</div><div style="margin-top:6px">ありがとうございます。${entries.length}件の結果を、近所の様子に反映しました${overwrites?`（うち${overwrites}件は、前の投稿を新しい内容に直しました）`:""}</div></div>`;
   pendingSeason=null; await load();
   $("harvestMessage").scrollIntoView({behavior:"smooth",block:"center"});
- }catch(e){$("harvestMessage").textContent="投稿できませんでした。少し待って、もう一度押してください。"}
+ }catch(e){$("harvestMessage").textContent="投稿できませんでした。少し待って、もう一度押してください。";renderCropList()}
 };
 async function photoDataUrl(input){
  const file=input.files?.[0]; if(!file)return null;
