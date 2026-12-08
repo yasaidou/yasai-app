@@ -67,7 +67,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <h2 id="areaTitle">エリア選択</h2>
     <div id="map" aria-label="選んだ地域の地図"></div>
     <p class="map-note">地図：© OpenStreetMap contributors</p>
-    <p class="small">作況マップ：選んだ野菜の報告がピンで出ます。<span style="color:#4c9a3f">●</span>豊作 <span style="color:#c9a227">●</span>平年並み <span style="color:#d84f35">●</span>不作</p>
+    <p class="small">作況マップ：選んだ野菜の報告がピンで出ます。<span style="color:#4c9a3f">●</span>豊作 <span style="color:#c9a227">●</span>平年並 <span style="color:#d84f35">●</span>不作</p>
     <p class="map-note hidden" id="mapNote"></p>
     <label for="placePref">あなたの地域（都道府県）</label>
     <select id="placePref"></select>
@@ -195,6 +195,10 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
 
   <button type="button" id="openBoard" style="width:100%;margin:0 0 14px;background:#e8873a;text-align:left">つぶやき掲示板<br><span style="font-weight:400;font-size:16px" id="openBoardSub">近所のつぶやきが見られます</span><br>掲示板を開く →</button>
 
+  <button type="button" id="openInvite" style="width:100%;margin:0 0 14px;text-align:left">近所の人を誘う<br><span style="font-weight:400;font-size:16px">使う人が増えるほど、近所の豊作・不作の状況がわかります</span><br>誘うページを開く →</button>
+
+  <div id="invitePage" class="hidden">
+  <button type="button" class="secondary" id="backHome3">トップへもどる</button>
   <section class="card">
     <h2>近所の人を誘う</h2>
     <p class="small">誘われた方は、登録不要でボタンを押すだけで簡単に使えます</p>
@@ -204,6 +208,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <button type="button" id="copyLink">この文面をコピーする</button>
     <p id="copyMessage" role="status"></p>
   </section>
+  </div>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -307,7 +312,7 @@ function pieSvg(crop,seasonName){
  const c=counts(crop,seasonName),pct=n=>c.total?Math.round(n/c.total*100):0;
  const cx=150,cy=118,r=86;
  if(!c.total)return `<svg class="piesvg" viewBox="0 0 300 236"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#dddddd"/><text x="${cx}" y="${cy+5}" text-anchor="middle">まだ情報がありません</text></svg>`;
- const parts=[["good","#6f9e57","豊作",c.good],["normal","#e0a83c","ふつう",c.normal],["bad","#c0392b","不作",c.bad]];
+ const parts=[["good","#6f9e57","豊作",c.good],["normal","#e0a83c","平年並",c.normal],["bad","#c0392b","不作・不良",c.bad]];
  let a0=-Math.PI/2,paths="",labels="";
  for(const [key,color,name,n] of parts){
   const frac=n/c.total,a1=a0+frac*Math.PI*2,mid=(a0+a1)/2;
@@ -319,8 +324,8 @@ function pieSvg(crop,seasonName){
   const lx=cx+Math.cos(mid)*(r+16),ly=cy+Math.sin(mid)*(r+16);
   if(frac>=0.22){
    const ix=cx+Math.cos(mid)*r*0.58,iy=cy+Math.sin(mid)*r*0.58;
-   const nm=key==="bad"?"不作":""+name;
-   labels+=`<text class="inlabel" x="${ix.toFixed(1)}" y="${(iy-2).toFixed(1)}" text-anchor="middle">${nm}</text>`+(key==="bad"?`<text class="insub" x="${ix.toFixed(1)}" y="${(iy+13).toFixed(1)}" text-anchor="middle">（不良を含む）</text>`:"")+`<text class="insub" x="${ix.toFixed(1)}" y="${(iy+(key==="bad"?28:15)).toFixed(1)}" text-anchor="middle">${n}件・${pct(n)}%</text>`;
+   const nm=""+name;
+   labels+=`<text class="inlabel" x="${ix.toFixed(1)}" y="${(iy-2).toFixed(1)}" text-anchor="middle">${nm}</text>`+`<text class="insub" x="${ix.toFixed(1)}" y="${(iy+15).toFixed(1)}" text-anchor="middle">${n}件・${pct(n)}%</text>`;
   }else{
    const ex=cx+Math.cos(mid)*r,ey=cy+Math.sin(mid)*r;
    labels+=`<line x1="${ex.toFixed(1)}" y1="${ey.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="#8a7a5f" stroke-width="1"/><text x="${lx.toFixed(1)}" y="${(ly-3).toFixed(1)}" text-anchor="middle">${name}</text><text x="${lx.toFixed(1)}" y="${(ly+13).toFixed(1)}" text-anchor="middle">${n}件・${pct(n)}%</text>`;
@@ -333,7 +338,7 @@ function pieHtml(crop,seasonName,label){
  const c=counts(crop,seasonName);
  const tie=c.total>0&&c.good===c.bad&&c.good>=c.normal&&c.good>0;
  const topKey=c.total===0?"":tie?"normal":(c.good>=c.normal&&c.good>=c.bad?"good":c.normal>=c.bad?"normal":"bad");
- const topWord=tie?"":({good:"豊作",normal:"ふつう",bad:"不作（不良を含む）"}[topKey]||"");
+ const topWord=tie?"":({good:"豊作",normal:"平年並",bad:"不作・不良"}[topKey]||"");
  const r=radius(),p=place();
  return `<div class="seasoncard">
   <div class="sc-head">
@@ -396,7 +401,7 @@ function renderHarvestPins(crop){
   if(harvestLayer)harvestLayer.remove();
   harvestLayer=L.layerGroup().addTo(areaMap);
   const colors={good:"#4c9a3f",normal:"#e6c65c",bad:"#d84f35"};
-  const labels={good:"豊作",normal:"平年並み",bad:"不作"};
+  const labels={good:"豊作",normal:"平年並",bad:"不作・不良"};
   for(const x of state.harvest){
    if(x.crop!==crop||x.lat==null||x.lng==null)continue;
    const n=Number(x.id)||0;
@@ -409,7 +414,7 @@ function renderHarvestPins(crop){
 }
 function renderExtras(crop){
  const rows=state.harvest.filter(x=>x.crop===crop).slice(0,10);
- const rn={good:"豊作",normal:"ふつう",bad:"不作"};
+ const rn={good:"豊作",normal:"平年並",bad:"不作・不良"};
  $("recentReports").innerHTML=rows.length?`<h3>近所の報告（新しい順）</h3>`+rows.map(x=>`<p class="small">${esc(x.city||"")}・${x.season==="spring"?"春植え":"秋植え"}・${rn[x.result]||""}・${fmtDate(x.updated_at||x.created_at)}</p>`).join(""):"";
  const seen=Number(localStorage.getItem("yasai-comments-seen")||0);
  const myPostIds=new Set(state.posts.filter(p=>p.device_id===deviceId).map(p=>String(p.id)));
@@ -471,7 +476,7 @@ $("diagnoseBtn").onclick=async()=>{
   const bar=(label,score,color)=>`<p style="margin:10px 0 2px">${label} <strong>${score} / 100</strong>（${word(score)}）</p><div style="background:#eee2c8;border-radius:8px;height:14px"><div style="width:${score}%;height:14px;border-radius:8px;background:${color}"></div></div>`;
   const seasonGuess=pm>=2&&pm<=6?"spring":"autumn";
   const nc=counts(crop,seasonGuess);
-  const neigh=nc.total?`<p>近所の様子：${esc(crop)}の報告は${nc.total}件で、豊作${nc.good}件・ふつう${nc.normal}件・不作${nc.bad}件です。${nc.bad>nc.good?"近所でも不作が多いです。":""}</p>`:`<p>近所の様子：まだ${esc(crop)}の報告が少ないので、比べられませんでした。</p>`;
+  const neigh=nc.total?`<p>近所の様子：${esc(crop)}の報告は${nc.total}件で、豊作${nc.good}件・平年並${nc.normal}件・不作・不良${nc.bad}件です。${nc.bad>nc.good?"近所でも不作が多いです。":""}</p>`:`<p>近所の様子：まだ${esc(crop)}の報告が少ないので、比べられませんでした。</p>`;
   let headline,reason;
   if(diagSel.result==="great"){headline="良い年でした。この調子です";reason="できばえが良かった記録として、来年の目安になります。"}
   else if(weatherScore>=careScore+15){headline="天気の影響が大きいです";reason=ratio>=1.3?"雨が平年よりかなり多く、畑が傷みやすい年でした。":ratio<=0.7?"雨が平年よりかなり少なく、水不足になりやすい年でした。":"天気の崩れが大きい年でした。"}
@@ -528,7 +533,7 @@ function ensurePending(){
 }
 function renderCropList(){
  $("cropList").innerHTML=CROPS.map(c=>`<div class="cropbox"><div class="cropbox-head"><span class="cropicon-sm" style="background-position:${iconPos(c)}"></span>${esc(c)}${pending[c]?'<span style="font-size:13px;color:#4c8a3f">✓</span>':""}</div><div class="result">
-   ${[["good","豊作"],["normal","ふつう"],["bad","不作<br><small>（不良を含む）</small>"]].map(([v,l])=>`<button type="button" data-crop="${esc(c)}" data-result="${v}" class="${pending[c]===v?"selected":""}">${l}</button>`).join("")}
+   ${[["good","豊作"],["normal","平年並"],["bad","不作・不良"]].map(([v,l])=>`<button type="button" data-crop="${esc(c)}" data-result="${v}" class="${pending[c]===v?"selected":""}">${l}</button>`).join("")}
  </div></div>`).join("");
  document.querySelectorAll("[data-crop]").forEach(b=>b.onclick=()=>{
    const c=b.dataset.crop,v=b.dataset.result;
@@ -585,18 +590,20 @@ function renderWhatsNew(){
  $("whatsNewBtn").onclick=()=>{localStorage.setItem("yasai-seen-news",String(Date.now()));renderWhatsNew();showBoard(true)};
 }
 function showBoard(show){
- const homeEls=document.querySelectorAll("main > section, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard, main > #openDiag");
+ const homeEls=document.querySelectorAll("main > section, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard, main > #openDiag, main > #openInvite");
  homeEls.forEach(el=>el.classList.toggle("hidden",show));
  $("boardPage").classList.toggle("hidden",!show);
  $("diagPage").classList.add("hidden");
+ $("invitePage").classList.add("hidden");
  if(!show)setTimeout(()=>{try{updateMap()}catch(e){} try{initMiniMaps()}catch(e){}},100);
  window.scrollTo(0,0);
 }
 function showDiag(show){
- const homeEls=document.querySelectorAll("main > section, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard, main > #openDiag");
+ const homeEls=document.querySelectorAll("main > section, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard, main > #openDiag, main > #openInvite");
  homeEls.forEach(el=>el.classList.toggle("hidden",show));
  $("diagPage").classList.toggle("hidden",!show);
  $("boardPage").classList.add("hidden");
+ $("invitePage").classList.add("hidden");
  if(!show)setTimeout(()=>{try{updateMap()}catch(e){} try{initMiniMaps()}catch(e){}},100);
  window.scrollTo(0,0);
 }
@@ -604,6 +611,17 @@ $("openBoard").onclick=()=>showBoard(true);
 $("backHome").onclick=()=>showBoard(false);
 $("openDiag").onclick=()=>showDiag(true);
 $("backHome2").onclick=()=>showDiag(false);
+function showInvite(show){
+ const homeEls=document.querySelectorAll("main > section, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard, main > #openDiag, main > #openInvite");
+ homeEls.forEach(el=>el.classList.toggle("hidden",show));
+ $("invitePage").classList.toggle("hidden",!show);
+ $("boardPage").classList.add("hidden");
+ $("diagPage").classList.add("hidden");
+ if(!show)setTimeout(()=>{try{updateMap()}catch(e){} try{initMiniMaps()}catch(e){}},100);
+ window.scrollTo(0,0);
+}
+$("openInvite").onclick=()=>showInvite(true);
+$("backHome3").onclick=()=>showInvite(false);
 $("placePref").onchange=()=>{syncCities();localStorage.setItem("yasai-place",place().city);load()};
 $("placeCity").onchange=()=>{localStorage.setItem("yasai-place",place().city);load()};
 $("radius").oninput=load;
