@@ -186,6 +186,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <div id="boardMap" style="height:300px;border-radius:16px;border:2px solid var(--line);margin:10px 0"></div>
     <p class="small">地図：© OpenStreetMap contributors</p>
     <p class="small">ピンを押すと、その投稿が見られます。そのままコメントもできます。</p>
+    <p class="small">ピンの色：<span style="color:#3d7a33;font-weight:700">● 緑</span>＝ふつうの投稿　<span style="color:#d84f35;font-weight:700">● 赤</span>＝動物の印が付いた投稿</p>
     <label style="margin-bottom:2px">あなたの地域</label>
     <div class="row" style="align-items:end">
       <div><label for="boardPref" style="margin:0 0 4px;font-size:16px">都道府県</label><select id="boardPref"></select></div>
@@ -208,6 +209,11 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
       <button type="button" data-animal="" class="selected">印なし</button>
       <button type="button" data-animal="bear">⚠ クマ</button>
       <button type="button" data-animal="boar">⚠ イノシシ</button>
+      <button type="button" data-animal="other">その他</button>
+    </div>
+    <div id="animalNameRow" class="hidden">
+      <label for="animalName">動物の名前（10文字まで）</label>
+      <input id="animalName" maxlength="10" placeholder="例：タヌキ">
     </div>
     <label for="postPhoto">写真をつける（なくても大丈夫です）</label>
     <input id="postPhoto" type="file" accept="image/*">
@@ -2294,14 +2300,16 @@ $("diagnoseBtn").onclick=async()=>{
   <p class="small">天気のデータ：Open-Meteo（過去の天気の記録）をもとに計算しています。</p>`;
  }catch(e){out.innerHTML="<p>天気のデータを取得できませんでした。少し待って、もう一度押してください。</p>"}
 };
+function animalLabel(p){return p.animal==="bear"?"クマ":p.animal==="boar"?"イノシシ":(p.animal_name||"動物")}
 function postHtml(p){
  const comments=state.comments.filter(c=>String(c.post_id)===String(p.id));
- const title=p.animal?`<strong>⚠ ${p.animal==="bear"?"クマ":"イノシシ"}の出没・被害</strong><br>`:"";
+ const title=p.animal?`<strong>⚠ ${esc(animalLabel(p))}の出没・被害</strong><br>`:"";
  return `<article class="post ${p.animal?p.animal+"post":""}" id="post-${p.id}">
   <div class="meta">${esc(p.nickname||"名なし")}さん・${esc(p.city||"")}・${fmtDate(p.created_at)}</div>
   <p>${title}${esc(p.body).replace(/\n/g,"<br>")}</p>
   ${p.photo_url?`<img src="${esc(p.photo_url)}" alt="投稿写真">`:""}
   <div>${comments.map(c=>`<div class="comment"><div class="meta">${esc(c.nickname||"名なし")}さん・${esc(c.city||"")}・${fmtDate(c.created_at)}</div><p>${esc(c.body).replace(/\n/g,"<br>")}</p>${c.photo_url?`<img src="${esc(c.photo_url)}" alt="コメント写真">`:""}</div>`).join("")}</div>
+  <label>ニックネーム（なくても大丈夫です）<input id="comment-nick-${p.id}" maxlength="10" value="${esc(localStorage.getItem("yasai-nickname")||"")}" placeholder="例：畑のたろう"></label>
   <label>コメント（${comments.length}件）<textarea id="comment-${p.id}" rows="2" maxlength="60" placeholder="例：うちも同じです"></textarea></label>
   <button type="button" data-comment-submit="${p.id}">コメントする</button>
  </article>`;
@@ -2353,16 +2361,18 @@ async function photoDataUrl(input){
 }
 $("submitPost").onclick=async()=>{
  const p=place(),nickname=$("nickname").value.trim().slice(0,10);localStorage.setItem("yasai-nickname",nickname);
- try{await api("/api/board",{method:"POST",body:JSON.stringify({deviceId,nickname,...p,body:$("postBody").value,animal:animal||null,photoDataUrl:await photoDataUrl($("postPhoto"))})});
- $("postBody").value="";$("postPhoto").value="";$("boardMessage").textContent="投稿しました。";await load();}
+ const animalName=animal==="other"?$("animalName").value.trim().slice(0,10):"";
+ if(animal==="other"&&!animalName){$("boardMessage").textContent="動物の名前を書いてください。";return}
+ try{await api("/api/board",{method:"POST",body:JSON.stringify({deviceId,nickname,...p,body:$("postBody").value,animal:animal||null,animalName:animalName||null,photoDataUrl:await photoDataUrl($("postPhoto"))})});
+ $("postBody").value="";$("postPhoto").value="";$("animalName").value="";$("boardMessage").textContent="投稿しました。";await load();}
  catch(e){$("boardMessage").textContent="投稿できませんでした。写真が大きいか、通信が不安定かもしれません。"}
 };
 async function postComment(postId){
- const p=place(),nickname=$("nickname").value.trim().slice(0,10);localStorage.setItem("yasai-nickname",nickname);
+ const p=place(),nickname=((($(`comment-nick-${postId}`)||{}).value||"").trim()||$("nickname").value.trim()).slice(0,10);localStorage.setItem("yasai-nickname",nickname);$("nickname").value=nickname;
  try{await api(`/api/board/${postId}/comments`,{method:"POST",body:JSON.stringify({deviceId,nickname,...p,body:$(`comment-${postId}`).value})});await load();}
  catch(e){alert("コメントできませんでした。少し待って、もう一度試してください。")}
 }
-$("animalChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;animal=b.dataset.animal;document.querySelectorAll("#animalChips button").forEach(x=>x.classList.toggle("selected",x===b))});
+$("animalChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;animal=b.dataset.animal;document.querySelectorAll("#animalChips button").forEach(x=>x.classList.toggle("selected",x===b));$("animalNameRow").classList.toggle("hidden",animal!=="other")});
 function syncSeasonBtns(){$("springBtn").classList.toggle("selected",season==="spring");$("autumnBtn").classList.toggle("selected",season==="autumn");$("springBtn").classList.toggle("secondary",season!=="spring");$("autumnBtn").classList.toggle("secondary",season!=="autumn")}
 $("springBtn").onclick=()=>{season="spring";syncSeasonBtns();render()};
 $("autumnBtn").onclick=()=>{season="autumn";syncSeasonBtns();render()};
@@ -2444,7 +2454,7 @@ function updateBoardMap(){
    const col=post.animal?"#d84f35":"#3d7a33";
    const mk=L.circleMarker([post.lat,post.lng],{radius:11,color:"#ffffff",weight:2,fillColor:col,fillOpacity:.95}).addTo(boardPinLayer);
    const photo=post.photo_url?`<img src="${esc(post.photo_url)}" style="max-width:180px;border-radius:10px;margin-top:6px">`:"";
-   const animal=post.animal?`<strong>⚠ ${post.animal==="bear"?"クマ":"イノシシ"}の出没・被害</strong><br>`:"";
+   const animal=post.animal?`<strong>⚠ ${esc(animalLabel(post))}の出没・被害</strong><br>`:"";
    mk.bindPopup(`<div style="font-size:15px;min-width:150px"><strong>${esc(post.nickname||"名なし")}さん</strong>・${esc(post.city||"")}<br>${animal}${esc(post.body)}${photo}<br><button type="button" onclick="gotoPost('${post.id}')" style="margin-top:8px">この投稿にコメントする</button></div>`,{maxWidth:240});
   }
   if(r>=20000)boardMap.setView([20,0],2);
