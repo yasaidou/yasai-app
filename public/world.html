@@ -205,6 +205,8 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <p class="small" id="boardPinLegend" style="margin:2px 0"><span style="color:#3d7a33;font-weight:700">● 緑</span>＝ふつうの投稿<span style="color:#d84f35;font-weight:700">● 赤</span>＝動物目撃の投稿</p>
     <p class="small" id="boardApproxNote" style="margin:2px 0">（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）</p>
     <p class="small" id="boardTapHint">地図をクリック（タップ）すると、その場所があなたの地域になります。</p>
+    <input id="boardRadius" type="range" min="0" max="12" step="1" value="4" aria-label="Range" style="margin:4px 0 0">
+    <p id="boardRadiusText" style="text-align:center;font-weight:700;font-size:19px;margin:4px 0 0"></p>
     <p class="small" id="boardNotice" style="background:#fdeceb;border:2px solid #d84f35;border-radius:12px;padding:10px">お願い：住所・電話番号・本当の名前など、人が分かることは書かないでください。ニックネームは、作った名前を使ってください。写真にも、住所や人が分かるものを写さないでください。</p>
     <label for="nickname" id="nicknameLabel">ニックネーム（なくても大丈夫です）</label>
     <input id="nickname" maxlength="10" autocomplete="nickname" placeholder="例：畑のたろう">
@@ -2363,6 +2365,8 @@ function postHtml(p){
 }
 function pinIcon(color){return L.divIcon({className:"",html:`<div style="width:22px;height:22px;border-radius:50% 50% 50% 0;background:${color};border:2px solid #fff;box-shadow:0 1px 4px #0006;transform:rotate(-45deg)"></div>`,iconSize:[22,22],iconAnchor:[11,20]})}
 let boardMap=null, boardPinLayer=null, boardMeMarker=null;
+function syncBoardControls(){const br=$("boardRadius"); if(br){br.value=$("radius").value; const bt2=$("boardRadiusText"); if(bt2)bt2.innerHTML=bt().radius(place().city,radius())}}
+$("boardRadius").oninput=()=>{$("radius").value=$("boardRadius").value;load()};
 function updateBoardMap(){
  if(typeof L==="undefined")return;
  const el=$("boardMap"); if(!el)return;

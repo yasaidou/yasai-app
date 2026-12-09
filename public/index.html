@@ -2056,7 +2056,7 @@ function place(){
 }
 function radius(){return RADII[Number($("radius").value)]}
 let areaMap=null,areaMarker=null,areaCircle=null,harvestLayer=null;
-function zoomFor(r){return r<=1?13:r<=3?12:r<=5?11:r<=10?10:r<=20?9:r<=50?8:7}
+function zoomFor(r){return r<=1?13:r<=3?12:r<=5?11:r<=10?10:r<=20?9:r<=50?8:r<=100?7:r<=500?5:r<=1000?4:3}
 function updateMap(){
  const p=place(),r=radius();
  $("mapNote").textContent=r>=20000?"全世界を表示しています。":r>=10000?"全国を表示しています。":`${p.prefecture}${p.city}を中心に、半径${r}kmの丸を表示しています。`;
