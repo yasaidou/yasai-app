@@ -183,6 +183,20 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <h2>つぶやき掲示板</h2>
     <p class="small" id="boardSummary"></p>
     <p>投稿に表示される地域：<strong id="boardRegion"></strong>。住所や本当の名前は出ません。</p>
+    <div id="boardMap" style="height:300px;border-radius:16px;border:2px solid var(--line);margin:10px 0"></div>
+    <p class="small">地図：© OpenStreetMap contributors</p>
+    <p class="small">ピンを押すと、その投稿が見られます。そのままコメントもできます。</p>
+    <label style="margin-bottom:2px">あなたの地域</label>
+    <div class="row" style="align-items:end">
+      <div><label for="boardPref" style="margin:0 0 4px;font-size:16px">都道府県</label><select id="boardPref"></select></div>
+      <div><label for="boardCity" style="margin:0 0 4px;font-size:16px">市区町村</label><select id="boardCity"></select></div>
+    </div>
+    <div id="boardWardRow" class="hidden">
+      <label for="boardWard">区（大きな市だけ）</label>
+      <select id="boardWard"></select>
+    </div>
+    <input id="boardRadius" type="range" min="0" max="10" step="1" value="4" aria-label="広さ" style="margin:4px 0 0">
+    <p id="boardRadiusText" style="text-align:center;font-weight:700;font-size:19px;margin:4px 0 0"></p>
     <p class="small" style="background:#fdeceb;border:2px solid #d84f35;border-radius:12px;padding:10px">お願い：住所・電話番号・本当の名前など、人が分かることは書かないでください。ニックネームは、作った名前を使ってください。写真にも、住所や人が分かるものを写さないでください。</p>
     <label for="nickname">ニックネーム（なくても大丈夫です）</label>
     <input id="nickname" maxlength="10" autocomplete="nickname" placeholder="例：畑のたろう">
@@ -2063,6 +2077,7 @@ async function load(){
    if(top&&CROPS.includes(top.split("|")[2]))setCombo(top);
  }
  render();
+ if(!$("boardPage").classList.contains("hidden")){syncBoardControls();updateBoardMap()}
 }
 function counts(crop,seasonName){
  const rows=state.harvest.filter(x=>x.crop===crop&&x.season===seasonName);
@@ -2282,7 +2297,7 @@ $("diagnoseBtn").onclick=async()=>{
 function postHtml(p){
  const comments=state.comments.filter(c=>String(c.post_id)===String(p.id));
  const title=p.animal?`<strong>⚠ ${p.animal==="bear"?"クマ":"イノシシ"}の出没・被害</strong><br>`:"";
- return `<article class="post ${p.animal?p.animal+"post":""}">
+ return `<article class="post ${p.animal?p.animal+"post":""}" id="post-${p.id}">
   <div class="meta">${esc(p.nickname||"名なし")}さん・${esc(p.city||"")}・${fmtDate(p.created_at)}</div>
   <p>${title}${esc(p.body).replace(/\n/g,"<br>")}</p>
   ${p.photo_url?`<img src="${esc(p.photo_url)}" alt="投稿写真">`:""}
@@ -2373,6 +2388,7 @@ function showBoard(show){
  $("diagPage").classList.add("hidden");
  $("invitePage").classList.add("hidden");
  if(!show)setTimeout(()=>{try{updateMap()}catch(e){} try{initMiniMaps()}catch(e){}},100);
+ if(show)setTimeout(()=>{try{syncBoardControls();updateBoardMap()}catch(e){}},120);
  window.scrollTo(0,0);
 }
 function showDiag(show){
@@ -2403,6 +2419,54 @@ $("placePref").onchange=()=>{syncCities();localStorage.setItem("yasai-place",pla
 $("placeCity").onchange=()=>{syncWards("");localStorage.setItem("yasai-place",place().city);load()};
 $("placeWard").onchange=()=>{localStorage.setItem("yasai-place",place().city);load()};
 $("radius").oninput=load;
+let boardMap=null, boardPinLayer=null;
+function syncBoardControls(){
+ const bp=$("boardPref"); if(!bp)return;
+ bp.innerHTML=$("placePref").innerHTML; bp.value=$("placePref").value;
+ const bc=$("boardCity"); bc.innerHTML=$("placeCity").innerHTML; bc.value=$("placeCity").value;
+ const bw=$("boardWard"); bw.innerHTML=$("placeWard").innerHTML; bw.value=$("placeWard").value;
+ $("boardWardRow").classList.toggle("hidden",$("wardRow").classList.contains("hidden"));
+ $("boardRadius").value=$("radius").value;
+ $("boardRadiusText").innerHTML=$("radiusText").innerHTML;
+}
+function updateBoardMap(){
+ const p=place(),r=radius();
+ try{
+  if(typeof L==="undefined")return;
+  if(!boardMap){
+   boardMap=L.map("boardMap",{scrollWheelZoom:false}).setView([p.lat,p.lng],zoomFor(r));
+   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxZoom:18,attribution:"© OpenStreetMap contributors"}).addTo(boardMap);
+   boardPinLayer=L.layerGroup().addTo(boardMap);
+  }
+  boardPinLayer.clearLayers();
+  for(const post of state.posts){
+   if(typeof post.lat!=="number"||typeof post.lng!=="number")continue;
+   const col=post.animal?"#d84f35":"#3d7a33";
+   const mk=L.circleMarker([post.lat,post.lng],{radius:11,color:"#ffffff",weight:2,fillColor:col,fillOpacity:.95}).addTo(boardPinLayer);
+   const photo=post.photo_url?`<img src="${esc(post.photo_url)}" style="max-width:180px;border-radius:10px;margin-top:6px">`:"";
+   const animal=post.animal?`<strong>⚠ ${post.animal==="bear"?"クマ":"イノシシ"}の出没・被害</strong><br>`:"";
+   mk.bindPopup(`<div style="font-size:15px;min-width:150px"><strong>${esc(post.nickname||"名なし")}さん</strong>・${esc(post.city||"")}<br>${animal}${esc(post.body)}${photo}<br><button type="button" onclick="gotoPost('${post.id}')" style="margin-top:8px">この投稿にコメントする</button></div>`,{maxWidth:240});
+  }
+  if(r>=20000)boardMap.setView([20,0],2);
+  else if(r>=10000)boardMap.setView([36.2,138.25],5);
+  else boardMap.setView([p.lat,p.lng],zoomFor(r));
+  setTimeout(()=>{try{boardMap.invalidateSize()}catch(e){}},120);
+ }catch(e){}
+}
+function gotoPost(id){
+ try{if(boardMap)boardMap.closePopup()}catch(e){}
+ const el=document.getElementById("post-"+id);
+ if(!el)return;
+ el.scrollIntoView({behavior:"smooth",block:"center"});
+ el.style.outline="3px solid #e8873a";
+ setTimeout(()=>{el.style.outline=""},2600);
+ const ta=document.getElementById("comment-"+id);
+ if(ta)setTimeout(()=>{try{ta.focus({preventScroll:true})}catch(e){}},700);
+}
+$("boardPref").onchange=()=>{$("placePref").value=$("boardPref").value;syncCities();localStorage.setItem("yasai-place",place().city);syncBoardControls();load()};
+$("boardCity").onchange=()=>{$("placeCity").value=$("boardCity").value;syncWards("");localStorage.setItem("yasai-place",place().city);syncBoardControls();load()};
+$("boardWard").onchange=()=>{$("placeWard").value=$("boardWard").value;localStorage.setItem("yasai-place",place().city);load()};
+$("boardRadius").oninput=()=>{$("radius").value=$("boardRadius").value;load()};
 let cropTouched=false;
 $("cropSelect").onchange=()=>{cropTouched=true;$("cropSelect2").value=$("cropSelect").value;comboYearSync()};
 $("cropSelect2").onchange=()=>{cropTouched=true;$("cropSelect").value=$("cropSelect2").value;comboYearSync()};
