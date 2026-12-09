@@ -192,6 +192,11 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <p class="small" id="boardPinHint">ピンを押すと、その投稿が見られます。そのままコメントもできます。</p>
     <p class="small" id="boardPinLegend">ピンの色：<span style="color:#3d7a33;font-weight:700">● 緑</span>＝ふつうの投稿　<span style="color:#d84f35;font-weight:700">● 赤</span>＝動物の印が付いた投稿</p>
     <label style="margin-bottom:2px" id="boardAreaLabel">あなたの地域</label>
+    <p class="small" id="boardMapTapHint">地図をクリック（タップ）して、あなたの地域を決めてください。位置はだいたいの場所に丸めて保存するので、正確な住所は分かりません。海外からも、その場所で投稿できます。</p>
+    <div class="row">
+      <button type="button" id="boardResetPlaceBtn" class="secondary hidden">市町村から選ぶに戻す</button>
+    </div>
+    <p class="small" id="boardPlaceLabel" style="font-weight:700"></p>
     <div class="row" style="align-items:end">
       <div><label for="boardPref" id="boardPrefLabel" style="margin:0 0 4px;font-size:16px">都道府県</label><select id="boardPref"></select></div>
       <div><label for="boardCity" id="boardCityLabel" style="margin:0 0 4px;font-size:16px">市区町村</label><select id="boardCity"></select></div>
@@ -202,11 +207,6 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     </div>
     <input id="boardRadius" type="range" min="0" max="10" step="1" value="4" aria-label="広さ" style="margin:4px 0 0">
     <p id="boardRadiusText" style="text-align:center;font-weight:700;font-size:19px;margin:4px 0 0"></p>
-    <p class="small" id="boardMapTapHint">地図をクリック（タップ）して、あなたの地域を決めてください。位置はだいたいの場所に丸めて保存するので、正確な住所は分かりません。海外からも、その場所で投稿できます。</p>
-    <div class="row">
-      <button type="button" id="boardResetPlaceBtn" class="secondary hidden">市町村から選ぶに戻す</button>
-    </div>
-    <p class="small" id="boardPlaceLabel" style="font-weight:700"></p>
     <p class="small" id="boardNotice" style="background:#fdeceb;border:2px solid #d84f35;border-radius:12px;padding:10px">お願い：住所・電話番号・本当の名前など、人が分かることは書かないでください。ニックネームは、作った名前を使ってください。写真にも、住所や人が分かるものを写さないでください。</p>
     <label for="nickname" id="nicknameLabel">ニックネーム（なくても大丈夫です）</label>
     <input id="nickname" maxlength="10" autocomplete="nickname" placeholder="例：畑のたろう">
