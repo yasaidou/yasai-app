@@ -2449,10 +2449,14 @@ function updateBoardMap(){
    boardPinLayer=L.layerGroup().addTo(boardMap);
   }
   boardPinLayer.clearLayers();
+  const spotCount={};
   for(const post of state.posts){
    if(typeof post.lat!=="number"||typeof post.lng!=="number")continue;
+   const key=post.lat+","+post.lng, j=spotCount[key]||0; spotCount[key]=j+1;
+   let plat=post.lat, plng=post.lng;
+   if(j>0){const ang=j*2.399963, rad=0.004*Math.sqrt(j); plat+=Math.sin(ang)*rad; plng+=Math.cos(ang)*rad/Math.max(0.3,Math.cos(post.lat*Math.PI/180));}
    const col=post.animal?"#d84f35":"#3d7a33";
-   const mk=L.circleMarker([post.lat,post.lng],{radius:11,color:"#ffffff",weight:2,fillColor:col,fillOpacity:.95}).addTo(boardPinLayer);
+   const mk=L.circleMarker([plat,plng],{radius:11,color:"#ffffff",weight:2,fillColor:col,fillOpacity:.95}).addTo(boardPinLayer);
    const photo=post.photo_url?`<img src="${esc(post.photo_url)}" style="max-width:180px;border-radius:10px;margin-top:6px">`:"";
    const animal=post.animal?`<strong>⚠ ${esc(animalLabel(post))}の出没・被害</strong><br>`:"";
    mk.bindPopup(`<div style="font-size:15px;min-width:150px"><strong>${esc(post.nickname||"名なし")}さん</strong>・${esc(post.city||"")}<br>${animal}${esc(post.body)}${photo}<br><button type="button" onclick="gotoPost('${post.id}')" style="margin-top:8px">この投稿にコメントする</button></div>`,{maxWidth:240});
