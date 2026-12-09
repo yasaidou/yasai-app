@@ -254,15 +254,16 @@ async function createPost(input) {
     city: clean(input.city, 60),
     lat: num(input.lat), lng: num(input.lng),
     body: clean(input.body, 500),
-    animal: ['bear','boar'].includes(input.animal) ? input.animal : null,
+    animal: ['bear','boar','other'].includes(input.animal) ? input.animal : null,
+    animal_name: input.animal === 'other' ? clean(input.animalName, 10) : null,
     photo_url: await uploadPhoto(input.photoDataUrl),
   };
   if (!row.body) throw new Error('body is required');
   if (pool) {
     const { rows } = await pool.query(`
-      insert into board_posts(device_id,nickname,prefecture,city,lat,lng,body,animal,photo_url)
-      values($1,$2,$3,$4,$5,$6,$7,$8,$9) returning *`,
-      [row.device_id,row.nickname,row.prefecture,row.city,row.lat,row.lng,row.body,row.animal,row.photo_url]);
+      insert into board_posts(device_id,nickname,prefecture,city,lat,lng,body,animal,animal_name,photo_url)
+      values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning *`,
+      [row.device_id,row.nickname,row.prefecture,row.city,row.lat,row.lng,row.body,row.animal,row.animal_name,row.photo_url]);
     return rows[0];
   }
   const saved = { ...row, id: Date.now(), created_at: new Date().toISOString() };
