@@ -2306,7 +2306,7 @@ function postHtml(p){
  const title=p.animal?`<strong>⚠ ${esc(animalLabel(p))}の出没・被害</strong><br>`:"";
  return `<article class="post ${p.animal?p.animal+"post":""}" id="post-${p.id}">
   <div class="meta">${esc(p.nickname||"名なし")}さん・${esc(p.city||"")}・${fmtDate(p.created_at)}</div>
-  <p>${title}${esc(p.body).replace(/\n/g,"<br>")}</p>
+  <p style="font-size:22px;font-weight:700;line-height:1.5">${title}${esc(p.body).replace(/\n/g,"<br>")}</p>
   ${p.photo_url?`<img src="${esc(p.photo_url)}" alt="投稿写真">`:""}
   <div>${comments.map(c=>`<div class="comment"><div class="meta">${esc(c.nickname||"名なし")}さん・${esc(c.city||"")}・${fmtDate(c.created_at)}</div><p>${esc(c.body).replace(/\n/g,"<br>")}</p>${c.photo_url?`<img src="${esc(c.photo_url)}" alt="コメント写真">`:""}</div>`).join("")}</div>
   <label>ニックネーム（なくても大丈夫です）<input id="comment-nick-${p.id}" maxlength="10" value="${esc(localStorage.getItem("yasai-nickname")||"")}" placeholder="例：畑のたろう"></label>
