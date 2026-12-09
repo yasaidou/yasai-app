@@ -2606,6 +2606,13 @@ function comboYearSync(){const c=selCombo();if(c.y&&c.y!==viewYear){viewYear=c.y
 $("inviteUrl").textContent=location.href;
 $("copyLink").onclick=async()=>{await navigator.clipboard.writeText(dt().iText+"\n"+location.href);$("copyMessage").textContent=dt().copied};
 $("gotoPost").onclick=()=>{$("postHarvest").scrollIntoView({behavior:"smooth"})};
+function navPush(p){try{history.pushState({page:p},"",location.href)}catch(e){}}
+const _sB=showBoard,_sD=showDiag,_sI=showInvite;
+showBoard=function(show){_sB(show);if(show)navPush("board")};
+showDiag=function(show){_sD(show);if(show)navPush("diag")};
+showInvite=function(show){_sI(show);if(show)navPush("invite")};
+window.addEventListener("popstate",e=>{const p=e.state&&e.state.page;if(p==="board")_sB(true);else if(p==="diag")_sD(true);else if(p==="invite")_sI(true);else{_sB(false);_sD(false);_sI(false)}});
+try{history.replaceState({page:"home"},"",location.href)}catch(e){}
 load().then(()=>{const sp=localStorage.getItem("yasai-page");if(sp==="board")showBoard(true);else if(sp==="diag")showDiag(true);else if(sp==="invite")showInvite(true)}).catch(()=>{$("seasonSummary").innerHTML="<p>読み込めませんでした。少し待って、ページを開き直してください。</p>"});
 </script>
 </body>
