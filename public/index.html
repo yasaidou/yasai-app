@@ -2008,6 +2008,7 @@ const $=id=>document.getElementById(id);
 const year=new Date().getFullYear();
 let season="spring", animal="", state={harvest:[],posts:[],comments:[],plantings:[]};
 let viewYear=year, customPlace=null;
+try{const cp=JSON.parse(localStorage.getItem("yasai-custom-place")||"null");if(cp&&typeof cp.lat==="number"&&typeof cp.lng==="number")customPlace=cp}catch(e){}
 let deviceId=localStorage.getItem("yasai-device-id");
 if(!deviceId){deviceId=crypto.randomUUID();localStorage.setItem("yasai-device-id",deviceId)}
 $("nickname").value=localStorage.getItem("yasai-nickname")||"";
@@ -2542,6 +2543,7 @@ $("boardWard").onchange=()=>{customPlace=null;syncBoardPlaceUI();$("placeWard").
 $("boardRadius").oninput=()=>{$("radius").value=$("boardRadius").value;load()};
 function syncBoardPlaceUI(){
  const rb=$("boardResetPlaceBtn"); if(!rb)return;
+ if(customPlace)localStorage.setItem("yasai-custom-place",JSON.stringify(customPlace)); else localStorage.removeItem("yasai-custom-place");
  rb.classList.toggle("hidden",!customPlace);
  const sr=$("boardSelectsRow"); if(sr)sr.classList.toggle("hidden",!!customPlace);
  if(customPlace){const wr=$("boardWardRow"); if(wr)wr.classList.add("hidden")}
