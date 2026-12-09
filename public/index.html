@@ -58,7 +58,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
   <div class="hero" style="display:block">
     <div style="display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap">
       <h1 style="margin:6px 0 10px;flex:1">今年の野菜はどうだった？</h1>
-      <a href="world.html" style="flex:none;margin-top:10px;background:#2563eb;color:#fff;text-decoration:none;font-weight:700;font-size:16px;padding:9px 14px;border-radius:999px">全世界を見る</a>
+      <a href="world.html" style="flex:none;margin-top:10px;background:#2563eb;color:#fff;text-decoration:none;font-weight:700;font-size:16px;padding:9px 14px;border-radius:999px">海外版</a>
     </div>
     <div style="display:flex;gap:14px;align-items:center">
       <img src="/hero.jpg" alt="畑で野菜を持つ親子">
@@ -103,47 +103,51 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
 
   <div id="diagPage" class="hidden">
   <button type="button" class="secondary" id="backHome2">トップへもどる</button>
+  <div class="row" style="margin:10px 0 0">
+    <button type="button" id="langJaBtn2">日本語</button>
+    <button type="button" id="langEnBtn2" class="secondary">English</button>
+  </div>
   <section class="card">
-    <h2>天気と育て方の診断</h2>
-    <p class="small">その時期の天気と、あなたの育て方と、近所の様子を比べて調べます。分かることだけで大丈夫です。</p>
-    <label for="diagCrop">何を作りましたか？</label>
+    <h2 id="diagTitle">天気と育て方の診断</h2>
+    <p class="small" id="diagIntro">その時期の天気と、あなたの育て方と、近所の様子を比べて調べます。分かることだけで大丈夫です。</p>
+    <label for="diagCrop" id="diagCropL">何を作りましたか？</label>
     <select id="diagCrop"></select>
     <div class="row">
-      <div><label for="diagPlantMonth">何月に植えましたか？</label><select id="diagPlantMonth"></select></div>
-      <div><label for="diagHarvestMonth">何月に収穫しましたか？</label><select id="diagHarvestMonth"></select></div>
+      <div><label for="diagPlantMonth" id="diagPlantL">何月に植えましたか？</label><select id="diagPlantMonth"></select></div>
+      <div><label for="diagHarvestMonth" id="diagHarvL">何月に収穫しましたか？</label><select id="diagHarvestMonth"></select></div>
     </div>
-    <label>できばえはどうでしたか？</label>
+    <label id="diagResL">できばえはどうでしたか？</label>
     <div class="chips" id="diagResultChips">
       <button type="button" data-v="great">よく取れた</button>
       <button type="button" data-v="ok">ふつう</button>
       <button type="button" data-v="few">少し少なかった</button>
       <button type="button" data-v="poor">とても少なかった</button>
     </div>
-    <label>種や苗はどうしましたか？</label>
+    <label id="diagSeedL">種や苗はどうしましたか？</label>
     <div class="chips" id="diagSeedChips">
       <button type="button" data-v="bought">買った</button>
       <button type="button" data-v="own">去年残した自家もの</button>
       <button type="button" data-v="given">もらった</button>
     </div>
-    <label>肥料は何をあげましたか？（いくつでも選べます）</label>
+    <label id="diagFertL">肥料は何をあげましたか？（いくつでも選べます）</label>
     <div class="chips" id="diagFertChips">
       <button type="button" data-v="chem">化成肥料</button>
       <button type="button" data-v="org">堆肥などの有機</button>
       <button type="button" data-v="no">あげていない</button>
     </div>
-    <label>畑の水はけはどうですか？</label>
+    <label id="diagDrainL">畑の水はけはどうですか？</label>
     <div class="chips" id="diagDrainChips">
       <button type="button" data-v="good">よい</button>
       <button type="button" data-v="mid">ふつう</button>
       <button type="button" data-v="bad">悪い・水がたまる</button>
     </div>
-    <label>同じ場所で、同じ野菜（仲間）は何年続けて作っていますか？</label>
+    <label id="diagRotL">同じ場所で、同じ野菜（仲間）は何年続けて作っていますか？</label>
     <div class="chips" id="diagRotChips">
       <button type="button" data-v="first">初めて</button>
       <button type="button" data-v="second">2年目</button>
       <button type="button" data-v="third">3年以上</button>
     </div>
-    <label>葉や実で、気になったことはありましたか？（いくつでも選べます）</label>
+    <label id="diagSymL">葉や実で、気になったことはありましたか？（いくつでも選べます）</label>
     <div class="chips" id="diagSymChips">
       <button type="button" data-v="yellow">葉が黄色くなった</button>
       <button type="button" data-v="spot">斑点・枯れが出た</button>
@@ -242,17 +246,21 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
 
   <div id="invitePage" class="hidden">
   <button type="button" class="secondary" id="backHome3">トップへもどる</button>
+  <div class="row" style="margin:10px 0 0">
+    <button type="button" id="langJaBtn3">日本語</button>
+    <button type="button" id="langEnBtn3" class="secondary">English</button>
+  </div>
   <section class="card">
-    <h2>近所の人を誘う</h2>
-    <p class="small">誘われた方は、登録不要でボタンを押すだけで簡単に使えます</p>
-    <p>人が増えるほど、近所の豊作・不作の状況がわかります。家族や近所の人に声をかけてみてください。</p>
-    <p><strong>誘うときの文面</strong></p>
-    <p class="small" style="background:#fbf7ea;border:2px solid var(--line);border-radius:12px;padding:10px">菜園している方向けのウェブサイトのお知らせです。近所の野菜の豊作・不作と、クマなどの動物情報が分かります。登録はいりません。よかったら一緒に使いませんか。<br><span id="inviteUrl"></span></p>
+    <h2 id="invTitle">近所の人を誘う</h2>
+    <p class="small" id="invIntro">誘われた方は、登録不要でボタンを押すだけで簡単に使えます</p>
+    <p id="invBody">人が増えるほど、近所の豊作・不作の状況がわかります。家族や近所の人に声をかけてみてください。</p>
+    <p><strong id="invTextL">誘うときの文面</strong></p>
+    <p class="small" style="background:#fbf7ea;border:2px solid var(--line);border-radius:12px;padding:10px"><span id="inviteTextMain">菜園している方向けのウェブサイトのお知らせです。近所の野菜の豊作・不作と、クマなどの動物情報が分かります。登録はいりません。よかったら一緒に使いませんか。</span><br><span id="inviteUrl"></span></p>
     <button type="button" id="copyLink">この文面をコピーする</button>
     <p id="copyMessage" role="status"></p>
-    <p style="margin-top:16px"><strong>QRコード</strong></p>
+    <p style="margin-top:16px"><strong id="invQr">QRコード</strong></p>
     <img src="/qr.png" alt="このサイトのQRコード" style="width:230px;max-width:75%;height:auto;display:block">
-    <p class="small">スマホで読み取ると、このサイトが開きます。印刷してチラシにも使えます。</p>
+    <p class="small" id="invQrCap">スマホで読み取ると、このサイトが開きます。印刷してチラシにも使えます。</p>
   </section>
   </div>
 </main>
@@ -2223,7 +2231,8 @@ function renderExtras(crop){
 }
 for(const c of CROPS){const o=document.createElement("option");o.value=c;o.textContent=c;$("diagCrop").append(o)}
 $("diagCrop").value="じゃがいも";
-for(let y=year-2;y<=year;y++){for(let m=1;m<=12;m++){for(const id of ["diagPlantMonth","diagHarvestMonth"]){const o=document.createElement("option");o.value=y+"-"+m;o.textContent=y+"年"+m+"月";$(id).append(o)}}}
+function buildMonthOptions(){const en=(localStorage.getItem("yasai-board-lang")||"ja")==="en";const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];for(const id of ["diagPlantMonth","diagHarvestMonth"]){const sel=$(id),cur=sel.value;sel.innerHTML="";for(let y=year-2;y<=year;y++)for(let m=1;m<=12;m++){const o=document.createElement("option");o.value=y+"-"+m;o.textContent=en?MN[m-1]+" "+y:y+"年"+m+"月";sel.append(o)}if(cur)sel.value=cur}}
+buildMonthOptions();
 $("diagPlantMonth").value=year+"-9"; $("diagHarvestMonth").value=year+"-11";
 const diagSel={result:"",seed:"",drain:"",rot:""};
 const diagMulti={fert:new Set(),sym:new Set()};
@@ -2244,12 +2253,13 @@ function chipMulti(id,key,exclusive){
 chipMulti("diagFertChips","fert","no"); chipMulti("diagSymChips","sym","none");
 $("diagnoseBtn").onclick=async()=>{
  const p=place(),out=$("diagnosisResult");
+ const T9=dt();
  const crop=$("diagCrop").value;
  const [py,pm]=$("diagPlantMonth").value.split("-").map(Number);
  const [hy,hm]=$("diagHarvestMonth").value.split("-").map(Number);
- if(hy*12+hm<py*12+pm){out.innerHTML="<p>収穫した年月が、植えた年月より前になっています。確かめてください。</p>";return}
- if(!diagSel.result){out.innerHTML="<p>できばえを選んでください。</p>";return}
- out.innerHTML="<p>天気と近所の様子を調べています…（少し時間がかかります）</p>";
+ if(hy*12+hm<py*12+pm){out.innerHTML="<p>"+T9.errOrder+"</p>";return}
+ if(!diagSel.result){out.innerHTML="<p>"+T9.errResult+"</p>";return}
+ out.innerHTML="<p>"+T9.loading+"</p>";
  try{
   const todayStr=new Date().toISOString().slice(0,10);
   const endStr=`${hy}-12-31`<todayStr?`${hy}-12-31`:todayStr;
@@ -2271,46 +2281,46 @@ $("diagnoseBtn").onclick=async()=>{
   if(diagSel.rot==="third")careScore+=35; else if(diagSel.rot==="second")careScore+=15;
   if([...diagMulti.sym].some(v=>v!=="none"))careScore+=10;
   careScore=Math.min(100,careScore);
-  const word=s=>s>=60?"大きい":s>=30?"少しある":"小さい";
+  const word=s=>s>=60?T9.wordBig:s>=30?T9.wordMid:T9.wordSmall;
   const bar=(label,score,color)=>`<p style="margin:10px 0 2px">${label} <strong>${score} / 100</strong>（${word(score)}）</p><div style="background:#eee2c8;border-radius:8px;height:14px"><div style="width:${score}%;height:14px;border-radius:8px;background:${color}"></div></div>`;
   const seasonGuess=pm>=2&&pm<=6?"spring":"autumn";
   const nc=counts(crop,seasonGuess);
-  const neigh=nc.total?`<p>近所の様子：${esc(crop)}の報告は${nc.total}件で、豊作${nc.good}件・平年並${nc.normal}件・不作・不良${nc.bad}件です。${nc.bad>nc.good?"近所でも不作が多いです。":""}</p>`:`<p>近所の様子：まだ${esc(crop)}の報告が少ないので、比べられませんでした。</p>`;
+  const neigh=nc.total?`<p>${T9.neigh(esc(crop),nc)}</p>`:`<p>${T9.neighNone(esc(crop))}</p>`;
   let headline,reason;
-  if(diagSel.result==="great"){headline="良い年でした。この調子です";reason="できばえが良かった記録として、来年の目安になります。"}
-  else if(weatherScore>=careScore+15){headline="天気の影響が大きいです";reason=ratio>=1.3?"雨が平年よりかなり多く、畑が傷みやすい年でした。":ratio<=0.7?"雨が平年よりかなり少なく、水不足になりやすい年でした。":"天気の崩れが大きい年でした。"}
-  else if(careScore>=weatherScore+15){headline="育て方の見直しが大きいです";reason="天気は平年なみでした。肥料・水はけ・連作などの見直しで、来年は良くなるかもしれません。"}
-  else{headline="天気と育て方、両方の影響がありそうです";reason="天気の崩れと、育て方の見直し点が、同じくらいありました。"}
+  if(diagSel.result==="great"){headline=T9.headGreat;reason=T9.reasonGreat}
+  else if(weatherScore>=careScore+15){headline=T9.headWeather;reason=ratio>=1.3?T9.reasonRain:ratio<=0.7?T9.reasonDry:T9.reasonWeather}
+  else if(careScore>=weatherScore+15){headline=T9.headCare;reason=T9.reasonCare}
+  else{headline=T9.headBoth;reason=T9.reasonBoth}
   const advice=[];
-  if(ratio>=1.3)advice.push("雨が多い年は、水はけの良い高い畝にする");
-  if(ratio<=0.7)advice.push("雨が少ない年は、マルチや水やりの工夫をする");
-  if(ty.hot>avg.hot+2)advice.push("暑い日が多い年は、植える時期を少しずらす");
-  if(diagSel.seed==="own")advice.push("自家ものの種や種いもは、病気や老化で弱りやすい。来年は新しいものを買う");
-  if(diagMulti.fert.has("no"))advice.push("肥料は、その野菜の基準の量をあげる");
-  if(diagMulti.fert.has("chem")&&!diagMulti.fert.has("org"))advice.push("化成肥料だけでなく、堆肥などの有機も入れると土が元気になる");
-  if(diagMulti.fert.has("org")&&!diagMulti.fert.has("chem"))advice.push("堆肥は効きがゆっくり。化成肥料を少し足すと育ちが安定する");
-  if(diagSel.drain==="bad")advice.push("水はけが悪い畑は、高い畝にして、周りに溝を掘って水の逃げ道を作る");
-  if(diagSel.rot==="third")advice.push("3年以上同じ場所なら、来年は場所を変えるか、違う仲間の野菜にする");
-  else if(diagSel.rot==="second")advice.push("同じ場所で2年目。来年あたりから場所を変えると安心");
-  if(diagMulti.sym.has("yellow"))advice.push("葉が黄色くなるのは、肥料不足や根の傷みのサインのことが多い");
-  if(diagMulti.sym.has("spot"))advice.push("斑点や枯れは病気のサインのことが多い。枯れた葉は畑に残さず片づける");
-  if(diagMulti.sym.has("bug"))advice.push("虫の被害が多いときは、防虫ネットや早めの見回りが効く");
-  if(nc.total&&nc.bad>nc.good)advice.push("近所で不作が多い年は、無理に自分を責めなくて大丈夫");
-  if(!advice.length)advice.push("今年のやり方を記録しておくと、来年の目安になります");
-  out.innerHTML=`<h3>診断の結果</h3>
+  if(ratio>=1.3)advice.push(T9.advRain);
+  if(ratio<=0.7)advice.push(T9.advDry);
+  if(ty.hot>avg.hot+2)advice.push(T9.advHot);
+  if(diagSel.seed==="own")advice.push(T9.advSeed);
+  if(diagMulti.fert.has("no"))advice.push(T9.advNoFert);
+  if(diagMulti.fert.has("chem")&&!diagMulti.fert.has("org"))advice.push(T9.advChemOnly);
+  if(diagMulti.fert.has("org")&&!diagMulti.fert.has("chem"))advice.push(T9.advOrgOnly);
+  if(diagSel.drain==="bad")advice.push(T9.advDrain);
+  if(diagSel.rot==="third")advice.push(T9.advRot3);
+  else if(diagSel.rot==="second")advice.push(T9.advRot2);
+  if(diagMulti.sym.has("yellow"))advice.push(T9.advYellow);
+  if(diagMulti.sym.has("spot"))advice.push(T9.advSpot);
+  if(diagMulti.sym.has("bug"))advice.push(T9.advBug);
+  if(nc.total&&nc.bad>nc.good)advice.push(T9.advNeigh);
+  if(!advice.length)advice.push(T9.advNone);
+  out.innerHTML=`<h3>${T9.resTitle}</h3>
   <p style="font-size:22px;font-weight:800">${headline}</p>
   <p>${reason}</p>
-  ${bar("天気の悪さ",weatherScore,"#d84f35")}
-  ${bar("育て方の見直し点",careScore,"#e0a83c")}
-  <p class="small">点は100点満点で、高いほどその影響が大きいという目安です。</p>
-  <h3>天気のこと</h3>
-  <p class="small">植えた月から収穫した月までの天気を、例年と比べました。（例年＝過去10年の同じ時期の平均）</p>
-  <p>雨の量：今年 ${ty.rain}ミリ ／ 例年 約${avg.rain}ミリ<br>暑い日（30℃以上）：今年 ${ty.hot}日 ／ 例年 約${avg.hot}日<br>平均気温：今年 ${ty.avg}℃ ／ 例年 約${avg.avg}℃<br>日の当たった時間：今年 約${ty.sun}時間 ／ 例年 約${avg.sun}時間</p>
-  <h3>近所と比べて</h3>${neigh}
-  <h3>来年のために</h3>
-  <p>${advice.map(a=>"・"+a).join("<br>")}</p>
-  <p class="small">天気のデータ：Open-Meteo（過去の天気の記録）をもとに計算しています。</p>`;
- }catch(e){out.innerHTML="<p>天気のデータを取得できませんでした。少し待って、もう一度押してください。</p>"}
+  ${bar(T9.barWeather,weatherScore,"#d84f35")}
+  ${bar(T9.barCare,careScore,"#e0a83c")}
+  <p class="small">${T9.scoreNote}</p>
+  <h3>${T9.wxTitle}</h3>
+  <p class="small">${T9.wxNote}</p>
+  <p>${T9.wxLines(ty,avg)}</p>
+  <h3>${T9.neighTitle}</h3>${neigh}
+  <h3>${T9.advTitle}</h3>
+  <p>${advice.map(a=>T9.bullet+a).join("<br>")}</p>
+  <p class="small">${T9.srcNote}</p>`;
+ }catch(e){out.innerHTML="<p>"+T9.errFetch+"</p>"}
 };
 function animalLabel(p){return animalNameOf(p)}
 function postHtml(p){
@@ -2396,6 +2406,8 @@ function applyBoardLang(){
  const t=bt();
  $("langJaBtn").classList.toggle("secondary",boardLang!=="ja");
  $("langEnBtn").classList.toggle("secondary",boardLang!=="en");
+ for(const id of ["langJaBtn2","langJaBtn3"]){const b=$(id);if(b)b.classList.toggle("secondary",boardLang!=="ja")}
+ for(const id of ["langEnBtn2","langEnBtn3"]){const b=$(id);if(b)b.classList.toggle("secondary",boardLang!=="en")}
  $("backHome").textContent=t.back;
  $("boardTitle").textContent=t.title;
  $("boardRegionLine").innerHTML=t.region(esc($("boardRegion").textContent));
@@ -2422,9 +2434,31 @@ function applyBoardLang(){
  const rb=$("boardResetPlaceBtn"); if(rb)rb.textContent=t.resetPlace;
  syncBoardPlaceUI();
 }
-$("langJaBtn").onclick=()=>{if(boardLang!=="ja"){boardLang="ja";localStorage.setItem("yasai-board-lang","ja");applyBoardLang();load()}};
-$("langEnBtn").onclick=()=>{if(boardLang!=="en"){boardLang="en";localStorage.setItem("yasai-board-lang","en");applyBoardLang();load()}};
+const DT={
+ja:{back:"トップへもどる",dTitle:"天気と育て方の診断",dIntro:"その時期の天気と、あなたの育て方と、近所の様子を比べて調べます。分かることだけで大丈夫です。",cropL:"何を作りましたか？",plantL:"何月に植えましたか？",harvL:"何月に収穫しましたか？",resL:"できばえはどうでしたか？",resChips:["よく取れた","ふつう","少し少なかった","とても少なかった"],seedL:"種や苗はどうしましたか？",seedChips:["買った","去年残した自家もの","もらった"],fertL:"肥料は何をあげましたか？（いくつでも選べます）",fertChips:["化成肥料","堆肥などの有機","あげていない"],drainL:"畑の水はけはどうですか？",drainChips:["よい","ふつう","悪い・水がたまる"],rotL:"同じ場所で、同じ野菜（仲間）は何年続けて作っていますか？",rotChips:["初めて","2年目","3年以上"],symL:"葉や実で、気になったことはありましたか？（いくつでも選べます）",symChips:["葉が黄色くなった","斑点・枯れが出た","虫に食われた","特にない"],run:"診断する",errOrder:"収穫した年月が、植えた年月より前になっています。確かめてください。",errResult:"できばえを選んでください。",loading:"天気と近所の様子を調べています…（少し時間がかかります）",errFetch:"天気のデータを取得できませんでした。少し待って、もう一度押してください。",wordBig:"大きい",wordMid:"少しある",wordSmall:"小さい",barWeather:"天気の悪さ",barCare:"育て方の見直し点",resTitle:"診断の結果",scoreNote:"点は100点満点で、高いほどその影響が大きいという目安です。",wxTitle:"天気のこと",wxNote:"植えた月から収穫した月までの天気を、例年と比べました。（例年＝過去10年の同じ時期の平均）",wxLines:(ty,avg)=>`雨の量：今年 ${ty.rain}ミリ ／ 例年 約${avg.rain}ミリ<br>暑い日（30℃以上）：今年 ${ty.hot}日 ／ 例年 約${avg.hot}日<br>平均気温：今年 ${ty.avg}℃ ／ 例年 約${avg.avg}℃<br>日の当たった時間：今年 約${ty.sun}時間 ／ 例年 約${avg.sun}時間`,neighTitle:"近所と比べて",neigh:(crop,nc)=>`近所の様子：${crop}の報告は${nc.total}件で、豊作${nc.good}件・平年並${nc.normal}件・不作・不良${nc.bad}件です。${nc.bad>nc.good?"近所でも不作が多いです。":""}`,neighNone:crop=>`近所の様子：まだ${crop}の報告が少ないので、比べられませんでした。`,advTitle:"来年のために",bullet:"・",headGreat:"良い年でした。この調子です",reasonGreat:"できばえが良かった記録として、来年の目安になります。",headWeather:"天気の影響が大きいです",reasonRain:"雨が平年よりかなり多く、畑が傷みやすい年でした。",reasonDry:"雨が平年よりかなり少なく、水不足になりやすい年でした。",reasonWeather:"天気の崩れが大きい年でした。",headCare:"育て方の見直しが大きいです",reasonCare:"天気は平年なみでした。肥料・水はけ・連作などの見直しで、来年は良くなるかもしれません。",headBoth:"天気と育て方、両方の影響がありそうです",reasonBoth:"天気の崩れと、育て方の見直し点が、同じくらいありました。",advRain:"雨が多い年は、水はけの良い高い畝にする",advDry:"雨が少ない年は、マルチや水やりの工夫をする",advHot:"暑い日が多い年は、植える時期を少しずらす",advSeed:"自家ものの種や種いもは、病気や老化で弱りやすい。来年は新しいものを買う",advNoFert:"肥料は、その野菜の基準の量をあげる",advChemOnly:"化成肥料だけでなく、堆肥などの有機も入れると土が元気になる",advOrgOnly:"堆肥は効きがゆっくり。化成肥料を少し足すと育ちが安定する",advDrain:"水はけが悪い畑は、高い畝にして、周りに溝を掘って水の逃げ道を作る",advRot3:"3年以上同じ場所なら、来年は場所を変えるか、違う仲間の野菜にする",advRot2:"同じ場所で2年目。来年あたりから場所を変えると安心",advYellow:"葉が黄色くなるのは、肥料不足や根の傷みのサインのことが多い",advSpot:"斑点や枯れは病気のサインのことが多い。枯れた葉は畑に残さず片づける",advBug:"虫の被害が多いときは、防虫ネットや早めの見回りが効く",advNeigh:"近所で不作が多い年は、無理に自分を責めなくて大丈夫",advNone:"今年のやり方を記録しておくと、来年の目安になります",srcNote:"天気のデータ：Open-Meteo（過去の天気の記録）をもとに計算しています。",iTitle:"近所の人を誘う",iIntro:"誘われた方は、登録不要でボタンを押すだけで簡単に使えます",iBody:"人が増えるほど、近所の豊作・不作の状況がわかります。家族や近所の人に声をかけてみてください。",iTextL:"誘うときの文面",iText:"菜園している方向けのウェブサイトのお知らせです。近所の野菜の豊作・不作と、クマなどの動物情報が分かります。登録はいりません。よかったら一緒に使いませんか。",copy:"この文面をコピーする",copied:"コピーしました。LINEやメールに貼って送れます。",qr:"QRコード",qrCap:"スマホで読み取ると、このサイトが開きます。印刷してチラシにも使えます。"},
+en:{back:"Back to top",dTitle:"Weather & Care Diagnosis",dIntro:"We compare the weather in that period, how you grew it, and how your neighbours did. Answer only what you know.",cropL:"What did you grow?",plantL:"When did you plant it?",harvL:"When did you harvest it?",resL:"How was the harvest?",resChips:["Great harvest","Normal","A bit less","Much less"],seedL:"Where did the seeds or seedlings come from?",seedChips:["Bought","Saved from last year","Given by someone"],fertL:"What fertilizer did you use? (choose any)",fertChips:["Chemical fertilizer","Compost / organic","None"],drainL:"How is the drainage of your field?",drainChips:["Good","Normal","Bad / water pools"],rotL:"How many years in a row in the same place (same family of vegetable)?",rotChips:["First year","2nd year","3 years or more"],symL:"Did you notice anything on the leaves or fruit? (choose any)",symChips:["Leaves turned yellow","Spots / withering","Eaten by bugs","Nothing in particular"],run:"Diagnose",errOrder:"The harvest date is before the planting date. Please check.",errResult:"Please choose how the harvest was.",loading:"Checking the weather and your neighbourhood... (this takes a little time)",errFetch:"Could not get the weather data. Please wait a bit and try again.",wordBig:"Large",wordMid:"Some",wordSmall:"Small",barWeather:"Weather impact",barCare:"Care points to review",resTitle:"Diagnosis result",scoreNote:"Scores are out of 100. Higher means that factor had a bigger effect.",wxTitle:"About the weather",wxNote:"We compared the weather from planting to harvest with a normal year. (Normal year = average of the same period over the past 10 years.)",wxLines:(ty,avg)=>`Rain: this year ${ty.rain} mm / normal about ${avg.rain} mm<br>Hot days (30C or more): this year ${ty.hot} days / normal about ${avg.hot} days<br>Average temperature: this year ${ty.avg}C / normal about ${avg.avg}C<br>Sunshine: this year about ${ty.sun} hours / normal about ${avg.sun} hours`,neighTitle:"Compared with neighbours",neigh:(crop,nc)=>`Neighbours: ${nc.total} reports for ${crop} - good ${nc.good}, normal ${nc.normal}, poor ${nc.bad}.${nc.bad>nc.good?" Many neighbours also had a poor harvest.":""}`,neighNone:crop=>`Neighbours: not enough reports for ${crop} yet to compare.`,advTitle:"For next year",bullet:"- ",headGreat:"It was a good year. Keep it up",reasonGreat:"A good harvest to remember as a guide for next year.",headWeather:"The weather had a big effect",reasonRain:"There was much more rain than usual, a year when fields suffer easily.",reasonDry:"There was much less rain than usual, a year when water shortage is likely.",reasonWeather:"The weather was very unsettled this year.",headCare:"Reviewing your care matters most",reasonCare:"The weather was about normal. Reviewing fertilizer, drainage and rotation may make next year better.",headBoth:"Both weather and care played a part",reasonBoth:"Unsettled weather and care points to review were about equal.",advRain:"In rainy years, use high ridges with good drainage",advDry:"In dry years, use mulch and think about watering",advHot:"In years with many hot days, shift the planting time a little",advSeed:"Saved seeds and seed potatoes weaken easily from disease and age. Buy new ones next year",advNoFert:"Give the standard amount of fertilizer for that vegetable",advChemOnly:"Adding compost or other organic matter, not only chemical fertilizer, keeps the soil healthy",advOrgOnly:"Compost works slowly. Adding a little chemical fertilizer makes growth steadier",advDrain:"For fields with bad drainage, make high ridges and dig ditches around so water can escape",advRot3:"Three years or more in the same place: change the place next year, or grow a different family",advRot2:"Second year in the same place. Changing the place next year is safer",advYellow:"Yellow leaves are often a sign of too little fertilizer or root damage",advSpot:"Spots and withering are often signs of disease. Remove withered leaves from the field",advBug:"When bug damage is high, insect nets and early checking help",advNeigh:"In a year when many neighbours had a poor harvest, do not blame yourself",advNone:"Keeping a record of this year's way helps as a guide for next year",srcNote:"Weather data: calculated from Open-Meteo (past weather records).",iTitle:"Invite your neighbours",iIntro:"People you invite can use it easily - no sign-up, just tap the buttons.",iBody:"The more people join, the clearer the picture of good and poor harvests nearby. Please tell your family and neighbours.",iTextL:"Invitation message",iText:"A website for home gardeners. See good and poor harvests nearby, and animal sightings such as bears. No sign-up needed. Would you like to use it together?",copy:"Copy this message",copied:"Copied. Paste it into LINE or an email to send.",qr:"QR code",qrCap:"Scan it with a phone to open this site. You can also print it for a flyer."}
+};
+function dt(){return DT[boardLang]}
+function applyPageLang(){
+ const t=dt();
+ const set=(id,v)=>{const e=$(id);if(e)e.textContent=v};
+ set("backHome2",t.back); set("backHome3",t.back);
+ set("diagTitle",t.dTitle); set("diagIntro",t.dIntro);
+ set("diagCropL",t.cropL); set("diagPlantL",t.plantL); set("diagHarvL",t.harvL);
+ set("diagResL",t.resL); set("diagSeedL",t.seedL); set("diagFertL",t.fertL); set("diagDrainL",t.drainL); set("diagRotL",t.rotL); set("diagSymL",t.symL);
+ const chips=(id,arr)=>{const e=$(id);if(e)e.querySelectorAll("button").forEach((b,i)=>{if(arr[i])b.textContent=arr[i]})};
+ chips("diagResultChips",t.resChips); chips("diagSeedChips",t.seedChips); chips("diagFertChips",t.fertChips); chips("diagDrainChips",t.drainChips); chips("diagRotChips",t.rotChips); chips("diagSymChips",t.symChips);
+ set("diagnoseBtn",t.run);
+ if(typeof buildMonthOptions==="function")buildMonthOptions();
+ set("invTitle",t.iTitle); set("invIntro",t.iIntro); set("invBody",t.iBody); set("invTextL",t.iTextL);
+ const im=$("inviteTextMain"); if(im)im.textContent=t.iText;
+ set("copyLink",t.copy); set("invQr",t.qr); set("invQrCap",t.qrCap);
+}
+function setLang(l){if(boardLang===l)return;boardLang=l;localStorage.setItem("yasai-board-lang",l);applyBoardLang();applyPageLang();load();if($("diagnosisResult").innerHTML)$("diagnoseBtn").click()}
+for(const id of ["langJaBtn","langJaBtn2","langJaBtn3"]){const b=$(id);if(b)b.onclick=()=>setLang("ja")}
+for(const id of ["langEnBtn","langEnBtn2","langEnBtn3"]){const b=$(id);if(b)b.onclick=()=>setLang("en")}
 applyBoardLang();
+applyPageLang();
 function syncSeasonBtns(){$("springBtn").classList.toggle("selected",season==="spring");$("autumnBtn").classList.toggle("selected",season==="autumn");$("springBtn").classList.toggle("secondary",season!=="spring");$("autumnBtn").classList.toggle("secondary",season!=="autumn")}
 $("springBtn").onclick=()=>{season="spring";syncSeasonBtns();render()};
 $("autumnBtn").onclick=()=>{season="autumn";syncSeasonBtns();render()};
@@ -2568,7 +2602,7 @@ $("cropSelect").onchange=()=>{cropTouched=true;$("cropSelect2").value=$("cropSel
 $("cropSelect2").onchange=()=>{cropTouched=true;$("cropSelect").value=$("cropSelect2").value;comboYearSync()};
 function comboYearSync(){const c=selCombo();if(c.y&&c.y!==viewYear){viewYear=c.y;pendingSeason=null;syncYearBtns();load()}else render()}
 $("inviteUrl").textContent=location.href;
-$("copyLink").onclick=async()=>{await navigator.clipboard.writeText(`菜園している方向けのウェブサイトのお知らせです。近所の野菜の豊作・不作と、クマなどの動物情報が分かります。登録はいりません。よかったら一緒に使いませんか。\n${location.href}`);$("copyMessage").textContent="コピーしました。LINEやメールに貼って送れます。"};
+$("copyLink").onclick=async()=>{await navigator.clipboard.writeText(dt().iText+"\n"+location.href);$("copyMessage").textContent=dt().copied};
 $("gotoPost").onclick=()=>{$("postHarvest").scrollIntoView({behavior:"smooth"})};
 load().then(()=>{const sp=localStorage.getItem("yasai-page");if(sp==="board")showBoard(true);else if(sp==="diag")showDiag(true);else if(sp==="invite")showInvite(true)}).catch(()=>{$("seasonSummary").innerHTML="<p>読み込めませんでした。少し待って、ページを開き直してください。</p>"});
 </script>
