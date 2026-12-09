@@ -29,7 +29,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
 .cropicon-sm{width:34px;height:34px;border-radius:10px;background-image:url('/icons.jpg');background-size:500% 500%;background-repeat:no-repeat;background-color:#fff;flex:0 0 auto}
 .cropbox .result{flex:1;grid-template-columns:1fr 1fr 1.45fr}
 .cropbox .result button{padding:6px 2px;font-size:16px;min-height:44px;line-height:1.25}
-#springBtn.selected,#autumnBtn.selected{background:#4a3826;color:#fff;border-color:#4a3826}
+#springBtn.selected,#autumnBtn.selected,#yearPrevBtn.selected,#yearNowBtn.selected{background:#4a3826;color:#fff;border-color:#4a3826}
 #bulkBtn{width:100%;margin-top:10px}
 .seasoncard{border-top:2px solid var(--line);padding-top:14px;margin-top:16px}
 .sc-head{display:flex;align-items:center;gap:12px}
@@ -160,6 +160,11 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
       <button type="button" id="springBtn">春に植えた</button>
       <button type="button" id="autumnBtn" class="secondary">秋に植えた</button>
     </div>
+    <p style="margin-top:14px"><strong>植えた年</strong></p>
+    <div class="row">
+      <button type="button" id="yearPrevBtn"></button>
+      <button type="button" id="yearNowBtn"></button>
+    </div>
     <p style="margin-top:14px">投稿される地域：<strong id="postRegion"></strong></p>
     <p class="small">地域は上の「エリア選択」で、都道府県と市区町村を選べます。</p>
     <p><strong>野菜ごとに、できばえを選んでください</strong></p>
@@ -212,6 +217,9 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <p class="small" style="background:#fbf7ea;border:2px solid var(--line);border-radius:12px;padding:10px">菜園している方向けのウェブサイトのお知らせです。近所の野菜の豊作・不作と、クマなどの動物情報が分かります。登録はいりません。よかったら一緒に使いませんか。<br><span id="inviteUrl"></span></p>
     <button type="button" id="copyLink">この文面をコピーする</button>
     <p id="copyMessage" role="status"></p>
+    <p style="margin-top:16px"><strong>QRコード</strong></p>
+    <img src="/qr.png" alt="このサイトのQRコード" style="width:230px;max-width:75%;height:auto;display:block">
+    <p class="small">スマホで読み取ると、このサイトが開きます。印刷してチラシにも使えます。</p>
   </section>
   </div>
 </main>
@@ -1966,6 +1974,7 @@ const RADII=[1,2,3,5,10,20,30,50,100,10000];
 const $=id=>document.getElementById(id);
 const year=new Date().getFullYear();
 let season="spring", animal="", state={harvest:[],posts:[],comments:[],plantings:[]};
+let viewYear=year;
 let deviceId=localStorage.getItem("yasai-device-id");
 if(!deviceId){deviceId=crypto.randomUUID();localStorage.setItem("yasai-device-id",deviceId)}
 $("nickname").value=localStorage.getItem("yasai-nickname")||"";
@@ -1994,8 +2003,9 @@ function syncWards(keepWard){
  if(!found)found=PLACES.find(x=>x.city==="座間市")||PLACES[0];
  $("placePref").value=found.prefecture; syncCities(found.city,ward);
 })();
-for(const c of CROPS){for(const [sv,sl] of [["spring","春植え"],["autumn","秋植え"]]){for(const id of ["cropSelect","cropSelect2"]){const o=document.createElement("option");o.value=sv+"|"+c;o.textContent=`${year} ${sl} ${c}`;$(id).append(o)}}}
-function selCombo(){const v=($("cropSelect").value||"spring|"+CROPS[0]).split("|");return{season:v[0],crop:v[1]}}
+for(const c of CROPS){for(const y of [year-1,year]){for(const [sv,sl] of [["spring","春植え"],["autumn","秋植え"]]){for(const id of ["cropSelect","cropSelect2"]){const o=document.createElement("option");o.value=y+"|"+sv+"|"+c;o.textContent=`${y} ${sl} ${c}`;$(id).append(o)}}}}
+function selCombo(){const v=($("cropSelect").value||year+"|spring|"+CROPS[0]).split("|");return{y:Number(v[0]),season:v[1],crop:v[2]}}
+setCombo(year+"|spring|"+CROPS[0]);
 function setCombo(v){$("cropSelect").value=v;$("cropSelect2").value=v}
 function place(){
  const city=$("placeCity").value,ward=$("placeWard")?$("placeWard").value:"";
@@ -2039,11 +2049,12 @@ async function load(){
  $("openBoardSub").textContent=r>=10000?"全国のつぶやきが見られます":`${p.city}から半径${r}キロの近所のつぶやきが見られます`;
  $("boardRegion").textContent=`${p.prefecture} ${p.city}`;
  updateMap();
- state=await api(`/api/state?lat=${p.lat}&lng=${p.lng}&radius=${r}&year=${year}`);
+ state=await api(`/api/state?lat=${p.lat}&lng=${p.lng}&radius=${r}&year=${viewYear}`);
+ $("yearLabel").textContent=viewYear;
  if(!cropTouched&&state.harvest.length){
-   const tally={}; for(const h of state.harvest)tally[h.season+"|"+h.crop]=(tally[h.season+"|"+h.crop]||0)+1;
+   const tally={}; for(const h of state.harvest)tally[(h.year||viewYear)+"|"+h.season+"|"+h.crop]=(tally[(h.year||viewYear)+"|"+h.season+"|"+h.crop]||0)+1;
    const top=Object.entries(tally).sort((a,b)=>b[1]-a[1])[0][0];
-   if(top&&CROPS.includes(top.split("|")[1]))setCombo(top);
+   if(top&&CROPS.includes(top.split("|")[2]))setCombo(top);
  }
  render();
 }
@@ -2094,7 +2105,7 @@ function pieHtml(crop,seasonName,label){
    <div class="sc-name">${esc(crop)}</div>
    <div class="sc-mapwrap"><div class="minimap" id="mini-${seasonName}"></div><div class="sc-radius">${r>=10000?"全国":"半径"+r+"km"}</div></div>
   </div>
-  <h3>${year}年・${label}</h3>
+  <h3>${viewYear}年・${label}</h3>
   ${c.total?(tie?`<p class="verdict normal">この地域では、豊作と不作が半々くらいです</p>`:`<p class="verdict ${topKey}">この地域では、${topWord}の情報が多いです</p>`):`<p>まだ情報がありません</p>`}
   ${pieSvg(crop,seasonName)}
  </div>`;
@@ -2305,7 +2316,7 @@ $("bulkBtn").onclick=async()=>{
  btn.disabled=true; btn.textContent="投稿しています…";
  $("harvestMessage").innerHTML=`<div class="notice" style="margin-top:12px;padding:14px;text-align:center"><strong>投稿中です</strong><br>そのままお待ちください。</div>`;
  try{
-  await api("/api/harvest/replace",{method:"POST",body:JSON.stringify({deviceId,...p,year,season,entries:Object.fromEntries(entries)})});
+  await api("/api/harvest/replace",{method:"POST",body:JSON.stringify({deviceId,...p,year:viewYear,season,entries:Object.fromEntries(entries)})});
   $("harvestMessage").innerHTML=`<div class="notice" style="margin-top:12px;padding:16px;text-align:center"><div style="font-size:24px;font-weight:800">✓ 投稿が完了しました</div><div style="margin-top:6px">${total?`ありがとうございます。${total}件の結果を、近所の様子に反映しました${overwrites?`（うち${overwrites}件は、前の投稿を新しい内容に直しました）`:""}${removed?`（選ばなかった${removed}件は、前の投稿を消しました）`:""}`:"前の投稿をすべて消しました"}</div></div>`;
   pendingSeason=null; await load();
   $("harvestMessage").scrollIntoView({behavior:"smooth",block:"center"});
@@ -2335,6 +2346,11 @@ function syncSeasonBtns(){$("springBtn").classList.toggle("selected",season==="s
 $("springBtn").onclick=()=>{season="spring";syncSeasonBtns();render()};
 $("autumnBtn").onclick=()=>{season="autumn";syncSeasonBtns();render()};
 syncSeasonBtns();
+function syncYearBtns(){$("yearPrevBtn").textContent=(year-1)+"年";$("yearNowBtn").textContent=year+"年";$("yearPrevBtn").classList.toggle("selected",viewYear===year-1);$("yearNowBtn").classList.toggle("selected",viewYear===year);$("yearPrevBtn").classList.toggle("secondary",viewYear!==year-1);$("yearNowBtn").classList.toggle("secondary",viewYear!==year)}
+function chooseYear(y){if(viewYear===y)return;viewYear=y;const c=selCombo();setCombo(viewYear+"|"+c.season+"|"+c.crop);pendingSeason=null;syncYearBtns();load()}
+$("yearPrevBtn").onclick=()=>chooseYear(year-1);
+$("yearNowBtn").onclick=()=>chooseYear(year);
+syncYearBtns();
 function renderWhatsNew(){
  const seen=Number(localStorage.getItem("yasai-seen-news")||0);
  const items=state.posts.map(p=>({t:new Date(p.created_at).getTime(),label:p.animal==="bear"?"クマがいた":p.animal==="boar"?"イノシシが出た":(p.body||"つぶやき")})).sort((a,b)=>b.t-a.t);
@@ -2382,8 +2398,9 @@ $("placeCity").onchange=()=>{syncWards("");localStorage.setItem("yasai-place",pl
 $("placeWard").onchange=()=>{localStorage.setItem("yasai-place",place().city);load()};
 $("radius").oninput=load;
 let cropTouched=false;
-$("cropSelect").onchange=()=>{cropTouched=true;$("cropSelect2").value=$("cropSelect").value;render()};
-$("cropSelect2").onchange=()=>{cropTouched=true;$("cropSelect").value=$("cropSelect2").value;render()};
+$("cropSelect").onchange=()=>{cropTouched=true;$("cropSelect2").value=$("cropSelect").value;comboYearSync()};
+$("cropSelect2").onchange=()=>{cropTouched=true;$("cropSelect").value=$("cropSelect2").value;comboYearSync()};
+function comboYearSync(){const c=selCombo();if(c.y&&c.y!==viewYear){viewYear=c.y;pendingSeason=null;syncYearBtns();load()}else render()}
 $("inviteUrl").textContent=location.href;
 $("copyLink").onclick=async()=>{await navigator.clipboard.writeText(`菜園している方向けのウェブサイトのお知らせです。近所の野菜の豊作・不作と、クマなどの動物情報が分かります。登録はいりません。よかったら一緒に使いませんか。\n${location.href}`);$("copyMessage").textContent="コピーしました。LINEやメールに貼って送れます。"};
 $("gotoPost").onclick=()=>{$("postHarvest").scrollIntoView({behavior:"smooth"})};
