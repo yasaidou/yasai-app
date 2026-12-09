@@ -62,6 +62,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
   <div id="whatsNew"></div>
   <div id="alerts"></div>
   <div class="hero" style="display:block">
+    <div style="text-align:right"><a href="/" id="toJapan">Japanese version →</a></div>
     <h1 style="margin:6px 0 10px" id="heroTitle">今年の野菜はどうだった？</h1>
     <div style="display:flex;gap:14px;align-items:center">
       <img src="/hero.jpg" alt="畑で野菜を持つ親子">
@@ -69,7 +70,6 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     </div>
   </div>
 
-  <p class="small" style="text-align:right"><a href="/" id="toJapan">日本版はこちら →</a></p>
   <section class="card" aria-labelledby="areaTitle">
     <h2 id="areaTitle">エリア選択</h2>
     <div class="row" style="display:none">
@@ -86,7 +86,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
       <button type="button" id="resetPlaceBtn" class="secondary hidden">市町村から選ぶに戻す</button>
     </div>
     <p class="small" id="customPlaceLabel" style="font-weight:700"></p>
-    <label for="cropSelect2" id="comboL2">見たい野菜を選んでください</label>
+    <label for="cropSelect2" id="comboL2">Choose a vegetable to see</label>
     <select id="cropSelect2"></select>
     <div id="japanPicker">
     <label style="margin-bottom:2px" id="yourAreaL">あなたの地域</label>
@@ -111,7 +111,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
       <span id="emptyBody">あなたの畑はどうでしたか？ ボタンを押すだけで投稿できます。登録はいりません。あなたの1件が、近所の人の目安になります。</span>
       <button type="button" id="gotoPost" style="margin-top:10px">自分の野菜のできばえを投稿する</button>
     </div>
-    <label for="cropSelect" id="comboL1">見たい野菜を選んでください</label>
+    <label for="cropSelect" id="comboL1">Choose a vegetable to see</label>
     <select id="cropSelect"></select>
     <div id="seasonSummary"></div>
     <div id="recentReports"></div>
@@ -2648,7 +2648,7 @@ function comboYearSync(){const c=selCombo();if(c.y&&c.y!==viewYear){viewYear=c.y
 $("inviteUrl").textContent=location.href;
 $("copyLink").onclick=async()=>{await navigator.clipboard.writeText(dt().iText+"\n"+location.href);$("copyMessage").textContent=dt().copied};
 $("gotoPost").onclick=()=>{$("postHarvest").scrollIntoView({behavior:"smooth"})};
-load().then(()=>{const sp=localStorage.getItem("yasai-page");if(sp==="board")showBoard(true);else if(sp==="diag")showDiag(true);else if(sp==="invite")showInvite(true)}).catch(()=>{$("seasonSummary").innerHTML="<p>読み込めませんでした。少し待って、ページを開き直してください。</p>"});
+load().then(()=>{const sp=localStorage.getItem("yasai-page");if(sp==="board")showBoard(true);else if(sp==="diag")showDiag(true);else if(sp==="invite")showInvite(true)}).catch(()=>{$("seasonSummary").innerHTML="<p>"+(boardLang==="en"?"Could not load. Please wait a moment and reload the page.":"読み込めませんでした。少し待って、ページを開き直してください。")+"</p>"});
 </script>
 </body>
 </html>
