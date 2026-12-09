@@ -29,7 +29,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
 .cropicon-sm{width:34px;height:34px;border-radius:10px;background-image:url('/icons.jpg');background-size:500% 500%;background-repeat:no-repeat;background-color:#fff;flex:0 0 auto}
 .cropbox .result{flex:1;grid-template-columns:1fr 1fr 1.45fr}
 .cropbox .result button{padding:6px 2px;font-size:16px;min-height:44px;line-height:1.25}
-#springBtn.selected,#autumnBtn.selected,#yearPrevBtn.selected,#yearNowBtn.selected{background:#4a3826;color:#fff;border-color:#4a3826}
+#springBtn.selected,#autumnBtn.selected,#yearPrevBtn.selected,#yearNowBtn.selected,#worldJapanBtn.selected,#worldWorldBtn.selected{background:#4a3826;color:#fff;border-color:#4a3826}
 #bulkBtn{width:100%;margin-top:10px}
 .seasoncard{border-top:2px solid var(--line);padding-top:14px;margin-top:16px}
 .sc-head{display:flex;align-items:center;gap:12px}
@@ -65,12 +65,17 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
 
   <section class="card" aria-labelledby="areaTitle">
     <h2 id="areaTitle">エリア選択</h2>
+    <div class="row" style="margin-bottom:6px">
+      <button type="button" id="worldJapanBtn">日本</button>
+      <button type="button" id="worldWorldBtn" class="secondary">世界</button>
+    </div>
     <div id="map" aria-label="選んだ地域の地図"></div>
     <p class="map-note">地図：© OpenStreetMap contributors</p>
     <p class="small">作況マップ：選んだ野菜の報告がピンで表示されます。<span style="color:#4c9a3f">●</span>豊作 <span style="color:#c9a227">●</span>平年並 <span style="color:#d84f35">●</span>不作<br>（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）</p>
     <p class="map-note hidden" id="mapNote"></p>
     <label for="cropSelect2">見たい野菜を選んでください</label>
     <select id="cropSelect2"></select>
+    <div id="japanPicker">
     <label style="margin-bottom:2px">あなたの地域</label>
     <div class="row" style="align-items:end">
       <div><label for="placePref" style="margin:0 0 4px;font-size:16px">都道府県</label><select id="placePref"></select></div>
@@ -82,6 +87,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     </div>
     <input id="radius" type="range" min="0" max="9" step="1" value="4" aria-label="広さ" style="margin:4px 0 0">
     <p id="radiusText" style="text-align:center;font-weight:700;font-size:19px;margin:4px 0 0"></p>
+    </div>
   </section>
 
   <section class="card">
@@ -1974,7 +1980,7 @@ const RADII=[1,2,3,5,10,20,30,50,100,10000];
 const $=id=>document.getElementById(id);
 const year=new Date().getFullYear();
 let season="spring", animal="", state={harvest:[],posts:[],comments:[],plantings:[]};
-let viewYear=year;
+let viewYear=year, worldMode=false;
 let deviceId=localStorage.getItem("yasai-device-id");
 if(!deviceId){deviceId=crypto.randomUUID();localStorage.setItem("yasai-device-id",deviceId)}
 $("nickname").value=localStorage.getItem("yasai-nickname")||"";
@@ -2012,12 +2018,12 @@ function place(){
  if(ward&&WARDS[city]){const w=WARDS[city].find(x=>x.name===ward);if(w)return{prefecture:$("placePref").value,city:city+ward,lat:w.lat,lng:w.lng}}
  return PLACES.find(x=>x.city===city&&x.prefecture===$("placePref").value)||PLACES.find(x=>x.city===city)||PLACES[0];
 }
-function radius(){return RADII[Number($("radius").value)]}
+function radius(){return worldMode?10000:RADII[Number($("radius").value)]}
 let areaMap=null,areaMarker=null,areaCircle=null,harvestLayer=null;
 function zoomFor(r){return r<=1?13:r<=3?12:r<=5?11:r<=10?10:r<=20?9:r<=50?8:7}
 function updateMap(){
  const p=place(),r=radius();
- $("mapNote").textContent=r>=10000?"全国を表示しています。":`${p.prefecture}${p.city}を中心に、半径${r}kmの丸を表示しています。`;
+ $("mapNote").textContent=worldMode?"世界を表示しています。":r>=10000?"全国を表示しています。":`${p.prefecture}${p.city}を中心に、半径${r}kmの丸を表示しています。`;
  if(typeof L==="undefined")return;
  try{
   if(!areaMap){
@@ -2026,14 +2032,21 @@ function updateMap(){
    areaMarker=L.marker([p.lat,p.lng]).addTo(areaMap);
    areaCircle=L.circle([p.lat,p.lng],{radius:Math.min(r,100)*1000,color:"#47703a",weight:3,fillColor:"#6f9e57",fillOpacity:.18}).addTo(areaMap);
   }
-  areaMarker.setLatLng([p.lat,p.lng]).bindPopup(`${p.prefecture}${p.city}`);
-  if(r>=10000){
+  if(worldMode){
    if(areaMap.hasLayer(areaCircle))areaMap.removeLayer(areaCircle);
-   areaMap.setView([36.2,138.25],5);
+   if(areaMap.hasLayer(areaMarker))areaMap.removeLayer(areaMarker);
+   areaMap.setView([20,0],2);
   }else{
-   if(!areaMap.hasLayer(areaCircle))areaCircle.addTo(areaMap);
-   areaCircle.setLatLng([p.lat,p.lng]);areaCircle.setRadius(r*1000);
-   areaMap.setView([p.lat,p.lng],zoomFor(r));
+   if(!areaMap.hasLayer(areaMarker))areaMarker.addTo(areaMap);
+   areaMarker.setLatLng([p.lat,p.lng]).bindPopup(`${p.prefecture}${p.city}`);
+   if(r>=10000){
+    if(areaMap.hasLayer(areaCircle))areaMap.removeLayer(areaCircle);
+    areaMap.setView([36.2,138.25],5);
+   }else{
+    if(!areaMap.hasLayer(areaCircle))areaCircle.addTo(areaMap);
+    areaCircle.setLatLng([p.lat,p.lng]);areaCircle.setRadius(r*1000);
+    areaMap.setView([p.lat,p.lng],zoomFor(r));
+   }
   }
   setTimeout(()=>{try{areaMap.invalidateSize()}catch(e){}},80);
  }catch(e){}
@@ -2043,11 +2056,11 @@ function fmtDate(s){const d=new Date(s);return `${d.getMonth()+1}月${d.getDate(
 async function api(path,options={}){const r=await fetch(path,{headers:{"content-type":"application/json"},...options});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||"通信に失敗しました");return data}
 async function load(){
  const p=place(),r=radius();
- $("radiusText").innerHTML=r>=10000?"全国の情報":`${esc(p.city)}から${r}km以内の情報`;
- $("areaSummary").textContent=r>=10000?"（全国）":`（${p.prefecture}${p.city}・半径${r}km）`;
- $("boardSummary").textContent=r>=10000?"全国のつぶやきを表示しております":`${p.city}から半径${r}キロのつぶやきを表示しております`;
- $("openBoardSub").textContent=r>=10000?"全国のつぶやきが見られます":`${p.city}から半径${r}キロの近所のつぶやきが見られます`;
- $("boardRegion").textContent=`${p.prefecture} ${p.city}`;
+ $("radiusText").innerHTML=worldMode?"世界の情報":r>=10000?"全国の情報":`${esc(p.city)}から${r}km以内の情報`;
+ $("areaSummary").textContent=worldMode?"（世界）":r>=10000?"（全国）":`（${p.prefecture}${p.city}・半径${r}km）`;
+ $("boardSummary").textContent=worldMode?"世界のつぶやきを表示しております":r>=10000?"全国のつぶやきを表示しております":`${p.city}から半径${r}キロのつぶやきを表示しております`;
+ $("openBoardSub").textContent=worldMode?"世界のつぶやきが見られます":r>=10000?"全国のつぶやきが見られます":`${p.city}から半径${r}キロの近所のつぶやきが見られます`;
+ $("boardRegion").textContent=worldMode?"世界":`${p.prefecture} ${p.city}`;
  updateMap();
  state=await api(`/api/state?lat=${p.lat}&lng=${p.lng}&radius=${r}&year=${viewYear}`);
  $("yearLabel").textContent=viewYear;
@@ -2103,7 +2116,7 @@ function pieHtml(crop,seasonName,label){
   <div class="sc-head">
    <span class="cropicon" style="background-position:${iconPos(crop)}"></span>
    <div class="sc-name">${esc(crop)}</div>
-   <div class="sc-mapwrap"><div class="minimap" id="mini-${seasonName}"></div><div class="sc-radius">${r>=10000?"全国":"半径"+r+"km"}</div></div>
+   <div class="sc-mapwrap"><div class="minimap" id="mini-${seasonName}"></div><div class="sc-radius">${worldMode?"世界":r>=10000?"全国":"半径"+r+"km"}</div></div>
   </div>
   <h3>${viewYear}年・${label}</h3>
   ${c.total?(tie?`<p class="verdict normal">この地域では、豊作と不作が半々くらいです</p>`:`<p class="verdict ${topKey}">この地域では、${topWord}の情報が多いです</p>`):`<p>まだ情報がありません</p>`}
@@ -2124,10 +2137,17 @@ function initMiniMaps(){
     miniMaps[s]={m,marker:L.circleMarker([p.lat,p.lng],{radius:5,color:"#c22f1d",fillColor:"#c22f1d",fillOpacity:1}).addTo(m),circle:L.circle([p.lat,p.lng],{radius:Math.min(r,100)*1000,color:"#47703a",weight:2,fillColor:"#6f9e57",fillOpacity:.18}).addTo(m)};
    }
    const mm=miniMaps[s];
-   mm.m.setView([p.lat,p.lng],r>=10000?5:zoomFor(r));
-   mm.marker.setLatLng([p.lat,p.lng]);
-   mm.circle.setLatLng([p.lat,p.lng]); mm.circle.setRadius(Math.min(r,100)*1000);
-   setTimeout(()=>{try{mm.m.invalidateSize();mm.m.setView([p.lat,p.lng],r>=10000?5:zoomFor(r))}catch(e){}},350);
+   if(worldMode){
+    mm.marker.setStyle({opacity:0,fillOpacity:0}); mm.circle.setStyle({opacity:0,fillOpacity:0});
+    mm.m.setView([20,0],1);
+    setTimeout(()=>{try{mm.m.invalidateSize();mm.m.setView([20,0],1)}catch(e){}},350);
+   }else{
+    mm.marker.setStyle({opacity:1,fillOpacity:1}); mm.circle.setStyle({opacity:1,fillOpacity:.18});
+    mm.m.setView([p.lat,p.lng],r>=10000?5:zoomFor(r));
+    mm.marker.setLatLng([p.lat,p.lng]);
+    mm.circle.setLatLng([p.lat,p.lng]); mm.circle.setRadius(Math.min(r,100)*1000);
+    setTimeout(()=>{try{mm.m.invalidateSize();mm.m.setView([p.lat,p.lng],r>=10000?5:zoomFor(r))}catch(e){}},350);
+   }
    setTimeout(()=>{try{mm.m.invalidateSize()}catch(e){}},1200);
   }catch(e){/* mini maps are optional */}
  }
@@ -2145,7 +2165,7 @@ function render(){
  $("alerts").innerHTML=["bear","boar"].map(a=>{
    const rows=recent.filter(p=>p.animal===a); if(!rows.length)return "";
    const nm=a==="bear"?"クマ":"イノシシ";
-   return `<div class="alert ${a}">⚠ 近くで${nm}の${a==="bear"?"目撃":"出没・被害"}情報があります<br><span style="font-weight:400">${rr>=10000?"全国":`半径${rr}キロ以内`}で、30日以内に${rows.length}件の報告があります。畑に出る前に、クマ・イノシシの情報がないか確かめてください。</span>${a==="boar"?'<br><button type="button" class="secondary" style="margin-top:8px" onclick="showBoard(true)">動物の情報を見る</button>':""}</div>`;
+   return `<div class="alert ${a}">⚠ 近くで${nm}の${a==="bear"?"目撃":"出没・被害"}情報があります<br><span style="font-weight:400">${worldMode?"世界":rr>=10000?"全国":`半径${rr}キロ以内`}で、30日以内に${rows.length}件の報告があります。畑に出る前に、クマ・イノシシの情報がないか確かめてください。</span>${a==="boar"?'<br><button type="button" class="secondary" style="margin-top:8px" onclick="showBoard(true)">動物の情報を見る</button>':""}</div>`;
  }).join("");
  renderWhatsNew();
  const mixed=state.posts.map(p=>({t:new Date(p.created_at).getTime(),html:postHtml(p)})).sort((a,b)=>b.t-a.t).slice(0,10);
@@ -2351,6 +2371,11 @@ function chooseYear(y){if(viewYear===y)return;viewYear=y;const c=selCombo();setC
 $("yearPrevBtn").onclick=()=>chooseYear(year-1);
 $("yearNowBtn").onclick=()=>chooseYear(year);
 syncYearBtns();
+function syncWorldBtns(){$("worldJapanBtn").classList.toggle("selected",!worldMode);$("worldWorldBtn").classList.toggle("selected",worldMode);$("worldJapanBtn").classList.toggle("secondary",worldMode);$("worldWorldBtn").classList.toggle("secondary",!worldMode);$("japanPicker").classList.toggle("hidden",worldMode)}
+function chooseWorld(w){if(worldMode===w)return;worldMode=w;syncWorldBtns();load()}
+$("worldJapanBtn").onclick=()=>chooseWorld(false);
+$("worldWorldBtn").onclick=()=>chooseWorld(true);
+syncWorldBtns();
 function renderWhatsNew(){
  const seen=Number(localStorage.getItem("yasai-seen-news")||0);
  const items=state.posts.map(p=>({t:new Date(p.created_at).getTime(),label:p.animal==="bear"?"クマがいた":p.animal==="boar"?"イノシシが出た":(p.body||"つぶやき")})).sort((a,b)=>b.t-a.t);
