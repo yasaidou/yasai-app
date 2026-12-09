@@ -2053,7 +2053,7 @@ function place(){
 }
 function radius(){return RADII[Number($("radius").value)]}
 let areaMap=null,areaMarker=null,areaCircle=null,harvestLayer=null;
-function zoomFor(r){return r<=1?13:r<=3?12:r<=5?11:r<=10?10:r<=20?9:r<=50?8:7}
+function zoomFor(r){return r<=1?13:r<=3?12:r<=5?11:r<=10?10:r<=20?9:r<=50?8:r<=100?7:r<=500?5:r<=1000?4:3}
 function updateMap(){
  const p=place(),r=radius();
  $("mapNote").textContent=wt().mapNote(r,p.city);
@@ -2078,7 +2078,7 @@ function updateMap(){
     if(!areaMap.hasLayer(areaMarker))areaMarker.addTo(areaMap);
     areaMarker.setLatLng([customPlace.lat,customPlace.lng]).bindPopup(customPlace.city);
     if(!areaMap.hasLayer(areaCircle))areaCircle.addTo(areaMap);
-    areaCircle.setLatLng([customPlace.lat,customPlace.lng]); areaCircle.setRadius(Math.min(r,100)*1000);
+    areaCircle.setLatLng([customPlace.lat,customPlace.lng]); areaCircle.setRadius(r*1000);
     areaMap.setView([customPlace.lat,customPlace.lng],zoomFor(r));
    }else{
     if(areaMap.hasLayer(areaMarker))areaMap.removeLayer(areaMarker);
