@@ -2604,7 +2604,7 @@ function showBoard(show){
  const homeEls=document.querySelectorAll("main > section, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard, main > #openDiag, main > #openInvite");
  homeEls.forEach(el=>el.classList.toggle("hidden",show));
  $("boardPage").classList.toggle("hidden",!show);
- localStorage.setItem("yasai-page",show?"board":"home");
+ localStorage.setItem("yasai-page-world",show?"board":"home");
  $("diagPage").classList.add("hidden");
  $("invitePage").classList.add("hidden");
  if(show)setTimeout(()=>{try{updateBoardMap()}catch(e){}},120);
@@ -2615,7 +2615,7 @@ function showDiag(show){
  const homeEls=document.querySelectorAll("main > section, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard, main > #openDiag, main > #openInvite");
  homeEls.forEach(el=>el.classList.toggle("hidden",show));
  $("diagPage").classList.toggle("hidden",!show);
- localStorage.setItem("yasai-page",show?"diag":"home");
+ localStorage.setItem("yasai-page-world",show?"diag":"home");
  $("boardPage").classList.add("hidden");
  $("invitePage").classList.add("hidden");
  if(!show)setTimeout(()=>{try{updateMap()}catch(e){} try{initMiniMaps()}catch(e){}},100);
@@ -2629,7 +2629,7 @@ function showInvite(show){
  const homeEls=document.querySelectorAll("main > section, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard, main > #openDiag, main > #openInvite");
  homeEls.forEach(el=>el.classList.toggle("hidden",show));
  $("invitePage").classList.toggle("hidden",!show);
- localStorage.setItem("yasai-page",show?"invite":"home");
+ localStorage.setItem("yasai-page-world",show?"invite":"home");
  $("boardPage").classList.add("hidden");
  $("diagPage").classList.add("hidden");
  if(!show)setTimeout(()=>{try{updateMap()}catch(e){} try{initMiniMaps()}catch(e){}},100);
@@ -2648,7 +2648,7 @@ function comboYearSync(){const c=selCombo();if(c.y&&c.y!==viewYear){viewYear=c.y
 $("inviteUrl").textContent=location.href;
 $("copyLink").onclick=async()=>{await navigator.clipboard.writeText(dt().iText+"\n"+location.href);$("copyMessage").textContent=dt().copied};
 $("gotoPost").onclick=()=>{$("postHarvest").scrollIntoView({behavior:"smooth"})};
-load().then(()=>{const sp=localStorage.getItem("yasai-page");if(sp==="board")showBoard(true);else if(sp==="diag")showDiag(true);else if(sp==="invite")showInvite(true)}).catch(()=>{$("seasonSummary").innerHTML="<p>"+(boardLang==="en"?"Could not load. Please wait a moment and reload the page.":"読み込めませんでした。少し待って、ページを開き直してください。")+"</p>"});
+load().then(()=>{const sp=localStorage.getItem("yasai-page-world");if(sp==="board")showBoard(true);else if(sp==="diag")showDiag(true);else if(sp==="invite")showInvite(true)}).catch(()=>{$("seasonSummary").innerHTML="<p>"+(boardLang==="en"?"Could not load. Please wait a moment and reload the page.":"読み込めませんでした。少し待って、ページを開き直してください。")+"</p>"});
 </script>
 </body>
 </html>
