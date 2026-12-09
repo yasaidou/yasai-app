@@ -2366,7 +2366,7 @@ function postHtml(p){
 function pinIcon(color){return L.divIcon({className:"",html:`<div style="width:22px;height:22px;border-radius:50% 50% 50% 0;background:${color};border:2px solid #fff;box-shadow:0 1px 4px #0006;transform:rotate(-45deg)"></div>`,iconSize:[22,22],iconAnchor:[11,20]})}
 let boardMap=null, boardPinLayer=null, boardMeMarker=null;
 function syncBoardControls(){const br=$("boardRadius"); if(br){br.value=$("radius").value; const bt2=$("boardRadiusText"); if(bt2)bt2.innerHTML=bt().radius(place().city,radius())}}
-$("boardRadius").oninput=()=>{$("radius").value=$("boardRadius").value;load()};
+$("boardRadius").oninput=()=>{$("radius").value=$("boardRadius").value;syncBoardControls();load()};
 function updateBoardMap(){
  if(typeof L==="undefined")return;
  const el=$("boardMap"); if(!el)return;
@@ -2611,7 +2611,7 @@ function showBoard(show){
  localStorage.setItem("yasai-page-world",show?"board":"home");
  $("diagPage").classList.add("hidden");
  $("invitePage").classList.add("hidden");
- if(show)setTimeout(()=>{try{updateBoardMap()}catch(e){}},120);
+ if(show)setTimeout(()=>{try{syncBoardControls();updateBoardMap()}catch(e){}},120);
  if(!show)setTimeout(()=>{try{updateMap()}catch(e){} try{initMiniMaps()}catch(e){}},100);
  window.scrollTo(0,0);
 }
