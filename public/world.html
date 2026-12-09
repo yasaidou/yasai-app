@@ -205,6 +205,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <p class="small" id="boardPinLegend" style="margin:2px 0"><span style="color:#3d7a33;font-weight:700">● 緑</span>＝ふつうの投稿<span style="color:#d84f35;font-weight:700">● 赤</span>＝動物目撃の投稿</p>
     <p class="small" id="boardApproxNote" style="margin:2px 0">（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）</p>
     <p class="small" id="boardTapHint">地図をクリック（タップ）すると、その場所があなたの地域になります。</p>
+    <p class="small" id="boardCustomLabel" style="font-weight:700;margin:2px 0"></p>
     <input id="boardRadius" type="range" min="0" max="12" step="1" value="4" aria-label="Range" style="margin:4px 0 0">
     <p id="boardRadiusText" style="text-align:center;font-weight:700;font-size:19px;margin:4px 0 0"></p>
     <p class="small" id="boardNotice" style="background:#fdeceb;border:2px solid #d84f35;border-radius:12px;padding:10px">お願い：住所・電話番号・本当の名前など、人が分かることは書かないでください。ニックネームは、作った名前を使ってください。写真にも、住所や人が分かるものを写さないでください。</p>
@@ -2379,6 +2380,8 @@ function updateBoardMap(){
    boardMap.on("click",e=>{setCustomPlace(e.latlng.lat,e.latlng.lng)});
   }
   if(r>=20000)boardMap.setView([20,0],2); else boardMap.setView([p.lat,p.lng],zoomFor(r));
+  const bl=$("boardCustomLabel"); if(bl)bl.textContent=customPlace?wt().placeNow((customPlace.prefecture?customPlace.prefecture+" ":"")+customPlace.city):"";
+  setTimeout(()=>{try{boardMap.invalidateSize()}catch(e){}},100);
   boardPinLayer.clearLayers();
   if(boardMeMarker){boardMap.removeLayer(boardMeMarker);boardMeMarker=null}
   if(customPlace){boardMeMarker=L.marker([customPlace.lat,customPlace.lng]).addTo(boardMap).bindPopup(esc(customPlace.city))}
@@ -2579,13 +2582,13 @@ function syncPlaceMode(){
 }
 async function setCustomPlace(lat,lng){
  lat=Math.round(lat*100)/100; lng=Math.round(lng*100)/100;
- customPlace={prefecture:"",city:"選んだ場所",lat,lng};
+ customPlace={prefecture:"",city:boardLang==="en"?"Chosen place":"選んだ場所",lat,lng};
  syncPlaceMode(); load();
  try{
-  const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=10&accept-language=ja`);
+  const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=10&accept-language=en`);
   const j=await r.json(); const a=j.address||{};
   const city=a.city||a.town||a.village||a.county||a.state||"";
-  if(city||a.country)customPlace={prefecture:a.country||"",city:city||"選んだ場所",lat,lng};
+  if(city||a.country)customPlace={prefecture:a.country||"",city:city||(boardLang==="en"?"Chosen place":"選んだ場所"),lat,lng};
  }catch(e){}
  syncPlaceMode(); load();
 }
