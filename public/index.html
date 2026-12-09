@@ -2446,6 +2446,7 @@ function showBoard(show){
  const homeEls=document.querySelectorAll("main > section, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard, main > #openDiag, main > #openInvite");
  homeEls.forEach(el=>el.classList.toggle("hidden",show));
  $("boardPage").classList.toggle("hidden",!show);
+ localStorage.setItem("yasai-page",show?"board":"home");
  $("diagPage").classList.add("hidden");
  $("invitePage").classList.add("hidden");
  if(!show)setTimeout(()=>{try{updateMap()}catch(e){} try{initMiniMaps()}catch(e){}},100);
@@ -2456,6 +2457,7 @@ function showDiag(show){
  const homeEls=document.querySelectorAll("main > section, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard, main > #openDiag, main > #openInvite");
  homeEls.forEach(el=>el.classList.toggle("hidden",show));
  $("diagPage").classList.toggle("hidden",!show);
+ localStorage.setItem("yasai-page",show?"diag":"home");
  $("boardPage").classList.add("hidden");
  $("invitePage").classList.add("hidden");
  if(!show)setTimeout(()=>{try{updateMap()}catch(e){} try{initMiniMaps()}catch(e){}},100);
@@ -2469,6 +2471,7 @@ function showInvite(show){
  const homeEls=document.querySelectorAll("main > section, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard, main > #openDiag, main > #openInvite");
  homeEls.forEach(el=>el.classList.toggle("hidden",show));
  $("invitePage").classList.toggle("hidden",!show);
+ localStorage.setItem("yasai-page",show?"invite":"home");
  $("boardPage").classList.add("hidden");
  $("diagPage").classList.add("hidden");
  if(!show)setTimeout(()=>{try{updateMap()}catch(e){} try{initMiniMaps()}catch(e){}},100);
@@ -2563,7 +2566,7 @@ function comboYearSync(){const c=selCombo();if(c.y&&c.y!==viewYear){viewYear=c.y
 $("inviteUrl").textContent=location.href;
 $("copyLink").onclick=async()=>{await navigator.clipboard.writeText(`菜園している方向けのウェブサイトのお知らせです。近所の野菜の豊作・不作と、クマなどの動物情報が分かります。登録はいりません。よかったら一緒に使いませんか。\n${location.href}`);$("copyMessage").textContent="コピーしました。LINEやメールに貼って送れます。"};
 $("gotoPost").onclick=()=>{$("postHarvest").scrollIntoView({behavior:"smooth"})};
-load().catch(()=>{$("seasonSummary").innerHTML="<p>読み込めませんでした。少し待って、ページを開き直してください。</p>"});
+load().then(()=>{const sp=localStorage.getItem("yasai-page");if(sp==="board")showBoard(true);else if(sp==="diag")showDiag(true);else if(sp==="invite")showInvite(true)}).catch(()=>{$("seasonSummary").innerHTML="<p>読み込めませんでした。少し待って、ページを開き直してください。</p>"});
 </script>
 </body>
 </html>
