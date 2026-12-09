@@ -1997,6 +1997,7 @@ const $=id=>document.getElementById(id);
 const year=new Date().getFullYear();
 let season="spring", animal="", state={harvest:[],posts:[],comments:[],plantings:[]};
 let viewYear=year, worldMode=true, customPlace=null;
+try{const cp=JSON.parse(localStorage.getItem("yasai-custom-place")||"null");if(cp&&typeof cp.lat==="number"&&typeof cp.lng==="number")customPlace=cp}catch(e){}
 let deviceId=localStorage.getItem("yasai-device-id");
 if(!deviceId){deviceId=crypto.randomUUID();localStorage.setItem("yasai-device-id",deviceId)}
 $("nickname").value=localStorage.getItem("yasai-nickname")||"";
@@ -2451,10 +2452,12 @@ $("worldJapanBtn").onclick=()=>chooseWorld(false);
 $("worldWorldBtn").onclick=()=>chooseWorld(true);
 syncWorldBtns();
 function syncPlaceMode(){
- $("resetPlaceBtn").classList.toggle("hidden",!customPlace);
+ $("resetPlaceBtn").classList.add("hidden");
+ if(customPlace)localStorage.setItem("yasai-custom-place",JSON.stringify(customPlace)); else localStorage.removeItem("yasai-custom-place");
  $("customPlaceLabel").textContent=customPlace?`今の場所：${customPlace.prefecture?customPlace.prefecture+" ":""}${customPlace.city}（地図で選んだ場所）`:"";
 }
 async function setCustomPlace(lat,lng){
+ lat=Math.round(lat*100)/100; lng=Math.round(lng*100)/100;
  customPlace={prefecture:"",city:"選んだ場所",lat,lng};
  syncPlaceMode(); load();
  try{
