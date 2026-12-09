@@ -201,6 +201,12 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <h2 id="boardTitle">つぶやき掲示板</h2>
     <p class="small" id="boardSummary"></p>
     <p id="boardRegionLine">投稿に表示される地域：<strong id="boardRegion"></strong>。住所や本当の名前は出ません。</p>
+    <div id="boardMap" style="height:300px;border-radius:16px;border:2px solid var(--line);margin:10px 0"></div>
+    <p class="small" style="margin:2px 0">地図：© OpenStreetMap contributors</p>
+    <p class="small" id="boardPinHint" style="margin:2px 0">ピンを押すとその投稿が見られます。コメントもできます。</p>
+    <p class="small" id="boardPinLegend" style="margin:2px 0"><span style="color:#3d7a33;font-weight:700">● 緑</span>＝ふつうの投稿<span style="color:#d84f35;font-weight:700">● 赤</span>＝動物目撃の投稿</p>
+    <p class="small" style="margin:2px 0">（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）</p>
+    <p class="small">地図をクリック（タップ）すると、その場所があなたの地域になります。</p>
     <p class="small" id="boardNotice" style="background:#fdeceb;border:2px solid #d84f35;border-radius:12px;padding:10px">お願い：住所・電話番号・本当の名前など、人が分かることは書かないでください。ニックネームは、作った名前を使ってください。写真にも、住所や人が分かるものを写さないでください。</p>
     <label for="nickname" id="nicknameLabel">ニックネーム（なくても大丈夫です）</label>
     <input id="nickname" maxlength="10" autocomplete="nickname" placeholder="例：畑のたろう">
@@ -2101,6 +2107,7 @@ async function load(){
  $("radiusText").innerHTML=r>=20000?"全世界の情報":r>=10000?"全国の情報":`${esc(p.city)}から${r}km以内の情報`;
  $("areaSummary").textContent=r>=20000?"（全世界）":r>=10000?"（全国）":`（${p.prefecture}${p.city}・半径${r}km）`;
  $("boardSummary").textContent=bt().summary(p.city,r);
+ if(!$("boardPage").classList.contains("hidden"))updateBoardMap();
  $("openBoardSub").textContent=worldMode?"世界のつぶやきが見られます":r>=10000?"全国のつぶやきが見られます":`${p.city}から半径${r}キロの近所のつぶやきが見られます`;
  $("boardRegion").textContent=customPlace?(p.prefecture?p.prefecture+" "+p.city:p.city):worldMode?"世界":`${p.prefecture} ${p.city}`;
  updateMap();
@@ -2341,7 +2348,7 @@ function animalLabel(p){return animalNameOf(p)}
 function postHtml(p){
  const comments=state.comments.filter(c=>String(c.post_id)===String(p.id));
  const title=p.animal?`<strong>${esc(bt().animalTitle(animalLabel(p)))}</strong><br>`:"";
- return `<article class="post ${p.animal?p.animal+"post":""}">
+ return `<article class="post ${p.animal?p.animal+"post":""}" id="post-${p.id}">
   <div class="meta">${esc(p.nickname||bt().noName)}${bt().san}・${esc(p.city||"")}・${fmtDate(p.created_at)}</div>
   <p style="font-size:22px;font-weight:700;line-height:1.5">${title}${esc(p.body).replace(/\n/g,"<br>")}</p>
   ${p.photo_url?`<img src="${esc(p.photo_url)}" alt="投稿写真">`:""}
@@ -2351,6 +2358,43 @@ function postHtml(p){
   <button type="button" data-comment-submit="${p.id}">${bt().commentBtn}</button>
  </article>`;
 }
+function pinIcon(color){return L.divIcon({className:"",html:`<div style="width:22px;height:22px;border-radius:50% 50% 50% 0;background:${color};border:2px solid #fff;box-shadow:0 1px 4px #0006;transform:rotate(-45deg)"></div>`,iconSize:[22,22],iconAnchor:[11,20]})}
+let boardMap=null, boardPinLayer=null, boardMeMarker=null;
+function updateBoardMap(){
+ if(typeof L==="undefined")return;
+ const el=$("boardMap"); if(!el)return;
+ const p=place(),r=radius();
+ try{
+  if(!boardMap){
+   boardMap=L.map("boardMap",{scrollWheelZoom:false});
+   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxZoom:18,attribution:"© OpenStreetMap contributors"}).addTo(boardMap);
+   boardPinLayer=L.layerGroup().addTo(boardMap);
+   boardMap.on("click",e=>{setCustomPlace(e.latlng.lat,e.latlng.lng)});
+  }
+  if(r>=20000)boardMap.setView([20,0],2); else boardMap.setView([p.lat,p.lng],zoomFor(r));
+  boardPinLayer.clearLayers();
+  if(boardMeMarker){boardMap.removeLayer(boardMeMarker);boardMeMarker=null}
+  if(customPlace){boardMeMarker=L.marker([customPlace.lat,customPlace.lng]).addTo(boardMap).bindPopup(esc(customPlace.city))}
+  const spots={};
+  for(const post of state.posts){
+   if(post.lat==null||post.lng==null)continue;
+   const key=post.lat+","+post.lng; const n=spots[key]=(spots[key]||0)+1;
+   let la=post.lat,ln=post.lng;
+   if(n>1){const ang=(n-1)*2.399,dist=0.004*Math.sqrt(n-1); la+=dist*Math.cos(ang); ln+=dist*Math.sin(ang)}
+   const animal=animalNameOf(post);
+   const title=animal?`<strong>${esc(bt().animalTitle(animal))}</strong><br>`:"";
+   const photo=post.photo_url?`<img src="${esc(post.photo_url)}" style="max-width:180px;border-radius:8px;margin-top:6px">`:"";
+   const html=`<div style="font-size:15px;max-width:200px"><strong>${esc(post.nickname||bt().noName)}</strong>${bt().san}・${esc(post.city||"")}<br>${title}${esc(post.body)}${photo}<br><button type="button" data-pin-comment="${post.id}" style="font:inherit;font-weight:700;border:0;border-radius:10px;padding:8px 12px;background:#47703a;color:#fff;cursor:pointer;margin-top:6px">${esc(bt().popupBtn)}</button></div>`;
+   L.marker([la,ln],{icon:pinIcon(post.animal?"#d84f35":"#3d7a33")}).addTo(boardPinLayer).bindPopup(html);
+  }
+  setTimeout(()=>{try{boardMap.invalidateSize()}catch(e){}},80);
+ }catch(e){}
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-pin-comment]"); if(!b)return;
+ const card=$("post-"+b.dataset.pinComment);
+ if(card){if(boardMap)boardMap.closePopup();card.scrollIntoView({behavior:"smooth",block:"center"});card.style.outline="4px solid #e0a83c";setTimeout(()=>{card.style.outline=""},2500);const ta=card.querySelector("textarea");if(ta)ta.focus({preventScroll:true})}
+});
 let pending={}, pendingSeason=null;
 function ensurePending(){
  if(pendingSeason===season)return;
@@ -2524,6 +2568,7 @@ function showBoard(show){
  localStorage.setItem("yasai-page",show?"board":"home");
  $("diagPage").classList.add("hidden");
  $("invitePage").classList.add("hidden");
+ if(show)setTimeout(()=>{try{updateBoardMap()}catch(e){}},120);
  if(!show)setTimeout(()=>{try{updateMap()}catch(e){} try{initMiniMaps()}catch(e){}},100);
  window.scrollTo(0,0);
 }
