@@ -11,6 +11,12 @@
 main{max-width:760px;margin:auto;padding:16px 14px 48px}h1{font-size:32px;line-height:1.25;margin:12px 0}h2{font-size:25px;margin:8px 0}h3{font-size:21px}
 .card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin:16px 0;box-shadow:0 2px 8px #0001}
 label{font-weight:700;display:block;margin-top:12px}select,input,textarea{width:100%;font:inherit;padding:12px;border:2px solid #cbb98f;border-radius:12px;background:white}
+.bodybox{border:2px solid #cbb98f;border-radius:12px;background:white;padding:12px}
+.bodybox textarea{border:none;padding:0;border-radius:0;background:transparent;resize:vertical}
+.bodybox textarea:focus{outline:none}
+.bodybox-foot{display:flex;align-items:center;gap:10px;border-top:1px solid #eadfc8;margin-top:10px;padding-top:10px}
+.filebtn{display:inline-block;margin:0;background:#f3ead3;border:2px solid #cbb98f;border-radius:10px;padding:8px 14px;cursor:pointer;font-size:16px;white-space:nowrap}
+#photoName{font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:13px 16px;background:var(--green);color:white;cursor:pointer;min-height:52px}
 button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
 .small{font-size:15px;color:var(--muted)}.alert{border-radius:16px;padding:14px;margin:12px 0;font-weight:700}.bear{background:#ffe1dd;border:3px solid var(--red)}.boar{background:#ffead6;border:3px solid var(--orange)}
@@ -216,7 +222,14 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <label for="nickname" id="nicknameLabel">ニックネーム（なくても大丈夫です）</label>
     <input id="nickname" maxlength="10" autocomplete="nickname" placeholder="例：畑のたろう">
     <label for="postBody" id="postBodyLabel">一言どうぞ（60文字まで）</label>
+    <div class="bodybox">
     <textarea id="postBody" rows="3" maxlength="60" placeholder="例：今日は大根を植えました／余った苗あります"></textarea>
+    <div class="bodybox-foot">
+      <label for="postPhoto" id="photoLabel" class="filebtn">画像ファイルを選択</label>
+      <span id="photoName">選択されていません</span>
+    </div>
+    </div>
+    <input id="postPhoto" type="file" accept="image/*" class="hidden">
     <label id="animalQLabel">危険な動物を見たら、印を付けてください</label>
     <p class="small" id="animalNote">印を付けた投稿は、目立つ表示になり、警戒バナーにも出ます。付けなくても大丈夫です。</p>
     <div class="chips" id="animalChips">
@@ -229,8 +242,6 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
       <label for="animalName" id="animalNameLabel">動物の名前（10文字まで）</label>
       <input id="animalName" maxlength="10" placeholder="例：タヌキ">
     </div>
-    <label for="postPhoto" id="photoLabel">写真をつける（なくても大丈夫です）</label>
-    <input id="postPhoto" type="file" accept="image/*">
     <button type="button" id="submitPost" style="margin-top:28px;margin-bottom:84px">つぶやきを投稿する</button>
     <p id="boardMessage" role="status"></p>
     <h3 id="postsTitle">近所のつぶやき（新しい順）</h3>
@@ -2383,12 +2394,13 @@ async function photoDataUrl(input){
  canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);
  return canvas.toDataURL("image/jpeg",0.82);
 }
+$("postPhoto").addEventListener("change",()=>{const f=$("postPhoto").files[0];$("photoName").textContent=f?f.name:bt().photoNone});
 $("submitPost").onclick=async()=>{
  const p=place(),nickname=$("nickname").value.trim().slice(0,10);localStorage.setItem("yasai-nickname",nickname);
  const animalName=animal==="other"?$("animalName").value.trim().slice(0,10):"";
  if(animal==="other"&&!animalName){$("boardMessage").textContent=bt().needName;return}
  try{await api("/api/board",{method:"POST",body:JSON.stringify({deviceId,nickname,...p,body:$("postBody").value,animal:animal||null,animalName:animalName||null,photoDataUrl:await photoDataUrl($("postPhoto"))})});
- $("postBody").value="";$("postPhoto").value="";$("animalName").value="";$("boardMessage").textContent=bt().posted;await load();}
+ $("postBody").value="";$("postPhoto").value="";$("photoName").textContent=bt().photoNone;$("animalName").value="";$("boardMessage").textContent=bt().posted;await load();}
  catch(e){$("boardMessage").textContent=bt().postErr}
 };
 async function postComment(postId){
@@ -2399,8 +2411,8 @@ async function postComment(postId){
 $("animalChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;animal=b.dataset.animal;document.querySelectorAll("#animalChips button").forEach(x=>x.classList.toggle("selected",x===b));$("animalNameRow").classList.toggle("hidden",animal!=="other")});
 let boardLang=localStorage.getItem("yasai-board-lang")||"ja";
 const BT={
- ja:{back:"トップへもどる",title:"つぶやき掲示板",region:r=>`投稿に表示される地域：<strong id="boardRegion">${r}</strong>。住所や本当の名前は出ません。`,pinHint:"ピンを押すとその投稿が見られます。コメントもできます。",legend:`<span style="color:#3d7a33;font-weight:700">● 緑</span>＝ふつうの投稿<span style="color:#d84f35;font-weight:700">● 赤</span>＝動物目撃の投稿`,area:"あなたの地域",pref:"都道府県",city:"市区町村",ward:"区（大きな市だけ）",notice:"お願い：住所・電話番号・本当の名前など、人が分かることは書かないでください。ニックネームは、作った名前を使ってください。写真にも、住所や人が分かるものを写さないでください。",nick:"ニックネーム（なくても大丈夫です）",nickPh:"例：畑のたろう",body:"一言どうぞ（60文字まで）",bodyPh:"例：今日は大根を植えました／余った苗あります",animalQ:"危険な動物を見たら、印を付けてください",animalNote:"印を付けた投稿は、目立つ表示になり、警戒バナーにも出ます。付けなくても大丈夫です。",chipNone:"印なし",chipBear:"⚠ クマ",chipBoar:"⚠ イノシシ",chipOther:"その他",animalName:"動物の名前（10文字まで）",animalNamePh:"例：タヌキ",photo:"写真をつける（なくても大丈夫です）",submit:"つぶやきを投稿する",posts:"近所のつぶやき（新しい順）",noName:"名なし",san:"さん",comments:n=>`コメント（${n}件）`,commentPh:"例：うちも同じです",commentBtn:"コメントする",animalTitle:n=>`⚠ ${n}の出没・被害`,bear:"クマ",boar:"イノシシ",posted:"投稿しました。",needName:"動物の名前を書いてください。",postErr:"投稿できませんでした。写真が大きいか、通信が不安定かもしれません。",commentErr:"コメントできませんでした。少し待って、もう一度試してください。",summary:(city,r)=>r>=20000?"全世界のつぶやきを表示しております":r>=10000?"全国のつぶやきを表示しております":`${city}から半径${r}キロのつぶやきを表示しております`,radius:(city,r)=>r>=20000?"全世界の情報":r>=10000?"全国の情報":`${city}から${r}km以内の情報`,popupBtn:"この投稿にコメントする",mapTap:"地図をクリック（タップ）して、あなたの地域を決めるか又は下記のプルダウンで選択してください。",geo:"現在地を使う",resetPlace:"市町村から選ぶに戻す",placeNow:p=>`今の場所：${p}（地図で選んだ場所）`,geoErr:"現在地が取れませんでした。地図をタップして選んでください。",geoNo:"この機械では現在地が使えません。地図をタップして選んでください。",picked:"選んだ場所",pinNote:"（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）"},
- en:{back:"Back to top",title:"Message Board",region:r=>`Area shown on your post: <strong id="boardRegion">${r}</strong>. Your address and real name will not be shown.`,pinHint:"Tap a pin to see the post. You can also comment.",legend:`<span style="color:#3d7a33;font-weight:700">● Green</span> = normal post　<span style="color:#d84f35;font-weight:700">● Red</span> = animal sighting post`,area:"Your area",pref:"Prefecture",city:"City / Town",ward:"Ward (big cities only)",notice:"Please do not write anything that identifies you, such as your address, phone number, or real name. Use a made-up nickname. Please also make sure photos do not show your address or anything that identifies you.",nick:"Nickname (optional)",nickPh:"e.g. Garden Taro",body:"Say something (up to 60 characters)",bodyPh:"e.g. I planted daikon today / I have extra seedlings",animalQ:"If you saw a dangerous animal, mark it",animalNote:"Marked posts stand out and also appear in the alert banner. You do not have to mark.",chipNone:"No mark",chipBear:"⚠ Bear",chipBoar:"⚠ Boar",chipOther:"Other",animalName:"Animal name (up to 10 characters)",animalNamePh:"e.g. Tanuki",photo:"Add a photo (optional)",submit:"Post",posts:"Posts (newest first)",noName:"No name",san:"",comments:n=>`Comments (${n})`,commentPh:"e.g. Same here",commentBtn:"Comment",animalTitle:n=>`⚠ ${n} sighting / damage`,bear:"Bear",boar:"Boar",posted:"Posted!",needName:"Please write the animal name.",postErr:"Could not post. The photo may be too large, or the connection is unstable.",commentErr:"Could not comment. Please wait a moment and try again.",summary:(city,r)=>r>=20000?"Showing posts from all over the world":r>=10000?"Showing posts from all over Japan":`Showing posts within ${r} km of ${city}`,radius:(city,r)=>r>=20000?"Posts from all over the world":r>=10000?"Posts from all over Japan":`Posts within ${r} km of ${city}`,popupBtn:"Comment on this post",mapTap:"Click (tap) the map to choose your area, or use the pull-down menus below.",geo:"Use my location",resetPlace:"Back to choosing a city",placeNow:p=>`Your location: ${p} (chosen on the map)`,geoErr:"Could not get your location. Please tap the map to choose.",geoNo:"Location is not available on this device. Please tap the map to choose.",picked:"Chosen place",pinNote:"(Pin positions show the approximate area of the selected region, not the actual place.)"}
+ ja:{back:"トップへもどる",title:"つぶやき掲示板",region:r=>`投稿に表示される地域：<strong id="boardRegion">${r}</strong>。住所や本当の名前は出ません。`,pinHint:"ピンを押すとその投稿が見られます。コメントもできます。",legend:`<span style="color:#3d7a33;font-weight:700">● 緑</span>＝ふつうの投稿<span style="color:#d84f35;font-weight:700">● 赤</span>＝動物目撃の投稿`,area:"あなたの地域",pref:"都道府県",city:"市区町村",ward:"区（大きな市だけ）",notice:"お願い：住所・電話番号・本当の名前など、人が分かることは書かないでください。ニックネームは、作った名前を使ってください。写真にも、住所や人が分かるものを写さないでください。",nick:"ニックネーム（なくても大丈夫です）",nickPh:"例：畑のたろう",body:"一言どうぞ（60文字まで）",bodyPh:"例：今日は大根を植えました／余った苗あります",animalQ:"危険な動物を見たら、印を付けてください",animalNote:"印を付けた投稿は、目立つ表示になり、警戒バナーにも出ます。付けなくても大丈夫です。",chipNone:"印なし",chipBear:"⚠ クマ",chipBoar:"⚠ イノシシ",chipOther:"その他",animalName:"動物の名前（10文字まで）",animalNamePh:"例：タヌキ",photo:"画像ファイルを選択",photoNone:"選択されていません",submit:"つぶやきを投稿する",posts:"近所のつぶやき（新しい順）",noName:"名なし",san:"さん",comments:n=>`コメント（${n}件）`,commentPh:"例：うちも同じです",commentBtn:"コメントする",animalTitle:n=>`⚠ ${n}の出没・被害`,bear:"クマ",boar:"イノシシ",posted:"投稿しました。",needName:"動物の名前を書いてください。",postErr:"投稿できませんでした。写真が大きいか、通信が不安定かもしれません。",commentErr:"コメントできませんでした。少し待って、もう一度試してください。",summary:(city,r)=>r>=20000?"全世界のつぶやきを表示しております":r>=10000?"全国のつぶやきを表示しております":`${city}から半径${r}キロのつぶやきを表示しております`,radius:(city,r)=>r>=20000?"全世界の情報":r>=10000?"全国の情報":`${city}から${r}km以内の情報`,popupBtn:"この投稿にコメントする",mapTap:"地図をクリック（タップ）して、あなたの地域を決めるか又は下記のプルダウンで選択してください。",geo:"現在地を使う",resetPlace:"市町村から選ぶに戻す",placeNow:p=>`今の場所：${p}（地図で選んだ場所）`,geoErr:"現在地が取れませんでした。地図をタップして選んでください。",geoNo:"この機械では現在地が使えません。地図をタップして選んでください。",picked:"選んだ場所",pinNote:"（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）"},
+ en:{back:"Back to top",title:"Message Board",region:r=>`Area shown on your post: <strong id="boardRegion">${r}</strong>. Your address and real name will not be shown.`,pinHint:"Tap a pin to see the post. You can also comment.",legend:`<span style="color:#3d7a33;font-weight:700">● Green</span> = normal post　<span style="color:#d84f35;font-weight:700">● Red</span> = animal sighting post`,area:"Your area",pref:"Prefecture",city:"City / Town",ward:"Ward (big cities only)",notice:"Please do not write anything that identifies you, such as your address, phone number, or real name. Use a made-up nickname. Please also make sure photos do not show your address or anything that identifies you.",nick:"Nickname (optional)",nickPh:"e.g. Garden Taro",body:"Say something (up to 60 characters)",bodyPh:"e.g. I planted daikon today / I have extra seedlings",animalQ:"If you saw a dangerous animal, mark it",animalNote:"Marked posts stand out and also appear in the alert banner. You do not have to mark.",chipNone:"No mark",chipBear:"⚠ Bear",chipBoar:"⚠ Boar",chipOther:"Other",animalName:"Animal name (up to 10 characters)",animalNamePh:"e.g. Tanuki",photo:"Choose an image file",photoNone:"No file chosen",submit:"Post",posts:"Posts (newest first)",noName:"No name",san:"",comments:n=>`Comments (${n})`,commentPh:"e.g. Same here",commentBtn:"Comment",animalTitle:n=>`⚠ ${n} sighting / damage`,bear:"Bear",boar:"Boar",posted:"Posted!",needName:"Please write the animal name.",postErr:"Could not post. The photo may be too large, or the connection is unstable.",commentErr:"Could not comment. Please wait a moment and try again.",summary:(city,r)=>r>=20000?"Showing posts from all over the world":r>=10000?"Showing posts from all over Japan":`Showing posts within ${r} km of ${city}`,radius:(city,r)=>r>=20000?"Posts from all over the world":r>=10000?"Posts from all over Japan":`Posts within ${r} km of ${city}`,popupBtn:"Comment on this post",mapTap:"Click (tap) the map to choose your area, or use the pull-down menus below.",geo:"Use my location",resetPlace:"Back to choosing a city",placeNow:p=>`Your location: ${p} (chosen on the map)`,geoErr:"Could not get your location. Please tap the map to choose.",geoNo:"Location is not available on this device. Please tap the map to choose.",picked:"Chosen place",pinNote:"(Pin positions show the approximate area of the selected region, not the actual place.)"}
 };
 function bt(){return BT[boardLang]||BT.ja}
 function animalNameOf(p){return p.animal==="bear"?bt().bear:p.animal==="boar"?bt().boar:(p.animal_name||(boardLang==="en"?"Animal":"動物"))}
@@ -2429,7 +2441,7 @@ function applyBoardLang(){
  document.querySelector('#animalChips button[data-animal="boar"]').textContent=t.chipBoar;
  document.querySelector('#animalChips button[data-animal="other"]').textContent=t.chipOther;
  $("animalNameLabel").textContent=t.animalName; $("animalName").placeholder=t.animalNamePh;
- $("photoLabel").textContent=t.photo;
+ $("photoLabel").textContent=t.photo; if(!$("postPhoto").files.length)$("photoName").textContent=t.photoNone;
  $("submitPost").textContent=t.submit;
  $("postsTitle").textContent=t.posts;
  const mt=$("boardMapTapHint"); if(mt)mt.textContent=t.mapTap;
