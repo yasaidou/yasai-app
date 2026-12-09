@@ -198,7 +198,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
       <button type="button" id="boardResetPlaceBtn" class="secondary hidden">市町村から選ぶに戻す</button>
     </div>
     <p class="small" id="boardPlaceLabel" style="font-weight:700"></p>
-    <div class="row" style="align-items:end">
+    <div class="row" id="boardSelectsRow" style="align-items:end">
       <div><label for="boardPref" id="boardPrefLabel" style="margin:0 0 4px;font-size:16px">都道府県</label><select id="boardPref"></select></div>
       <div><label for="boardCity" id="boardCityLabel" style="margin:0 0 4px;font-size:16px">市区町村</label><select id="boardCity"></select></div>
     </div>
@@ -2543,6 +2543,8 @@ $("boardRadius").oninput=()=>{$("radius").value=$("boardRadius").value;load()};
 function syncBoardPlaceUI(){
  const rb=$("boardResetPlaceBtn"); if(!rb)return;
  rb.classList.toggle("hidden",!customPlace);
+ const sr=$("boardSelectsRow"); if(sr)sr.classList.toggle("hidden",!!customPlace);
+ if(customPlace){const wr=$("boardWardRow"); if(wr)wr.classList.add("hidden")}
  $("boardPlaceLabel").textContent=customPlace?bt().placeNow((customPlace.prefecture?customPlace.prefecture+" ":"")+customPlace.city):"";
 }
 async function setBoardPlace(lat,lng){
