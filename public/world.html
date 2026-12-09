@@ -2113,7 +2113,7 @@ async function load(){
  $("boardRegion").textContent=customPlace?(p.prefecture?p.prefecture+" "+p.city:p.city):worldMode?(boardLang==="en"?"World":"世界"):`${p.prefecture} ${p.city}`;
  updateMap();
  state=await api(`/api/state?lat=${p.lat}&lng=${p.lng}&radius=${r}&year=${viewYear}`);
- $("yearLabel").textContent=viewYear;
+ const yl=$("yearLabel"); if(yl)yl.textContent=viewYear;
  if(!cropTouched&&state.harvest.length){
    const tally={}; for(const h of state.harvest)tally[(h.year||viewYear)+"|"+h.season+"|"+h.crop]=(tally[(h.year||viewYear)+"|"+h.season+"|"+h.crop]||0)+1;
    const top=Object.entries(tally).sort((a,b)=>b[1]-a[1])[0][0];
