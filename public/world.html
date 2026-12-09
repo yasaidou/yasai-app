@@ -62,10 +62,6 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
   <div id="whatsNew"></div>
   <div id="alerts"></div>
   <div class="hero" style="display:block">
-    <div class="row" style="margin:0 0 8px">
-      <button type="button" id="langJaBtn0">日本語</button>
-      <button type="button" id="langEnBtn0" class="secondary">English</button>
-    </div>
     <h1 style="margin:6px 0 10px" id="heroTitle">今年の野菜はどうだった？</h1>
     <div style="display:flex;gap:14px;align-items:center">
       <img src="/hero.jpg" alt="畑で野菜を持つ親子">
@@ -123,10 +119,6 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
 
   <div id="diagPage" class="hidden">
   <button type="button" class="secondary" id="backHome2">トップへもどる</button>
-  <div class="row" style="margin:10px 0 0">
-    <button type="button" id="langJaBtn2">日本語</button>
-    <button type="button" id="langEnBtn2" class="secondary">English</button>
-  </div>
   <section class="card">
     <h2 id="diagTitle">天気と育て方の診断</h2>
     <p class="small" id="diagIntro">その時期の天気と、あなたの育て方と、近所の様子を比べて調べます。分かることだけで大丈夫です。</p>
@@ -203,10 +195,6 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
 
   <div id="boardPage" class="hidden">
   <button type="button" class="secondary" id="backHome">トップへもどる</button>
-  <div class="row" style="margin:10px 0 0">
-    <button type="button" id="langJaBtn">日本語</button>
-    <button type="button" id="langEnBtn" class="secondary">English</button>
-  </div>
   <section class="card" id="board">
     <h2 id="boardTitle">つぶやき掲示板</h2>
     <p class="small" id="boardSummary"></p>
@@ -256,10 +244,6 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
 
   <div id="invitePage" class="hidden">
   <button type="button" class="secondary" id="backHome3">トップへもどる</button>
-  <div class="row" style="margin:10px 0 0">
-    <button type="button" id="langJaBtn3">日本語</button>
-    <button type="button" id="langEnBtn3" class="secondary">English</button>
-  </div>
   <section class="card">
     <h2 id="invTitle">近所の人を誘う</h2>
     <p class="small" id="invIntro">誘われた方は、登録不要でボタンを押すだけで簡単に使えます</p>
@@ -276,7 +260,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-let boardLang=localStorage.getItem("yasai-world-lang")||"en";
+let boardLang="en";
 const CROPS=["いちご","いんげん","枝豆","えんどう","オクラ","かぼちゃ","キャベツ","きゅうり","ケール","さつまいも","さといも","じゃがいも","しょうが","ズッキーニ","だいこん","たまねぎ","とうもろこし","トマト","なす","にんじん","にんにく","白菜","バジル","ピーマン","ビーツ","ブロッコリー","ほうれん草","山芋","レタス"];
 const PLACES=[
 {prefecture:"北海道",city:"札幌市",lat:43.06209,lng:141.35439},
