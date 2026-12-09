@@ -73,6 +73,12 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <p class="map-note">地図：© OpenStreetMap contributors</p>
     <p class="small">作況マップ：選んだ野菜の報告がピンで表示されます。<span style="color:#4c9a3f">●</span>豊作 <span style="color:#c9a227">●</span>平年並 <span style="color:#d84f35">●</span>不作<br>（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）</p>
     <p class="map-note hidden" id="mapNote"></p>
+    <p class="small">地図をタップすると、その場所を中心にできます。海外からも、その場所で投稿できます。</p>
+    <div class="row">
+      <button type="button" id="geoBtn" class="secondary">現在地を使う</button>
+      <button type="button" id="resetPlaceBtn" class="secondary hidden">市町村から選ぶに戻す</button>
+    </div>
+    <p class="small" id="customPlaceLabel" style="font-weight:700"></p>
     <label for="cropSelect2">見たい野菜を選んでください</label>
     <select id="cropSelect2"></select>
     <div id="japanPicker">
@@ -1980,7 +1986,7 @@ const RADII=[1,2,3,5,10,20,30,50,100,10000];
 const $=id=>document.getElementById(id);
 const year=new Date().getFullYear();
 let season="spring", animal="", state={harvest:[],posts:[],comments:[],plantings:[]};
-let viewYear=year, worldMode=false;
+let viewYear=year, worldMode=false, customPlace=null;
 let deviceId=localStorage.getItem("yasai-device-id");
 if(!deviceId){deviceId=crypto.randomUUID();localStorage.setItem("yasai-device-id",deviceId)}
 $("nickname").value=localStorage.getItem("yasai-nickname")||"";
@@ -2014,6 +2020,7 @@ function selCombo(){const v=($("cropSelect").value||year+"|spring|"+CROPS[0]).sp
 setCombo(year+"|spring|"+CROPS[0]);
 function setCombo(v){$("cropSelect").value=v;$("cropSelect2").value=v}
 function place(){
+ if(customPlace)return customPlace;
  const city=$("placeCity").value,ward=$("placeWard")?$("placeWard").value:"";
  if(ward&&WARDS[city]){const w=WARDS[city].find(x=>x.name===ward);if(w)return{prefecture:$("placePref").value,city:city+ward,lat:w.lat,lng:w.lng}}
  return PLACES.find(x=>x.city===city&&x.prefecture===$("placePref").value)||PLACES.find(x=>x.city===city)||PLACES[0];
@@ -2029,13 +2036,20 @@ function updateMap(){
   if(!areaMap){
    areaMap=L.map("map",{scrollWheelZoom:false}).setView([p.lat,p.lng],zoomFor(r));
    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxZoom:18,attribution:"© OpenStreetMap contributors"}).addTo(areaMap);
+   areaMap.on("click",e=>{setCustomPlace(e.latlng.lat,e.latlng.lng)});
    areaMarker=L.marker([p.lat,p.lng]).addTo(areaMap);
    areaCircle=L.circle([p.lat,p.lng],{radius:Math.min(r,100)*1000,color:"#47703a",weight:3,fillColor:"#6f9e57",fillOpacity:.18}).addTo(areaMap);
   }
   if(worldMode){
    if(areaMap.hasLayer(areaCircle))areaMap.removeLayer(areaCircle);
-   if(areaMap.hasLayer(areaMarker))areaMap.removeLayer(areaMarker);
-   areaMap.setView([20,0],2);
+   if(customPlace){
+    if(!areaMap.hasLayer(areaMarker))areaMarker.addTo(areaMap);
+    areaMarker.setLatLng([customPlace.lat,customPlace.lng]).bindPopup(customPlace.city);
+    areaMap.setView([customPlace.lat,customPlace.lng],3);
+   }else{
+    if(areaMap.hasLayer(areaMarker))areaMap.removeLayer(areaMarker);
+    areaMap.setView([20,0],2);
+   }
   }else{
    if(!areaMap.hasLayer(areaMarker))areaMarker.addTo(areaMap);
    areaMarker.setLatLng([p.lat,p.lng]).bindPopup(`${p.prefecture}${p.city}`);
@@ -2060,7 +2074,7 @@ async function load(){
  $("areaSummary").textContent=worldMode?"（世界）":r>=10000?"（全国）":`（${p.prefecture}${p.city}・半径${r}km）`;
  $("boardSummary").textContent=worldMode?"世界のつぶやきを表示しております":r>=10000?"全国のつぶやきを表示しております":`${p.city}から半径${r}キロのつぶやきを表示しております`;
  $("openBoardSub").textContent=worldMode?"世界のつぶやきが見られます":r>=10000?"全国のつぶやきが見られます":`${p.city}から半径${r}キロの近所のつぶやきが見られます`;
- $("boardRegion").textContent=worldMode?"世界":`${p.prefecture} ${p.city}`;
+ $("boardRegion").textContent=customPlace?(p.prefecture?p.prefecture+" "+p.city:p.city):worldMode?"世界":`${p.prefecture} ${p.city}`;
  updateMap();
  state=await api(`/api/state?lat=${p.lat}&lng=${p.lng}&radius=${r}&year=${viewYear}`);
  $("yearLabel").textContent=viewYear;
@@ -2376,6 +2390,27 @@ function chooseWorld(w){if(worldMode===w)return;worldMode=w;syncWorldBtns();load
 $("worldJapanBtn").onclick=()=>chooseWorld(false);
 $("worldWorldBtn").onclick=()=>chooseWorld(true);
 syncWorldBtns();
+function syncPlaceMode(){
+ $("resetPlaceBtn").classList.toggle("hidden",!customPlace);
+ $("customPlaceLabel").textContent=customPlace?`今の場所：${customPlace.prefecture?customPlace.prefecture+" ":""}${customPlace.city}（地図で選んだ場所）`:"";
+}
+async function setCustomPlace(lat,lng){
+ customPlace={prefecture:"",city:"選んだ場所",lat,lng};
+ syncPlaceMode(); load();
+ try{
+  const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=10&accept-language=ja`);
+  const j=await r.json(); const a=j.address||{};
+  const city=a.city||a.town||a.village||a.county||a.state||"";
+  if(city||a.country)customPlace={prefecture:a.country||"",city:city||"選んだ場所",lat,lng};
+ }catch(e){}
+ syncPlaceMode(); load();
+}
+$("geoBtn").onclick=()=>{
+ if(!navigator.geolocation){$("customPlaceLabel").textContent="この機械では現在地が使えません。地図をタップして選んでください。";return}
+ navigator.geolocation.getCurrentPosition(pos=>{setCustomPlace(pos.coords.latitude,pos.coords.longitude)},()=>{$("customPlaceLabel").textContent="現在地が取れませんでした。地図をタップして選んでください。"},{timeout:10000});
+};
+$("resetPlaceBtn").onclick=()=>{customPlace=null;syncPlaceMode();load()};
+syncPlaceMode();
 function renderWhatsNew(){
  const seen=Number(localStorage.getItem("yasai-seen-news")||0);
  const items=state.posts.map(p=>({t:new Date(p.created_at).getTime(),label:p.animal==="bear"?"クマがいた":p.animal==="boar"?"イノシシが出た":(p.body||"つぶやき")})).sort((a,b)=>b.t-a.t);
@@ -2418,9 +2453,9 @@ function showInvite(show){
 }
 $("openInvite").onclick=()=>showInvite(true);
 $("backHome3").onclick=()=>showInvite(false);
-$("placePref").onchange=()=>{syncCities();localStorage.setItem("yasai-place",place().city);load()};
-$("placeCity").onchange=()=>{syncWards("");localStorage.setItem("yasai-place",place().city);load()};
-$("placeWard").onchange=()=>{localStorage.setItem("yasai-place",place().city);load()};
+$("placePref").onchange=()=>{customPlace=null;syncPlaceMode();syncCities();localStorage.setItem("yasai-place",place().city);load()};
+$("placeCity").onchange=()=>{customPlace=null;syncPlaceMode();syncWards("");localStorage.setItem("yasai-place",place().city);load()};
+$("placeWard").onchange=()=>{customPlace=null;syncPlaceMode();localStorage.setItem("yasai-place",place().city);load()};
 $("radius").oninput=load;
 let cropTouched=false;
 $("cropSelect").onchange=()=>{cropTouched=true;$("cropSelect2").value=$("cropSelect").value;comboYearSync()};
