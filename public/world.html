@@ -56,14 +56,18 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
   <div id="whatsNew"></div>
   <div id="alerts"></div>
   <div class="hero" style="display:block">
-    <h1 style="margin:6px 0 10px">今年の野菜はどうだった？</h1>
+    <div class="row" style="margin:0 0 8px">
+      <button type="button" id="langJaBtn0">日本語</button>
+      <button type="button" id="langEnBtn0" class="secondary">English</button>
+    </div>
+    <h1 style="margin:6px 0 10px" id="heroTitle">今年の野菜はどうだった？</h1>
     <div style="display:flex;gap:14px;align-items:center">
       <img src="/hero.jpg" alt="畑で野菜を持つ親子">
-      <div><p style="margin:0">世界版：世界中の畑の豊作・不作が見られます。地図をタップして、あなたの場所から投稿できます。</p><p style="margin:8px 0 0">あなたの豊作・不作の投稿が、ご近所の人の野菜栽培の励みや助けとなります！</p></div>
+      <div><p style="margin:0" id="heroTag1">世界版：世界中の畑の豊作・不作が見られます。地図をタップして、あなたの場所から投稿できます。</p><p style="margin:8px 0 0" id="heroTag2">あなたの豊作・不作の投稿が、ご近所の人の野菜栽培の励みや助けとなります！</p></div>
     </div>
   </div>
 
-  <p class="small" style="text-align:right"><a href="/">日本版はこちら →</a></p>
+  <p class="small" style="text-align:right"><a href="/" id="toJapan">日本版はこちら →</a></p>
   <section class="card" aria-labelledby="areaTitle">
     <h2 id="areaTitle">エリア選択</h2>
     <div class="row" style="display:none">
@@ -72,15 +76,15 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     </div>
     <div id="map" aria-label="選んだ地域の地図"></div>
     <p class="map-note">地図：© OpenStreetMap contributors</p>
-    <p class="small">作況マップ：選んだ野菜の報告がピンで表示されます。<span style="color:#4c9a3f">●</span>豊作 <span style="color:#c9a227">●</span>平年並 <span style="color:#d84f35">●</span>不作<br>（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）</p>
+    <p class="small" id="mapLegend">作況マップ：選んだ野菜の報告がピンで表示されます。<span style="color:#4c9a3f">●</span>豊作 <span style="color:#c9a227">●</span>平年並 <span style="color:#d84f35">●</span>不作<br>（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）</p>
     <p class="map-note hidden" id="mapNote"></p>
-    <p class="small">地図をクリック（タップ）して、あなたの地域を決めるか又は下記の「現在地を使う」をクリックしてください。</p>
+    <p class="small" id="mapTapHintW">地図をクリック（タップ）して、あなたの地域を決めるか又は下記の「現在地を使う」をクリックしてください。</p>
     <div class="row">
       <button type="button" id="geoBtn" class="secondary">現在地を使う</button>
       <button type="button" id="resetPlaceBtn" class="secondary hidden">市町村から選ぶに戻す</button>
     </div>
     <p class="small" id="customPlaceLabel" style="font-weight:700"></p>
-    <label for="cropSelect2">見たい野菜を選んでください</label>
+    <label for="cropSelect2" id="comboL2">見たい野菜を選んでください</label>
     <select id="cropSelect2"></select>
     <div id="japanPicker">
     <label style="margin-bottom:2px">あなたの地域</label>
@@ -98,14 +102,14 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
   </section>
 
   <section class="card">
-    <h2><span id="yearLabel"></span>年<br>各野菜の豊作・不作の情報</h2>
+    <h2 id="seasonInfoTitle"><span id="yearLabel"></span>年<br>各野菜の豊作・不作の情報</h2>
     <p class="small" id="areaSummary"></p>
     <div id="emptyNotice" class="notice hidden">
-      <strong>この地域は、まだ情報が少ないです</strong><br>
-      あなたの畑はどうでしたか？ ボタンを押すだけで投稿できます。登録はいりません。あなたの1件が、近所の人の目安になります。
+      <strong id="emptyTitle">この地域は、まだ情報が少ないです</strong><br>
+      <span id="emptyBody">あなたの畑はどうでしたか？ ボタンを押すだけで投稿できます。登録はいりません。あなたの1件が、近所の人の目安になります。</span>
       <button type="button" id="gotoPost" style="margin-top:10px">自分の野菜のできばえを投稿する</button>
     </div>
-    <label for="cropSelect">見たい野菜を選んでください</label>
+    <label for="cropSelect" id="comboL1">見たい野菜を選んでください</label>
     <select id="cropSelect"></select>
     <div id="seasonSummary"></div>
     <div id="recentReports"></div>
@@ -170,25 +174,25 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
   </div>
 
   <section class="card" id="postHarvest">
-    <h2>あなたの野菜はどうだった？</h2>
-    <p>作った野菜は、<strong>全部まとめて</strong>選べます。作っていない野菜は、そのままで大丈夫です。</p>
-    <p><strong>植えた年</strong></p>
+    <h2 id="postFormTitle">あなたの野菜はどうだった？</h2>
+    <p id="postFormIntro">作った野菜は、<strong>全部まとめて</strong>選べます。作っていない野菜は、そのままで大丈夫です。</p>
+    <p><strong id="postYearL">植えた年</strong></p>
     <div class="row">
       <button type="button" id="yearPrevBtn"></button>
       <button type="button" id="yearNowBtn"></button>
     </div>
-    <p style="margin-top:14px"><strong>植えた時期</strong></p>
+    <p style="margin-top:14px"><strong id="postSeasonL">植えた時期</strong></p>
     <div class="row">
       <button type="button" id="springBtn">春に植えた</button>
       <button type="button" id="autumnBtn" class="secondary">秋に植えた</button>
     </div>
-    <p style="margin-top:14px">投稿される地域：<strong id="postRegion"></strong></p>
-    <p class="small">地域は上の「エリア選択」で、都道府県と市区町村を選べます。</p>
-    <p><strong>野菜ごとに、できばえを選んでください</strong></p>
+    <p style="margin-top:14px" id="postRegionLine">投稿される地域：<strong id="postRegion"></strong></p>
+    <p class="small" id="postRegionNote">地域は上の「エリア選択」で、都道府県と市区町村を選べます。</p>
+    <p><strong id="cropPickL">野菜ごとに、できばえを選んでください</strong></p>
     <div id="cropList"></div>
     <button type="button" id="bulkBtn">野菜を選んでください</button>
     <p id="harvestMessage" role="status"></p>
-    <p class="small">投稿されるのは地域と結果だけです。住所や名前は出ません。同じボタンをもう一度押すと、取り消せます。同じ野菜・同じ季節の投稿は、このスマホからは1件だけです。あとから投稿し直すと、前の投稿が新しい内容に変わります。選ばなかった野菜は、前の投稿が消えます。</p>
+    <p class="small" id="formNote">投稿されるのは地域と結果だけです。住所や名前は出ません。同じボタンをもう一度押すと、取り消せます。同じ野菜・同じ季節の投稿は、このスマホからは1件だけです。あとから投稿し直すと、前の投稿が新しい内容に変わります。選ばなかった野菜は、前の投稿が消えます。</p>
   </section>
 
   <div id="boardPage" class="hidden">
@@ -233,11 +237,11 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
   </section>
   </div>
 
-  <button type="button" id="openDiag" style="width:100%;margin:0 0 14px;text-align:left"><span style="font-size:22px">天気と育て方の診断</span><br><span style="font-weight:400;font-size:16px">その時期の天気と、あなたの育て方を比べて調べます</span><br>診断を開く →</button>
+  <button type="button" id="openDiag" style="width:100%;margin:0 0 14px;text-align:left"><span style="font-size:22px" id="openDiagT">天気と育て方の診断</span><br><span style="font-weight:400;font-size:16px" id="openDiagSub">その時期の天気と、あなたの育て方を比べて調べます</span><br><span id="openDiagOpen">診断を開く →</span></button>
 
-  <button type="button" id="openBoard" style="width:100%;margin:0 0 14px;background:#e8873a;text-align:left"><span style="font-size:22px">つぶやき掲示板</span><br><span style="font-weight:400;font-size:16px" id="openBoardSub">近所のつぶやきが見られます</span><br>掲示板を開く →</button>
+  <button type="button" id="openBoard" style="width:100%;margin:0 0 14px;background:#e8873a;text-align:left"><span style="font-size:22px" id="openBoardT">つぶやき掲示板</span><br><span style="font-weight:400;font-size:16px" id="openBoardSub">近所のつぶやきが見られます</span><br><span id="openBoardOpen">掲示板を開く →</span></button>
 
-  <button type="button" id="openInvite" style="width:100%;margin:0 0 14px;text-align:left"><span style="font-size:22px">近所の人を誘う</span><br><span style="font-weight:400;font-size:16px">使う人が増えるほど、近所の豊作・不作の状況がわかります</span><br>誘うページを開く →</button>
+  <button type="button" id="openInvite" style="width:100%;margin:0 0 14px;text-align:left"><span style="font-size:22px" id="openInviteT">近所の人を誘う</span><br><span style="font-weight:400;font-size:16px" id="openInviteSub">使う人が増えるほど、近所の豊作・不作の状況がわかります</span><br><span id="openInviteOpen">誘うページを開く →</span></button>
 
   <div id="invitePage" class="hidden">
   <button type="button" class="secondary" id="backHome3">トップへもどる</button>
@@ -261,7 +265,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const CROPS=["いちご","枝豆","オクラ","かぼちゃ","キャベツ","きゅうり","さつまいも","さといも","ししとう","じゃがいも","しょうが","だいこん","たまねぎ","とうもろこし","トマト","長ネギ","なす","にんじん","白菜","ピーマン","みょうが","山芋","ワケギ"];
+const CROPS=["いちご","いんげん","枝豆","えんどう","オクラ","かぼちゃ","キャベツ","きゅうり","ケール","さつまいも","さといも","じゃがいも","しょうが","ズッキーニ","だいこん","たまねぎ","とうもろこし","トマト","なす","にんじん","にんにく","白菜","バジル","ピーマン","ビーツ","ブロッコリー","ほうれん草","山芋","レタス"];
 const PLACES=[
 {prefecture:"北海道",city:"札幌市",lat:43.06209,lng:141.35439},
 {prefecture:"北海道",city:"函館市",lat:41.76864,lng:140.72907},
@@ -2040,7 +2044,8 @@ function syncWards(keepWard){
  if(!found)found=PLACES.find(x=>x.city==="座間市")||PLACES[0];
  $("placePref").value=found.prefecture; syncCities(found.city,ward);
 })();
-for(const c of CROPS){for(const y of [year-1,year]){for(const [sv,sl] of [["spring","春植え"],["autumn","秋植え"]]){for(const id of ["cropSelect","cropSelect2"]){const o=document.createElement("option");o.value=y+"|"+sv+"|"+c;o.textContent=`${y} ${sl} ${c}`;$(id).append(o)}}}}
+function buildCombos(){for(const id of ["cropSelect","cropSelect2"]){const sel=$(id),cur=sel.value;sel.innerHTML="";for(const c of CROPS){for(const y of [year-1,year]){for(const [sv,sl] of [["spring","春植え"],["autumn","秋植え"]]){const o=document.createElement("option");o.value=y+"|"+sv+"|"+c;o.textContent=boardLang==="en"?`${y} ${sv==="spring"?"Spring":"Autumn"} ${cropName(c)}`:`${y} ${sl} ${c}`;sel.append(o)}}}if(cur)sel.value=cur}}
+buildCombos();
 function selCombo(){const v=($("cropSelect").value||year+"|spring|"+CROPS[0]).split("|");return{y:Number(v[0]),season:v[1],crop:v[2]}}
 setCombo(year+"|spring|"+CROPS[0]);
 function setCombo(v){$("cropSelect").value=v;$("cropSelect2").value=v}
@@ -2055,7 +2060,7 @@ let areaMap=null,areaMarker=null,areaCircle=null,harvestLayer=null;
 function zoomFor(r){return r<=1?13:r<=3?12:r<=5?11:r<=10?10:r<=20?9:r<=50?8:7}
 function updateMap(){
  const p=place(),r=radius();
- $("mapNote").textContent=r>=20000?"世界を表示しています。":r>=10000?"広い範囲を表示しています。":`${p.city}を中心に、半径${r}kmの丸を表示しています。`;
+ $("mapNote").textContent=wt().mapNote(r,p.city);
  if(typeof L==="undefined")return;
  try{
   if(!areaMap){
@@ -2100,16 +2105,16 @@ function updateMap(){
  }catch(e){}
 }
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function fmtDate(s){const d=new Date(s);return `${d.getMonth()+1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`}
+function fmtDate(s){const d=new Date(s);const hh=String(d.getHours()).padStart(2,"0"),mm=String(d.getMinutes()).padStart(2,"0");if(boardLang==="en")return `${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()]} ${d.getDate()}, ${hh}:${mm}`;return `${d.getMonth()+1}月${d.getDate()}日 ${hh}:${mm}`}
 async function api(path,options={}){const r=await fetch(path,{headers:{"content-type":"application/json"},...options});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||"通信に失敗しました");return data}
 async function load(){
  const p=place(),r=radius();
- $("radiusText").innerHTML=r>=20000?"全世界の情報":r>=10000?"全国の情報":`${esc(p.city)}から${r}km以内の情報`;
- $("areaSummary").textContent=r>=20000?"（全世界）":r>=10000?"（全国）":`（${p.prefecture}${p.city}・半径${r}km）`;
+ $("radiusText").innerHTML=wt().radiusInfo(r,esc(p.city));
+ $("areaSummary").textContent=wt().areaSum(r,p);
  $("boardSummary").textContent=bt().summary(p.city,r);
  if(!$("boardPage").classList.contains("hidden"))updateBoardMap();
- $("openBoardSub").textContent=worldMode?"世界のつぶやきが見られます":r>=10000?"全国のつぶやきが見られます":`${p.city}から半径${r}キロの近所のつぶやきが見られます`;
- $("boardRegion").textContent=customPlace?(p.prefecture?p.prefecture+" "+p.city:p.city):worldMode?"世界":`${p.prefecture} ${p.city}`;
+ $("openBoardSub").textContent=wt().boardSub(r,p.city);
+ $("boardRegion").textContent=customPlace?(p.prefecture?p.prefecture+" "+p.city:p.city):worldMode?(boardLang==="en"?"World":"世界"):`${p.prefecture} ${p.city}`;
  updateMap();
  state=await api(`/api/state?lat=${p.lat}&lng=${p.lng}&radius=${r}&year=${viewYear}`);
  $("yearLabel").textContent=viewYear;
@@ -2124,12 +2129,14 @@ function counts(crop,seasonName){
  const rows=state.harvest.filter(x=>x.crop===crop&&x.season===seasonName);
  return {good:rows.filter(x=>x.result==="good").length,normal:rows.filter(x=>x.result==="normal").length,bad:rows.filter(x=>x.result==="bad").length,total:rows.length};
 }
-function iconPos(crop){const i=Math.max(0,CROPS.indexOf(crop));return `${(i%5)*25}% ${Math.floor(i/5)*25}%`}
+const ICON1=["いちご","枝豆","オクラ","かぼちゃ","キャベツ","きゅうり","さつまいも","さといも","ししとう","じゃがいも","しょうが","だいこん","たまねぎ","とうもろこし","トマト","長ネギ","なす","にんじん","白菜","ピーマン","みょうが","山芋","ワケギ"];
+const ICON2=["レタス","ブロッコリー","ほうれん草","ズッキーニ","にんにく","いんげん","えんどう","バジル","ケール","ビーツ"];
+function iconStyle(crop){let i=ICON1.indexOf(crop);if(i>=0)return `background-image:url('/icons.jpg');background-size:500% 500%;background-position:${(i%5)*25}% ${Math.floor(i/5)*25}%`;i=ICON2.indexOf(crop);if(i<0)i=0;return `background-image:url('/icons2.jpg');background-size:500% 200%;background-position:${(i%5)*25}% ${Math.floor(i/5)*100}%`}
 function pieSvg(crop,seasonName){
  const c=counts(crop,seasonName),pct=n=>c.total?Math.round(n/c.total*100):0;
  const cx=150,cy=118,r=86;
- if(!c.total)return `<svg class="piesvg" viewBox="0 0 300 236"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#dddddd"/><text x="${cx}" y="${cy+5}" text-anchor="middle">まだ情報がありません</text></svg>`;
- const parts=[["good","#6f9e57","豊作",c.good],["normal","#e0a83c","平年並",c.normal],["bad","#c0392b","不作・不良",c.bad]];
+ if(!c.total)return `<svg class="piesvg" viewBox="0 0 300 236"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#dddddd"/><text x="${cx}" y="${cy+5}" text-anchor="middle">${wt().pieNoData}</text></svg>`;
+ const parts=[["good","#6f9e57",resName("good"),c.good],["normal","#e0a83c",resName("normal"),c.normal],["bad","#c0392b",resName("bad"),c.bad]];
  let a0=-Math.PI/2,paths="",labels="";
  const zeroCount=parts.filter(x=>x[3]===0).length;let zeroIdx=0;
  for(const [key,color,name,n] of parts){
@@ -2159,16 +2166,16 @@ function pieHtml(crop,seasonName,label){
  const c=counts(crop,seasonName);
  const tie=c.total>0&&c.good===c.bad&&c.good>=c.normal&&c.good>0;
  const topKey=c.total===0?"":tie?"normal":(c.good>=c.normal&&c.good>=c.bad?"good":c.normal>=c.bad?"normal":"bad");
- const topWord=tie?"":({good:"豊作",normal:"平年並",bad:"不作・不良"}[topKey]||"");
+ const topWord=tie?"":resName(topKey);
  const r=radius(),p=place();
  return `<div class="seasoncard">
   <div class="sc-head">
-   <span class="cropicon" style="background-position:${iconPos(crop)}"></span>
-   <div class="sc-name">${esc(crop)}</div>
-   <div class="sc-mapwrap"><div class="minimap" id="mini-${seasonName}"></div><div class="sc-radius">${worldMode?"世界":r>=10000?"全国":"半径"+r+"km"}</div></div>
+   <span class="cropicon" style="${iconStyle(crop)}"></span>
+   <div class="sc-name">${esc(cropName(crop))}</div>
+   <div class="sc-mapwrap"><div class="minimap" id="mini-${seasonName}"></div><div class="sc-radius">${wt().scRadius(r)}</div></div>
   </div>
-  <h3>${viewYear}年・${label}</h3>
-  ${c.total?(tie?`<p class="verdict normal">この地域では、豊作と不作が半々くらいです</p>`:`<p class="verdict ${topKey}">この地域では、${topWord}の情報が多いです</p>`):`<p>まだ情報がありません</p>`}
+  <h3>${wt().cardTitle(viewYear,label)}</h3>
+  ${c.total?(tie?`<p class="verdict normal">${wt().verdictTie}</p>`:`<p class="verdict ${topKey}">${wt().verdictMany(topWord)}</p>`):`<p>${wt().noInfo}</p>`}
   ${pieSvg(crop,seasonName)}
  </div>`;
 }
@@ -2203,7 +2210,7 @@ function initMiniMaps(){
 }
 function render(){
  const {season:selSeason,crop}=selCombo();
- $("seasonSummary").innerHTML=pieHtml(crop,selSeason,selSeason==="spring"?"春植え":"秋植え");
+ $("seasonSummary").innerHTML=pieHtml(crop,selSeason,seasonLong(selSeason));
  initMiniMaps();
  $("emptyNotice").classList.toggle("hidden",state.harvest.length>=5);
  const pp=place(); $("postRegion").textContent=`${pp.prefecture} ${pp.city}`;
@@ -2214,11 +2221,11 @@ function render(){
  $("alerts").innerHTML=["bear","boar"].map(a=>{
    const rows=recent.filter(p=>p.animal===a); if(!rows.length)return "";
    const nm=a==="bear"?"クマ":"イノシシ";
-   return `<div class="alert ${a}">⚠ 近くで${nm}の${a==="bear"?"目撃":"出没・被害"}情報があります<br><span style="font-weight:400">${worldMode?"世界":rr>=10000?"全国":`半径${rr}キロ以内`}で、30日以内に${rows.length}件の報告があります。畑に出る前に、クマ・イノシシの情報がないか確かめてください。</span>${a==="boar"?'<br><button type="button" class="secondary" style="margin-top:8px" onclick="showBoard(true)">動物の情報を見る</button>':""}</div>`;
+   return `<div class="alert ${a}">${wt().alertHtml(a,rr,rows.length)}${a==="boar"?'<br><button type="button" class="secondary" style="margin-top:8px" onclick="showBoard(true)">${wt().boarBtn}</button>':""}</div>`;
  }).join("");
  renderWhatsNew();
  const mixed=state.posts.map(p=>({t:new Date(p.created_at).getTime(),html:postHtml(p)})).sort((a,b)=>b.t-a.t).slice(0,10);
- $("posts").innerHTML=mixed.length?mixed.map(x=>x.html).join(""):"<p>まだ投稿がありません。最初のつぶやきをどうぞ。</p>";
+ $("posts").innerHTML=mixed.length?mixed.map(x=>x.html).join(""):"<p>"+wt().noPosts+"</p>";
  document.querySelectorAll("[data-comment-submit]").forEach(b=>b.onclick=()=>postComment(b.dataset.commentSubmit));
  renderExtras(crop);
  renderHarvestPins(crop);
@@ -2229,31 +2236,31 @@ function renderHarvestPins(crop){
   if(harvestLayer)harvestLayer.remove();
   harvestLayer=L.layerGroup().addTo(areaMap);
   const colors={good:"#4c9a3f",normal:"#e6c65c",bad:"#d84f35"};
-  const labels={good:"豊作",normal:"平年並",bad:"不作・不良"};
+  const labels={good:resName("good"),normal:resName("normal"),bad:resName("bad")};
   for(const x of state.harvest){
    if(x.crop!==crop||x.season!==selCombo().season||x.lat==null||x.lng==null)continue;
    const n=Number(x.id)||0;
    const jLat=((n*37)%11-5)*0.004, jLng=((n*53)%11-5)*0.004;
    L.circleMarker([x.lat+jLat,x.lng+jLng],{radius:10,color:"#ffffff",weight:2,fillColor:colors[x.result]||"#999999",fillOpacity:.95})
-    .bindPopup(`${esc(x.crop)}・${x.season==="spring"?"春植え":"秋植え"}<br><strong>${labels[x.result]||""}</strong><br>${esc(x.city||"")}・${fmtDate(x.updated_at||x.created_at)}`)
+    .bindPopup(`${esc(x.crop)}・${seasonWord(x.season)}<br><strong>${labels[x.result]||""}</strong><br>${esc(x.city||"")}・${fmtDate(x.updated_at||x.created_at)}`)
     .addTo(harvestLayer);
   }
  }catch(e){/* pins are optional */}
 }
 function renderExtras(crop){
  const rows=state.harvest.filter(x=>x.crop===crop&&x.season===selCombo().season).slice(0,10);
- const rn={good:"豊作",normal:"平年並",bad:"不作・不良"};
- $("recentReports").innerHTML=rows.length?`<h3>近所の報告（新しい順）</h3>`+rows.map(x=>`<p class="small">${esc(x.city||"")}・${x.season==="spring"?"春植え":"秋植え"}・${rn[x.result]||""}・${fmtDate(x.updated_at||x.created_at)}</p>`).join(""):"";
+ const rn={good:resName("good"),normal:resName("normal"),bad:resName("bad")};
+ $("recentReports").innerHTML=rows.length?`<h3>${wt().recentTitle}</h3>`+rows.map(x=>`<p class="small">${esc(x.city||"")}・${seasonWord(x.season)}・${rn[x.result]||""}・${fmtDate(x.updated_at||x.created_at)}</p>`).join(""):"";
  const seen=Number(localStorage.getItem("yasai-comments-seen")||0);
  const myPostIds=new Set(state.posts.filter(p=>p.device_id===deviceId).map(p=>String(p.id)));
  const fresh=state.comments.filter(c=>myPostIds.has(String(c.post_id))&&c.device_id!==deviceId&&new Date(c.created_at).getTime()>seen);
  if(seen===0){localStorage.setItem("yasai-comments-seen",String(Date.now()))}
- $("commentNotice").innerHTML=fresh.length?`<div class="notice">あなたの投稿に、新しいコメントが${fresh.length}件あります。<br><button type="button" id="seenBtn">見た（お知らせを消す）</button></div>`:"";
+ $("commentNotice").innerHTML=fresh.length?`<div class="notice">${wt().commentNotice(fresh.length)}<br><button type="button" id="seenBtn">${wt().seenBtn}</button></div>`:"";
  const sb=$("seenBtn"); if(sb)sb.onclick=()=>{localStorage.setItem("yasai-comments-seen",String(Date.now()));$("commentNotice").innerHTML=""};
 }
 for(const c of CROPS){const o=document.createElement("option");o.value=c;o.textContent=c;$("diagCrop").append(o)}
 $("diagCrop").value="じゃがいも";
-function buildMonthOptions(){const en=(localStorage.getItem("yasai-board-lang")||"ja")==="en";const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];for(const id of ["diagPlantMonth","diagHarvestMonth"]){const sel=$(id),cur=sel.value;sel.innerHTML="";for(let y=year-2;y<=year;y++)for(let m=1;m<=12;m++){const o=document.createElement("option");o.value=y+"-"+m;o.textContent=en?MN[m-1]+" "+y:y+"年"+m+"月";sel.append(o)}if(cur)sel.value=cur}}
+function buildMonthOptions(){const en=(localStorage.getItem("yasai-world-lang")||"en")==="en";const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];for(const id of ["diagPlantMonth","diagHarvestMonth"]){const sel=$(id),cur=sel.value;sel.innerHTML="";for(let y=year-2;y<=year;y++)for(let m=1;m<=12;m++){const o=document.createElement("option");o.value=y+"-"+m;o.textContent=en?MN[m-1]+" "+y:y+"年"+m+"月";sel.append(o)}if(cur)sel.value=cur}}
 buildMonthOptions();
 $("diagPlantMonth").value=year+"-9"; $("diagHarvestMonth").value=year+"-11";
 const diagSel={result:"",seed:"",drain:"",rot:""};
@@ -2402,8 +2409,8 @@ function ensurePending(){
  for(const x of state.harvest)if(x.device_id===deviceId&&x.season===season)pending[x.crop]=x.result;
 }
 function renderCropList(){
- $("cropList").innerHTML=CROPS.map(c=>`<div class="cropbox"><div class="cropbox-head"><span class="cropicon-sm" style="background-position:${iconPos(c)}"></span>${esc(c)}${pending[c]?'<span style="font-size:13px;color:#4c8a3f">✓</span>':""}</div><div class="result">
-   ${[["good","豊作"],["normal","平年並"],["bad","不作・不良"]].map(([v,l])=>`<button type="button" data-crop="${esc(c)}" data-result="${v}" class="${pending[c]===v?"selected":""}">${l}</button>`).join("")}
+ $("cropList").innerHTML=CROPS.map(c=>`<div class="cropbox"><div class="cropbox-head"><span class="cropicon-sm" style="${iconStyle(c)}"></span>${esc(cropName(c))}${pending[c]?'<span style="font-size:13px;color:#4c8a3f">✓</span>':""}</div><div class="result">
+   ${[["good",resName("good")],["normal",resName("normal")],["bad",resName("bad")]].map(([v,l])=>`<button type="button" data-crop="${esc(c)}" data-result="${v}" class="${pending[c]===v?"selected":""}">${l}</button>`).join("")}
  </div></div>`).join("");
  document.querySelectorAll("[data-crop]").forEach(b=>b.onclick=()=>{
    const c=b.dataset.crop,v=b.dataset.result;
@@ -2412,25 +2419,25 @@ function renderCropList(){
    renderCropList();
  });
  const n=Object.keys(pending).length;
- $("bulkBtn").textContent=n?`選んだ${n}件をまとめて投稿する`:"野菜を選んでください";
+ $("bulkBtn").textContent=wt().bulkBtn(n);
  $("bulkBtn").disabled=!n;
 }
 $("bulkBtn").onclick=async()=>{
  const entries=Object.entries(pending);
- if(!entries.length&&!state.harvest.some(x=>x.device_id===deviceId&&x.season===season)){$("harvestMessage").textContent="まず野菜のできばえを選んでください。";return}
+ if(!entries.length&&!state.harvest.some(x=>x.device_id===deviceId&&x.season===season)){$("harvestMessage").textContent=wt().needSelect;return}
  const p=place();
  const before=new Map(state.harvest.filter(x=>x.device_id===deviceId&&x.season===season).map(x=>[x.crop,x.result]));
  const overwrites=entries.filter(([c,v])=>before.has(c)&&before.get(c)!==v).length;
  const btn=$("bulkBtn"),total=entries.length;
  const removed=[...before.keys()].filter(c=>!(c in pending)).length;
- btn.disabled=true; btn.textContent="投稿しています…";
- $("harvestMessage").innerHTML=`<div class="notice" style="margin-top:12px;padding:14px;text-align:center"><strong>投稿中です</strong><br>そのままお待ちください。</div>`;
+ btn.disabled=true; btn.textContent=wt().postingBtn;
+ $("harvestMessage").innerHTML=`<div class="notice" style="margin-top:12px;padding:14px;text-align:center"><strong>${wt().postingTitle}</strong><br>${wt().postingWait}</div>`;
  try{
   await api("/api/harvest/replace",{method:"POST",body:JSON.stringify({deviceId,...p,year:viewYear,season,entries:Object.fromEntries(entries)})});
-  $("harvestMessage").innerHTML=`<div class="notice" style="margin-top:12px;padding:16px;text-align:center"><div style="font-size:24px;font-weight:800">✓ 投稿が完了しました</div><div style="margin-top:6px">${total?`ありがとうございます。${total}件の結果を、近所の様子に反映しました${overwrites?`（うち${overwrites}件は、前の投稿を新しい内容に直しました）`:""}${removed?`（選ばなかった${removed}件は、前の投稿を消しました）`:""}`:"前の投稿をすべて消しました"}</div></div>`;
+  $("harvestMessage").innerHTML=`<div class="notice" style="margin-top:12px;padding:16px;text-align:center"><div style="font-size:24px;font-weight:800">${wt().postedTitle}</div><div style="margin-top:6px">${wt().postedDetail(total,overwrites,removed)}</div></div>`;
   pendingSeason=null; await load();
   $("harvestMessage").scrollIntoView({behavior:"smooth",block:"center"});
- }catch(e){$("harvestMessage").textContent="投稿できませんでした。少し待って、もう一度押してください。";renderCropList()}
+ }catch(e){$("harvestMessage").textContent=wt().postFail;renderCropList()}
 };
 async function photoDataUrl(input){
  const file=input.files?.[0]; if(!file)return null;
@@ -2454,7 +2461,7 @@ async function postComment(postId){
  catch(e){alert(bt().commentErr)}
 }
 $("animalChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;animal=b.dataset.animal;document.querySelectorAll("#animalChips button").forEach(x=>x.classList.toggle("selected",x===b));$("animalNameRow").classList.toggle("hidden",animal!=="other")});
-let boardLang=localStorage.getItem("yasai-board-lang")||"ja";
+let boardLang=localStorage.getItem("yasai-world-lang")||"en";
 const BT={
  ja:{back:"トップへもどる",title:"つぶやき掲示板",region:r=>`投稿に表示される地域：<strong id="boardRegion">${r}</strong>。住所や本当の名前は出ません。`,pinHint:"ピンを押すとその投稿が見られます。コメントもできます。",legend:`<span style="color:#3d7a33;font-weight:700">● 緑</span>＝ふつうの投稿<span style="color:#d84f35;font-weight:700">● 赤</span>＝動物目撃の投稿`,area:"あなたの地域",pref:"都道府県",city:"市区町村",ward:"区（大きな市だけ）",notice:"お願い：住所・電話番号・本当の名前など、人が分かることは書かないでください。ニックネームは、作った名前を使ってください。写真にも、住所や人が分かるものを写さないでください。",nick:"ニックネーム（なくても大丈夫です）",nickPh:"例：畑のたろう",body:"一言どうぞ（60文字まで）",bodyPh:"例：今日は大根を植えました／余った苗あります",animalQ:"危険な動物を見たら、印を付けてください",animalNote:"印を付けた投稿は、目立つ表示になり、警戒バナーにも出ます。付けなくても大丈夫です。",chipNone:"印なし",chipBear:"⚠ クマ",chipBoar:"⚠ イノシシ",chipOther:"その他",animalName:"動物の名前（10文字まで）",animalNamePh:"例：タヌキ",photo:"写真をつける（なくても大丈夫です）",submit:"つぶやきを投稿する",posts:"近所のつぶやき（新しい順）",noName:"名なし",san:"さん",comments:n=>`コメント（${n}件）`,commentPh:"例：うちも同じです",commentBtn:"コメントする",animalTitle:n=>`⚠ ${n}の出没・被害`,bear:"クマ",boar:"イノシシ",posted:"投稿しました。",needName:"動物の名前を書いてください。",postErr:"投稿できませんでした。写真が大きいか、通信が不安定かもしれません。",commentErr:"コメントできませんでした。少し待って、もう一度試してください。",summary:(city,r)=>r>=20000?"全世界のつぶやきを表示しております":r>=10000?"全国のつぶやきを表示しております":`${city}から半径${r}キロのつぶやきを表示しております`,radius:(city,r)=>r>=20000?"全世界の情報":r>=10000?"全国の情報":`${city}から${r}km以内の情報`,popupBtn:"この投稿にコメントする"},
  en:{back:"Back to top",title:"Message Board",region:r=>`Area shown on your post: <strong id="boardRegion">${r}</strong>. Your address and real name will not be shown.`,pinHint:"Tap a pin to see the post. You can also comment.",legend:`<span style="color:#3d7a33;font-weight:700">● Green</span> = normal post　<span style="color:#d84f35;font-weight:700">● Red</span> = animal sighting post`,area:"Your area",pref:"Prefecture",city:"City / Town",ward:"Ward (big cities only)",notice:"Please do not write anything that identifies you, such as your address, phone number, or real name. Use a made-up nickname. Please also make sure photos do not show your address or anything that identifies you.",nick:"Nickname (optional)",nickPh:"e.g. Garden Taro",body:"Say something (up to 60 characters)",bodyPh:"e.g. I planted daikon today / I have extra seedlings",animalQ:"If you saw a dangerous animal, mark it",animalNote:"Marked posts stand out and also appear in the alert banner. You do not have to mark.",chipNone:"No mark",chipBear:"⚠ Bear",chipBoar:"⚠ Boar",chipOther:"Other",animalName:"Animal name (up to 10 characters)",animalNamePh:"e.g. Tanuki",photo:"Add a photo (optional)",submit:"Post",posts:"Posts (newest first)",noName:"No name",san:"",comments:n=>`Comments (${n})`,commentPh:"e.g. Same here",commentBtn:"Comment",animalTitle:n=>`⚠ ${n} sighting / damage`,bear:"Bear",boar:"Boar",posted:"Posted!",needName:"Please write the animal name.",postErr:"Could not post. The photo may be too large, or the connection is unstable.",commentErr:"Could not comment. Please wait a moment and try again.",summary:(city,r)=>r>=20000?"Showing posts from all over the world":r>=10000?"Showing posts from all over Japan":`Showing posts within ${r} km of ${city}`,radius:(city,r)=>r>=20000?"Posts from all over the world":r>=10000?"Posts from all over Japan":`Posts within ${r} km of ${city}`,popupBtn:"Comment on this post"}
@@ -2465,8 +2472,8 @@ function applyBoardLang(){
  const t=bt();
  $("langJaBtn").classList.toggle("secondary",boardLang!=="ja");
  $("langEnBtn").classList.toggle("secondary",boardLang!=="en");
- for(const id of ["langJaBtn2","langJaBtn3"]){const b=$(id);if(b)b.classList.toggle("secondary",boardLang!=="ja")}
- for(const id of ["langEnBtn2","langEnBtn3"]){const b=$(id);if(b)b.classList.toggle("secondary",boardLang!=="en")}
+ for(const id of ["langJaBtn0","langJaBtn2","langJaBtn3"]){const b=$(id);if(b)b.classList.toggle("secondary",boardLang!=="ja")}
+ for(const id of ["langEnBtn0","langEnBtn2","langEnBtn3"]){const b=$(id);if(b)b.classList.toggle("secondary",boardLang!=="en")}
  $("backHome").textContent=t.back;
  $("boardTitle").textContent=t.title;
  $("boardRegionLine").innerHTML=t.region(esc($("boardRegion").textContent));
@@ -2489,6 +2496,38 @@ function applyBoardLang(){
  $("submitPost").textContent=t.submit;
  $("postsTitle").textContent=t.posts;
 }
+function cropEn(c){return {"いちご":"Strawberry","枝豆":"Edamame","オクラ":"Okra","かぼちゃ":"Pumpkin","キャベツ":"Cabbage","きゅうり":"Cucumber","さつまいも":"Sweet potato","さといも":"Taro","ししとう":"Shishito pepper","じゃがいも":"Potato","しょうが":"Ginger","だいこん":"Daikon radish","たまねぎ":"Onion","とうもろこし":"Corn","トマト":"Tomato","長ネギ":"Long onion","なす":"Eggplant","にんじん":"Carrot","白菜":"Napa cabbage","ピーマン":"Green pepper","みょうが":"Myoga ginger","山芋":"Yam","ワケギ":"Wakegi onion","レタス":"Lettuce","ブロッコリー":"Broccoli","ほうれん草":"Spinach","ズッキーニ":"Zucchini","にんにく":"Garlic","いんげん":"Green beans","えんどう":"Peas","バジル":"Basil","ケール":"Kale","ビーツ":"Beetroot"}[c]||c}
+function cropName(c){return boardLang==="en"?cropEn(c):c}
+function resName(v){return boardLang==="en"?({good:"Good",normal:"Normal",bad:"Poor"}[v]||""):({good:"豊作",normal:"平年並",bad:"不作・不良"}[v]||"")}
+function seasonWord(s){return boardLang==="en"?(s==="spring"?"Spring":"Autumn"):(s==="spring"?"春植え":"秋植え")}
+function seasonLong(s){return boardLang==="en"?(s==="spring"?"Spring planting":"Autumn planting"):(s==="spring"?"春植え":"秋植え")}
+const WT={
+ja:{docTitle:"今年の野菜はどうだった？（世界版）",heroTitle:"今年の野菜はどうだった？",heroTag1:"世界版：世界中の畑の豊作・不作が見られます。地図をタップして、あなたの場所から投稿できます。",heroTag2:"あなたの豊作・不作の投稿が、ご近所の人の野菜栽培の励みや助けとなります！",toJapan:"日本版はこちら →",areaTitle:"エリア選択",mapLegend:"作況マップ：選んだ野菜の報告がピンで表示されます。<span style=\"color:#4c9a3f\">●</span>豊作 <span style=\"color:#c9a227\">●</span>平年並 <span style=\"color:#d84f35\">●</span>不作<br>（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）",mapTapHintW:"地図をクリック（タップ）して、あなたの地域を決めるか又は下記の「現在地を使う」をクリックしてください。",geoBtn:"現在地を使う",comboL:"見たい野菜を選んでください",seasonInfo:y=>`${y}年<br>各野菜の豊作・不作の情報`,emptyTitle:"この地域は、まだ情報が少ないです",emptyBody:"あなたの畑はどうでしたか？ ボタンを押すだけで投稿できます。登録はいりません。あなたの1件が、近所の人の目安になります。",gotoPost:"自分の野菜のできばえを投稿する",mapNote:(r,city)=>r>=20000?"世界を表示しています。":r>=10000?"広い範囲を表示しています。":`${city}を中心に、半径${r}kmの丸を表示しています。`,radiusInfo:(r,city)=>r>=20000?"全世界の情報":r>=10000?"全国の情報":`${city}から${r}km以内の情報`,areaSum:(r,p)=>r>=20000?"（全世界）":r>=10000?"（全国）":`（${p.prefecture}${p.city}・半径${r}km）`,boardSub:(r,city)=>r>=20000?"世界のつぶやきが見られます":r>=10000?"全国のつぶやきが見られます":`${city}から半径${r}キロの近所のつぶやきが見られます`,pieNoData:"まだ情報がありません",verdictTie:"この地域では、豊作と不作が半々くらいです",verdictMany:w=>`この地域では、${w}の情報が多いです`,noInfo:"まだ情報がありません",scRadius:r=>r>=20000?"世界":r>=10000?"全国":"半径"+r+"km",cardTitle:(y,label)=>`${y}年・${label}`,recentTitle:"近所の報告（新しい順）",noPosts:"まだ投稿がありません。最初のつぶやきをどうぞ。",commentNotice:n=>`あなたの投稿に、新しいコメントが${n}件あります。`,seenBtn:"見た（お知らせを消す）",boarBtn:"動物の情報を見る",alertHtml:(a,rr,n)=>{const nm=a==="bear"?"クマ":"イノシシ";return `⚠ 近くで${nm}の${a==="bear"?"目撃":"出没・被害"}情報があります<br><span style="font-weight:400">${rr>=20000?"世界":rr>=10000?"全国":`半径${rr}キロ以内`}で、30日以内に${n}件の報告があります。畑に出る前に、クマ・イノシシの情報がないか確かめてください。</span>`},postFormTitle:"あなたの野菜はどうだった？",postFormIntro:"作った野菜は、<strong>全部まとめて</strong>選べます。作っていない野菜は、そのままで大丈夫です。",postYearL:"植えた年",postSeasonL:"植えた時期",springBtn:"春に植えた",autumnBtn:"秋に植えた",postRegionL:"投稿される地域：",postRegionNote:"地域は上の「エリア選択」で、都道府県と市区町村を選べます。",cropPickL:"野菜ごとに、できばえを選んでください",formNote:"投稿されるのは地域と結果だけです。住所や名前は出ません。同じボタンをもう一度押すと、取り消せます。同じ野菜・同じ季節の投稿は、このスマホからは1件だけです。あとから投稿し直すと、前の投稿が新しい内容に変わります。選ばなかった野菜は、前の投稿が消えます。",bulkBtn:n=>n?`選んだ${n}件をまとめて投稿する`:"野菜を選んでください",needSelect:"まず野菜のできばえを選んでください。",postingBtn:"投稿しています…",postingTitle:"投稿中です",postingWait:"そのままお待ちください。",postedTitle:"✓ 投稿が完了しました",postedDetail:(total,overwrites,removed)=>total?`ありがとうございます。${total}件の結果を、近所の様子に反映しました${overwrites?`（うち${overwrites}件は、前の投稿を新しい内容に直しました）`:""}${removed?`（選ばなかった${removed}件は、前の投稿を消しました）`:""}`:"前の投稿をすべて消しました",postFail:"投稿できませんでした。少し待って、もう一度押してください。",openDiagT:"天気と育て方の診断",openDiagSub:"その時期の天気と、あなたの育て方を比べて調べます",openDiagOpen:"診断を開く →",openBoardT:"つぶやき掲示板",openBoardOpen:"掲示板を開く →",openInviteT:"近所の人を誘う",openInviteSub:"使う人が増えるほど、近所の豊作・不作の状況がわかります",openInviteOpen:"誘うページを開く →",yearBtn:y=>y+"年",placeNow:name=>`今の場所：${name}（地図で選んだ場所）`,geoNo:"この機械では現在地が使えません。地図をタップして選んでください。",geoErr:"現在地が取れませんでした。地図をタップして選んでください。",bearCame:"クマがいた",boarCame:"イノシシが出た",postWord:"つぶやき",whatsNew:(n,city,label)=>`新しいお知らせが${n}件あります<br><span style="font-weight:400;font-size:16px">掲示板（${city}）：${label}<br>見てみる →</span>`},
+en:{docTitle:"How Did Your Vegetables Do This Year? (World Edition)",heroTitle:"How did your vegetables do this year?",heroTag1:"World edition: see good and poor harvests from fields around the world. Tap the map to post from your place.",heroTag2:"Your good or poor harvest post encourages and helps growers near you!",toJapan:"Japanese version →",areaTitle:"Choose your area",mapLegend:"Harvest map: reports for the chosen vegetable appear as pins. <span style=\"color:#4c9a3f\">●</span>Good <span style=\"color:#c9a227\">●</span>Normal <span style=\"color:#d84f35\">●</span>Poor<br>(Pin positions show the approximate area of the chosen region, not the actual place.)",mapTapHintW:"Click (tap) the map to choose your area, or use the \"Use my location\" button below.",geoBtn:"Use my location",comboL:"Choose a vegetable to see",seasonInfo:y=>`${y}<br>Good and poor harvests, by vegetable`,emptyTitle:"This area still has little information",emptyBody:"How was your field? You can post with just a tap. No sign-up needed. Your one post helps your neighbours.",gotoPost:"Post how my vegetables did",mapNote:(r,city)=>r>=20000?"Showing the whole world.":r>=10000?"Showing a wide area.":`Showing a circle of ${r} km around ${city}.`,radiusInfo:(r,city)=>r>=20000?"The whole world":r>=10000?"Whole country":`Within ${r} km of ${city}`,areaSum:(r,p)=>r>=20000?"(Whole world)":r>=10000?"(Whole country)":`(${p.city} area, ${r} km radius)`,boardSub:(r,city)=>r>=20000?"See posts from all over the world":r>=10000?"See posts from the whole country":`See posts from neighbours within ${r} km of ${city}`,pieNoData:"No data yet",verdictTie:"In this area, good and poor are about half and half",verdictMany:w=>`In this area, most reports are "${w}"`,noInfo:"No information yet",scRadius:r=>r>=20000?"World":r>=10000?"Country":r+" km radius",cardTitle:(y,label)=>`${y} - ${label}`,recentTitle:"Recent reports nearby",noPosts:"No posts yet. Be the first to post.",commentNotice:n=>`Your posts have ${n} new comment(s).`,seenBtn:"Seen (hide this)",boarBtn:"See animal reports",alertHtml:(a,rr,n)=>`⚠ A ${a==="bear"?"bear":"wild boar"} was reported nearby<br><span style="font-weight:400">${n} report(s) in the last 30 days, within ${rr>=20000?"the whole world":rr>=10000?"the whole country":rr+" km"}. Before going to your field, check the animal information.</span>`,postFormTitle:"How did your vegetables do?",postFormIntro:"You can choose <strong>all the vegetables you grew, together</strong>. Leave the ones you did not grow as they are.",postYearL:"Year planted",postSeasonL:"Season planted",springBtn:"Planted in spring",autumnBtn:"Planted in autumn",postRegionL:"Area for your post: ",postRegionNote:"Choose your area in \"Choose your area\" above, or tap the map.",cropPickL:"For each vegetable, choose how it did",formNote:"Only your area and results are posted. No address or name is shown. Tap the same button again to cancel. One post per vegetable per season from this phone. Posting again replaces the old post. Vegetables you do not choose lose their old post.",bulkBtn:n=>n?`Post the ${n} selected`:"Choose your vegetables",needSelect:"First, choose how each vegetable did.",postingBtn:"Posting...",postingTitle:"Posting",postingWait:"Please wait a moment.",postedTitle:"✓ Posted",postedDetail:(total,overwrites,removed)=>total?`Thank you. ${total} result(s) are now reflected in your area${overwrites?` (${overwrites} replaced your earlier post)`:""}${removed?` (${removed} earlier post(s) for unchosen vegetables were removed)`:""}`:"All your earlier posts were removed",postFail:"Could not post. Please wait a bit and try again.",openDiagT:"Weather & Care Diagnosis",openDiagSub:"Compare the weather of that season with how you grew it",openDiagOpen:"Open the diagnosis →",openBoardT:"Message Board",openBoardOpen:"Open the board →",openInviteT:"Invite your neighbours",openInviteSub:"The more people use it, the clearer the harvest picture nearby",openInviteOpen:"Open the invite page →",yearBtn:y=>String(y),placeNow:name=>`Your place: ${name} (chosen on the map)`,geoNo:"This device cannot use your location. Please tap the map to choose.",geoErr:"Could not get your location. Please tap the map to choose.",bearCame:"A bear was sighted",boarCame:"A wild boar appeared",postWord:"Post",whatsNew:(n,city,label)=>`${n} new update(s)<br><span style="font-weight:400;font-size:16px">Board (${city}): ${label}<br>Have a look →</span>`}
+};
+function wt(){return WT[boardLang]}
+function applyTopLang(){
+ const t=wt();
+ document.title=t.docTitle;
+ const set=(id,v)=>{const e=$(id);if(e)e.textContent=v};
+ const setH=(id,v)=>{const e=$(id);if(e)e.innerHTML=v};
+ set("heroTitle",t.heroTitle); set("heroTag1",t.heroTag1); set("heroTag2",t.heroTag2); set("toJapan",t.toJapan);
+ set("areaTitle",t.areaTitle); setH("mapLegend",t.mapLegend); set("mapTapHintW",t.mapTapHintW); set("geoBtn",t.geoBtn);
+ set("comboL1",t.comboL); set("comboL2",t.comboL);
+ setH("seasonInfoTitle",t.seasonInfo(year));
+ set("emptyTitle",t.emptyTitle); set("emptyBody",t.emptyBody); set("gotoPost",t.gotoPost);
+ const gp=$("gotoPost"); if(gp)gp.onclick=()=>{$("postHarvest").scrollIntoView({behavior:"smooth"})};
+ set("postFormTitle",t.postFormTitle); setH("postFormIntro",t.postFormIntro);
+ set("postYearL",t.postYearL); set("postSeasonL",t.postSeasonL); set("springBtn",t.springBtn); set("autumnBtn",t.autumnBtn);
+ set("postRegionNote",t.postRegionNote); set("cropPickL",t.cropPickL); set("formNote",t.formNote);
+ const prl=$("postRegionLine"); if(prl&&prl.childNodes[0])prl.childNodes[0].textContent=t.postRegionL;
+ set("openDiagT",t.openDiagT); set("openDiagSub",t.openDiagSub); set("openDiagOpen",t.openDiagOpen);
+ set("openBoardT",t.openBoardT); set("openBoardOpen",t.openBoardOpen);
+ set("openInviteT",t.openInviteT); set("openInviteSub",t.openInviteSub); set("openInviteOpen",t.openInviteOpen);
+ if(typeof buildCombos==="function")buildCombos();
+ if(typeof syncYearBtns==="function")syncYearBtns();
+ const dc=$("diagCrop"); if(dc)dc.querySelectorAll("option").forEach(o=>o.textContent=cropName(o.value));
+}
 const DT={
 ja:{back:"トップへもどる",dTitle:"天気と育て方の診断",dIntro:"その時期の天気と、あなたの育て方と、近所の様子を比べて調べます。分かることだけで大丈夫です。",cropL:"何を作りましたか？",plantL:"何月に植えましたか？",harvL:"何月に収穫しましたか？",resL:"できばえはどうでしたか？",resChips:["よく取れた","ふつう","少し少なかった","とても少なかった"],seedL:"種や苗はどうしましたか？",seedChips:["買った","去年残した自家もの","もらった"],fertL:"肥料は何をあげましたか？（いくつでも選べます）",fertChips:["化成肥料","堆肥などの有機","あげていない"],drainL:"畑の水はけはどうですか？",drainChips:["よい","ふつう","悪い・水がたまる"],rotL:"同じ場所で、同じ野菜（仲間）は何年続けて作っていますか？",rotChips:["初めて","2年目","3年以上"],symL:"葉や実で、気になったことはありましたか？（いくつでも選べます）",symChips:["葉が黄色くなった","斑点・枯れが出た","虫に食われた","特にない"],run:"診断する",errOrder:"収穫した年月が、植えた年月より前になっています。確かめてください。",errResult:"できばえを選んでください。",loading:"天気と近所の様子を調べています…（少し時間がかかります）",errFetch:"天気のデータを取得できませんでした。少し待って、もう一度押してください。",wordBig:"大きい",wordMid:"少しある",wordSmall:"小さい",barWeather:"天気の悪さ",barCare:"育て方の見直し点",resTitle:"診断の結果",scoreNote:"点は100点満点で、高いほどその影響が大きいという目安です。",wxTitle:"天気のこと",wxNote:"植えた月から収穫した月までの天気を、例年と比べました。（例年＝過去10年の同じ時期の平均）",wxLines:(ty,avg)=>`雨の量：今年 ${ty.rain}ミリ ／ 例年 約${avg.rain}ミリ<br>暑い日（30℃以上）：今年 ${ty.hot}日 ／ 例年 約${avg.hot}日<br>平均気温：今年 ${ty.avg}℃ ／ 例年 約${avg.avg}℃<br>日の当たった時間：今年 約${ty.sun}時間 ／ 例年 約${avg.sun}時間`,neighTitle:"近所と比べて",neigh:(crop,nc)=>`近所の様子：${crop}の報告は${nc.total}件で、豊作${nc.good}件・平年並${nc.normal}件・不作・不良${nc.bad}件です。${nc.bad>nc.good?"近所でも不作が多いです。":""}`,neighNone:crop=>`近所の様子：まだ${crop}の報告が少ないので、比べられませんでした。`,advTitle:"来年のために",bullet:"・",headGreat:"良い年でした。この調子です",reasonGreat:"できばえが良かった記録として、来年の目安になります。",headWeather:"天気の影響が大きいです",reasonRain:"雨が平年よりかなり多く、畑が傷みやすい年でした。",reasonDry:"雨が平年よりかなり少なく、水不足になりやすい年でした。",reasonWeather:"天気の崩れが大きい年でした。",headCare:"育て方の見直しが大きいです",reasonCare:"天気は平年なみでした。肥料・水はけ・連作などの見直しで、来年は良くなるかもしれません。",headBoth:"天気と育て方、両方の影響がありそうです",reasonBoth:"天気の崩れと、育て方の見直し点が、同じくらいありました。",advRain:"雨が多い年は、水はけの良い高い畝にする",advDry:"雨が少ない年は、マルチや水やりの工夫をする",advHot:"暑い日が多い年は、植える時期を少しずらす",advSeed:"自家ものの種や種いもは、病気や老化で弱りやすい。来年は新しいものを買う",advNoFert:"肥料は、その野菜の基準の量をあげる",advChemOnly:"化成肥料だけでなく、堆肥などの有機も入れると土が元気になる",advOrgOnly:"堆肥は効きがゆっくり。化成肥料を少し足すと育ちが安定する",advDrain:"水はけが悪い畑は、高い畝にして、周りに溝を掘って水の逃げ道を作る",advRot3:"3年以上同じ場所なら、来年は場所を変えるか、違う仲間の野菜にする",advRot2:"同じ場所で2年目。来年あたりから場所を変えると安心",advYellow:"葉が黄色くなるのは、肥料不足や根の傷みのサインのことが多い",advSpot:"斑点や枯れは病気のサインのことが多い。枯れた葉は畑に残さず片づける",advBug:"虫の被害が多いときは、防虫ネットや早めの見回りが効く",advNeigh:"近所で不作が多い年は、無理に自分を責めなくて大丈夫",advNone:"今年のやり方を記録しておくと、来年の目安になります",srcNote:"天気のデータ：Open-Meteo（過去の天気の記録）をもとに計算しています。",iTitle:"近所の人を誘う",iIntro:"誘われた方は、登録不要でボタンを押すだけで簡単に使えます",iBody:"人が増えるほど、近所の豊作・不作の状況がわかります。家族や近所の人に声をかけてみてください。",iTextL:"誘うときの文面",iText:"菜園している方向けのウェブサイトのお知らせです。近所の野菜の豊作・不作と、クマなどの動物情報が分かります。登録はいりません。よかったら一緒に使いませんか。",copy:"この文面をコピーする",copied:"コピーしました。LINEやメールに貼って送れます。",qr:"QRコード",qrCap:"スマホで読み取ると、このサイトが開きます。印刷してチラシにも使えます。"},
 en:{back:"Back to top",dTitle:"Weather & Care Diagnosis",dIntro:"We compare the weather in that period, how you grew it, and how your neighbours did. Answer only what you know.",cropL:"What did you grow?",plantL:"When did you plant it?",harvL:"When did you harvest it?",resL:"How was the harvest?",resChips:["Great harvest","Normal","A bit less","Much less"],seedL:"Where did the seeds or seedlings come from?",seedChips:["Bought","Saved from last year","Given by someone"],fertL:"What fertilizer did you use? (choose any)",fertChips:["Chemical fertilizer","Compost / organic","None"],drainL:"How is the drainage of your field?",drainChips:["Good","Normal","Bad / water pools"],rotL:"How many years in a row in the same place (same family of vegetable)?",rotChips:["First year","2nd year","3 years or more"],symL:"Did you notice anything on the leaves or fruit? (choose any)",symChips:["Leaves turned yellow","Spots / withering","Eaten by bugs","Nothing in particular"],run:"Diagnose",errOrder:"The harvest date is before the planting date. Please check.",errResult:"Please choose how the harvest was.",loading:"Checking the weather and your neighbourhood... (this takes a little time)",errFetch:"Could not get the weather data. Please wait a bit and try again.",wordBig:"Large",wordMid:"Some",wordSmall:"Small",barWeather:"Weather impact",barCare:"Care points to review",resTitle:"Diagnosis result",scoreNote:"Scores are out of 100. Higher means that factor had a bigger effect.",wxTitle:"About the weather",wxNote:"We compared the weather from planting to harvest with a normal year. (Normal year = average of the same period over the past 10 years.)",wxLines:(ty,avg)=>`Rain: this year ${ty.rain} mm / normal about ${avg.rain} mm<br>Hot days (30C or more): this year ${ty.hot} days / normal about ${avg.hot} days<br>Average temperature: this year ${ty.avg}C / normal about ${avg.avg}C<br>Sunshine: this year about ${ty.sun} hours / normal about ${avg.sun} hours`,neighTitle:"Compared with neighbours",neigh:(crop,nc)=>`Neighbours: ${nc.total} reports for ${crop} - good ${nc.good}, normal ${nc.normal}, poor ${nc.bad}.${nc.bad>nc.good?" Many neighbours also had a poor harvest.":""}`,neighNone:crop=>`Neighbours: not enough reports for ${crop} yet to compare.`,advTitle:"For next year",bullet:"- ",headGreat:"It was a good year. Keep it up",reasonGreat:"A good harvest to remember as a guide for next year.",headWeather:"The weather had a big effect",reasonRain:"There was much more rain than usual, a year when fields suffer easily.",reasonDry:"There was much less rain than usual, a year when water shortage is likely.",reasonWeather:"The weather was very unsettled this year.",headCare:"Reviewing your care matters most",reasonCare:"The weather was about normal. Reviewing fertilizer, drainage and rotation may make next year better.",headBoth:"Both weather and care played a part",reasonBoth:"Unsettled weather and care points to review were about equal.",advRain:"In rainy years, use high ridges with good drainage",advDry:"In dry years, use mulch and think about watering",advHot:"In years with many hot days, shift the planting time a little",advSeed:"Saved seeds and seed potatoes weaken easily from disease and age. Buy new ones next year",advNoFert:"Give the standard amount of fertilizer for that vegetable",advChemOnly:"Adding compost or other organic matter, not only chemical fertilizer, keeps the soil healthy",advOrgOnly:"Compost works slowly. Adding a little chemical fertilizer makes growth steadier",advDrain:"For fields with bad drainage, make high ridges and dig ditches around so water can escape",advRot3:"Three years or more in the same place: change the place next year, or grow a different family",advRot2:"Second year in the same place. Changing the place next year is safer",advYellow:"Yellow leaves are often a sign of too little fertilizer or root damage",advSpot:"Spots and withering are often signs of disease. Remove withered leaves from the field",advBug:"When bug damage is high, insect nets and early checking help",advNeigh:"In a year when many neighbours had a poor harvest, do not blame yourself",advNone:"Keeping a record of this year's way helps as a guide for next year",srcNote:"Weather data: calculated from Open-Meteo (past weather records).",iTitle:"Invite your neighbours",iIntro:"People you invite can use it easily - no sign-up, just tap the buttons.",iBody:"The more people join, the clearer the picture of good and poor harvests nearby. Please tell your family and neighbours.",iTextL:"Invitation message",iText:"A website for home gardeners. See good and poor harvests nearby, and animal sightings such as bears. No sign-up needed. Would you like to use it together?",copy:"Copy this message",copied:"Copied. Paste it into LINE or an email to send.",qr:"QR code",qrCap:"Scan it with a phone to open this site. You can also print it for a flyer."}
@@ -2509,17 +2548,18 @@ function applyPageLang(){
  const im=$("inviteTextMain"); if(im)im.textContent=t.iText;
  set("copyLink",t.copy); set("invQr",t.qr); set("invQrCap",t.qrCap);
 }
-function setLang(l){if(boardLang===l)return;boardLang=l;localStorage.setItem("yasai-board-lang",l);applyBoardLang();applyPageLang();load();if($("diagnosisResult").innerHTML)$("diagnoseBtn").click()}
-for(const id of ["langJaBtn","langJaBtn2","langJaBtn3"]){const b=$(id);if(b)b.onclick=()=>setLang("ja")}
-for(const id of ["langEnBtn","langEnBtn2","langEnBtn3"]){const b=$(id);if(b)b.onclick=()=>setLang("en")}
+function setLang(l){if(boardLang===l)return;boardLang=l;localStorage.setItem("yasai-world-lang",l);applyBoardLang();applyPageLang();applyTopLang();load();if($("diagnosisResult").innerHTML)$("diagnoseBtn").click()}
+for(const id of ["langJaBtn","langJaBtn0","langJaBtn2","langJaBtn3"]){const b=$(id);if(b)b.onclick=()=>setLang("ja")}
+for(const id of ["langEnBtn","langEnBtn0","langEnBtn2","langEnBtn3"]){const b=$(id);if(b)b.onclick=()=>setLang("en")}
 applyBoardLang();
 applyPageLang();
+applyTopLang();
 
 function syncSeasonBtns(){$("springBtn").classList.toggle("selected",season==="spring");$("autumnBtn").classList.toggle("selected",season==="autumn");$("springBtn").classList.toggle("secondary",season!=="spring");$("autumnBtn").classList.toggle("secondary",season!=="autumn")}
 $("springBtn").onclick=()=>{season="spring";syncSeasonBtns();render()};
 $("autumnBtn").onclick=()=>{season="autumn";syncSeasonBtns();render()};
 syncSeasonBtns();
-function syncYearBtns(){$("yearPrevBtn").textContent=(year-1)+"年";$("yearNowBtn").textContent=year+"年";$("yearPrevBtn").classList.toggle("selected",viewYear===year-1);$("yearNowBtn").classList.toggle("selected",viewYear===year);$("yearPrevBtn").classList.toggle("secondary",viewYear!==year-1);$("yearNowBtn").classList.toggle("secondary",viewYear!==year)}
+function syncYearBtns(){$("yearPrevBtn").textContent=wt().yearBtn(year-1);$("yearNowBtn").textContent=wt().yearBtn(year);$("yearPrevBtn").classList.toggle("selected",viewYear===year-1);$("yearNowBtn").classList.toggle("selected",viewYear===year);$("yearPrevBtn").classList.toggle("secondary",viewYear!==year-1);$("yearNowBtn").classList.toggle("secondary",viewYear!==year)}
 function chooseYear(y){if(viewYear===y)return;viewYear=y;const c=selCombo();setCombo(viewYear+"|"+c.season+"|"+c.crop);pendingSeason=null;syncYearBtns();load()}
 $("yearPrevBtn").onclick=()=>chooseYear(year-1);
 $("yearNowBtn").onclick=()=>chooseYear(year);
@@ -2532,7 +2572,7 @@ syncWorldBtns();
 function syncPlaceMode(){
  $("resetPlaceBtn").classList.add("hidden");
  if(customPlace)localStorage.setItem("yasai-custom-place",JSON.stringify(customPlace)); else localStorage.removeItem("yasai-custom-place");
- $("customPlaceLabel").textContent=customPlace?`今の場所：${customPlace.prefecture?customPlace.prefecture+" ":""}${customPlace.city}（地図で選んだ場所）`:"";
+ $("customPlaceLabel").textContent=customPlace?wt().placeNow((customPlace.prefecture?customPlace.prefecture+" ":"")+customPlace.city):"";
 }
 async function setCustomPlace(lat,lng){
  lat=Math.round(lat*100)/100; lng=Math.round(lng*100)/100;
@@ -2547,18 +2587,18 @@ async function setCustomPlace(lat,lng){
  syncPlaceMode(); load();
 }
 $("geoBtn").onclick=()=>{
- if(!navigator.geolocation){$("customPlaceLabel").textContent="この機械では現在地が使えません。地図をタップして選んでください。";return}
- navigator.geolocation.getCurrentPosition(pos=>{setCustomPlace(pos.coords.latitude,pos.coords.longitude)},()=>{$("customPlaceLabel").textContent="現在地が取れませんでした。地図をタップして選んでください。"},{timeout:10000});
+ if(!navigator.geolocation){$("customPlaceLabel").textContent=wt().geoNo;return}
+ navigator.geolocation.getCurrentPosition(pos=>{setCustomPlace(pos.coords.latitude,pos.coords.longitude)},()=>{$("customPlaceLabel").textContent=wt().geoErr},{timeout:10000});
 };
 $("resetPlaceBtn").onclick=()=>{customPlace=null;syncPlaceMode();load()};
 syncPlaceMode();
 function renderWhatsNew(){
  const seen=Number(localStorage.getItem("yasai-seen-news")||0);
- const items=state.posts.map(p=>({t:new Date(p.created_at).getTime(),label:p.animal==="bear"?"クマがいた":p.animal==="boar"?"イノシシが出た":(p.body||"つぶやき")})).sort((a,b)=>b.t-a.t);
+ const items=state.posts.map(p=>({t:new Date(p.created_at).getTime(),label:p.animal==="bear"?wt().bearCame:p.animal==="boar"?wt().boarCame:(p.body||wt().postWord)})).sort((a,b)=>b.t-a.t);
  const fresh=items.filter(x=>x.t>seen);
  if(!fresh.length){$("whatsNew").innerHTML="";return}
  const p=place();
- $("whatsNew").innerHTML=`<button type="button" id="whatsNewBtn" style="width:100%;background:#e8873a;margin-bottom:14px;text-align:left">新しいお知らせが${fresh.length}件あります<br><span style="font-weight:400;font-size:16px">掲示板（${esc(p.city)}）：${esc(fresh[0].label)}<br>見てみる →</span></button>`;
+ $("whatsNew").innerHTML=`<button type="button" id="whatsNewBtn" style="width:100%;background:#e8873a;margin-bottom:14px;text-align:left">${wt().whatsNew(fresh.length,esc(p.city),esc(fresh[0].label))}</button>`;
  $("whatsNewBtn").onclick=()=>{localStorage.setItem("yasai-seen-news",String(Date.now()));renderWhatsNew();showBoard(true)};
 }
 function showBoard(show){

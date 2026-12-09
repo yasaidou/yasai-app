@@ -266,7 +266,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const CROPS=["いちご","枝豆","オクラ","かぼちゃ","キャベツ","きゅうり","さつまいも","さといも","ししとう","じゃがいも","しょうが","だいこん","たまねぎ","とうもろこし","トマト","長ネギ","なす","にんじん","白菜","ピーマン","みょうが","山芋","ワケギ"];
+const CROPS=["いちご","いんげん","枝豆","えんどう","オクラ","かぼちゃ","キャベツ","きゅうり","ケール","さつまいも","さといも","ししとう","じゃがいも","しょうが","ズッキーニ","だいこん","たまねぎ","とうもろこし","トマト","長ネギ","なす","にんじん","にんにく","白菜","バジル","ピーマン","ビーツ","ブロッコリー","ほうれん草","みょうが","山芋","レタス","ワケギ"];
 const PLACES=[
 {prefecture:"北海道",city:"札幌市",lat:43.06209,lng:141.35439},
 {prefecture:"北海道",city:"函館市",lat:41.76864,lng:140.72907},
@@ -2109,7 +2109,9 @@ function counts(crop,seasonName){
  const rows=state.harvest.filter(x=>x.crop===crop&&x.season===seasonName);
  return {good:rows.filter(x=>x.result==="good").length,normal:rows.filter(x=>x.result==="normal").length,bad:rows.filter(x=>x.result==="bad").length,total:rows.length};
 }
-function iconPos(crop){const i=Math.max(0,CROPS.indexOf(crop));return `${(i%5)*25}% ${Math.floor(i/5)*25}%`}
+const ICON1=["いちご","枝豆","オクラ","かぼちゃ","キャベツ","きゅうり","さつまいも","さといも","ししとう","じゃがいも","しょうが","だいこん","たまねぎ","とうもろこし","トマト","長ネギ","なす","にんじん","白菜","ピーマン","みょうが","山芋","ワケギ"];
+const ICON2=["レタス","ブロッコリー","ほうれん草","ズッキーニ","にんにく","いんげん","えんどう","バジル","ケール","ビーツ"];
+function iconStyle(crop){let i=ICON1.indexOf(crop);if(i>=0)return `background-image:url('/icons.jpg');background-size:500% 500%;background-position:${(i%5)*25}% ${Math.floor(i/5)*25}%`;i=ICON2.indexOf(crop);if(i<0)i=0;return `background-image:url('/icons2.jpg');background-size:500% 200%;background-position:${(i%5)*25}% ${Math.floor(i/5)*100}%`}
 function pieSvg(crop,seasonName){
  const c=counts(crop,seasonName),pct=n=>c.total?Math.round(n/c.total*100):0;
  const cx=150,cy=118,r=86;
@@ -2148,7 +2150,7 @@ function pieHtml(crop,seasonName,label){
  const r=radius(),p=place();
  return `<div class="seasoncard">
   <div class="sc-head">
-   <span class="cropicon" style="background-position:${iconPos(crop)}"></span>
+   <span class="cropicon" style="${iconStyle(crop)}"></span>
    <div class="sc-name">${esc(crop)}</div>
    <div class="sc-mapwrap"><div class="minimap" id="mini-${seasonName}"></div><div class="sc-radius">${r>=20000?"全世界":r>=10000?"全国":"半径"+r+"km"}</div></div>
   </div>
@@ -2343,7 +2345,7 @@ function ensurePending(){
  for(const x of state.harvest)if(x.device_id===deviceId&&x.season===season)pending[x.crop]=x.result;
 }
 function renderCropList(){
- $("cropList").innerHTML=CROPS.map(c=>`<div class="cropbox"><div class="cropbox-head"><span class="cropicon-sm" style="background-position:${iconPos(c)}"></span>${esc(c)}${pending[c]?'<span style="font-size:13px;color:#4c8a3f">✓</span>':""}</div><div class="result">
+ $("cropList").innerHTML=CROPS.map(c=>`<div class="cropbox"><div class="cropbox-head"><span class="cropicon-sm" style="${iconStyle(c)}"></span>${esc(c)}${pending[c]?'<span style="font-size:13px;color:#4c8a3f">✓</span>':""}</div><div class="result">
    ${[["good","豊作"],["normal","平年並"],["bad","不作・不良"]].map(([v,l])=>`<button type="button" data-crop="${esc(c)}" data-result="${v}" class="${pending[c]===v?"selected":""}">${l}</button>`).join("")}
  </div></div>`).join("");
  document.querySelectorAll("[data-crop]").forEach(b=>b.onclick=()=>{
