@@ -1,0 +1,2471 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>今年の野菜はどうだった？（世界版）</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#f7f1e3;--card:#fffaf0;--ink:#3d2f1d;--muted:#7a6a55;--green:#6f9e57;--dark:#47703a;--orange:#e07b2a;--red:#c93a2e;--line:#e2d3b8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:18px;line-height:1.55}
+main{max-width:760px;margin:auto;padding:16px 14px 48px}h1{font-size:32px;line-height:1.25;margin:12px 0}h2{font-size:25px;margin:8px 0}h3{font-size:21px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin:16px 0;box-shadow:0 2px 8px #0001}
+label{font-weight:700;display:block;margin-top:12px}select,input,textarea{width:100%;font:inherit;padding:12px;border:2px solid #cbb98f;border-radius:12px;background:white}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:13px 16px;background:var(--green);color:white;cursor:pointer;min-height:52px}
+button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.small{font-size:15px;color:var(--muted)}.alert{border-radius:16px;padding:14px;margin:12px 0;font-weight:700}.bear{background:#ffe1dd;border:3px solid var(--red)}.boar{background:#ffead6;border:3px solid var(--orange)}
+.pie{width:220px;height:220px;border-radius:50%;margin:16px auto;border:4px solid white;box-shadow:0 2px 10px #0002;display:grid;place-items:center}
+.pie span{background:#fffaf0;border-radius:50%;width:104px;height:104px;display:grid;place-items:center;text-align:center;font-weight:800;padding:8px}
+.legend{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;font-weight:700}.dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px}
+.crop{border-top:1px solid var(--line);padding:12px 0}.crop:first-child{border-top:0}.cropname{font-size:23px;font-weight:800;margin-bottom:8px}
+.result{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.result button{background:white;color:var(--ink);border:2px solid #cbb98f}.result button.selected{background:var(--green);color:white;border-color:var(--dark)}
+.post{border:2px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;background:white}.post.bearpost{border-color:var(--red);background:#fff3f1}.post.boarpost{border-color:var(--orange);background:#fff7ec}
+.post img,.comment img{max-width:100%;border-radius:12px;margin-top:10px}.meta{color:var(--muted);font-size:15px}.comment{border-top:1px solid #eadfc8;padding:10px 0 0;margin-top:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{background:white;color:var(--ink);border:2px solid #cbb98f}.chips button.selected{background:#ffe1dd;border-color:var(--red)}
+.notice{background:#eef6e8;border:2px solid #b9d3a8;border-radius:14px;padding:12px}.hidden{display:none!important}
+.hero{display:flex;gap:14px;align-items:center}.hero img{width:200px;max-width:46%;height:auto;border-radius:16px;border:2px solid var(--line)}
+.cropbox{background:#f3ead3;border-radius:16px;padding:8px 10px;margin:8px 0;display:flex;align-items:center;gap:8px}
+.cropbox-head{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:17px;font-weight:800;flex:0 0 auto;text-align:center;line-height:1.2}
+.cropicon-sm{width:34px;height:34px;border-radius:10px;background-image:url('/icons.jpg');background-size:500% 500%;background-repeat:no-repeat;background-color:#fff;flex:0 0 auto}
+.cropbox .result{flex:1;grid-template-columns:1fr 1fr 1.45fr}
+.cropbox .result button{padding:6px 2px;font-size:16px;min-height:44px;line-height:1.25}
+#springBtn.selected,#autumnBtn.selected,#yearPrevBtn.selected,#yearNowBtn.selected,#worldJapanBtn.selected,#worldWorldBtn.selected{background:#4a3826;color:#fff;border-color:#4a3826}
+#bulkBtn{width:100%;margin-top:10px}
+.seasoncard{border-top:2px solid var(--line);padding-top:14px;margin-top:16px}
+.sc-head{display:flex;align-items:center;gap:12px}
+.cropicon{width:84px;height:84px;flex:0 0 auto;border-radius:14px;background-image:url('/icons.jpg');background-size:500% 500%;background-repeat:no-repeat;background-color:#fff}
+.sc-name{font-size:34px;font-weight:800;flex:1;line-height:1.15}
+.sc-mapwrap{text-align:center}
+.minimap{width:104px;height:104px;border-radius:50%;border:2px solid var(--line);overflow:hidden;background:#e8e2d2;z-index:0}
+.sc-radius{font-size:14px;color:var(--muted);margin-top:2px}
+.seasoncard h3{font-size:26px;margin:12px 0 4px}
+.verdict{font-size:21px;font-weight:800;margin:2px 0 8px}
+.verdict.good{color:#4c8a3f}.verdict.normal{color:#b97d1e}.verdict.bad{color:#c22f1d}
+.piesvg{width:100%;max-width:330px;height:auto;display:block;margin:0 auto}
+.piesvg text{font-size:13px;fill:#3c332a;font-weight:700}
+.piesvg .inlabel{fill:#ffffff;font-size:14px}
+.piesvg .insub{fill:#ffffff;font-size:12px}
+#map{height:210px;border:2px solid #cbb98f;border-radius:14px;margin:10px 0;background:#e8e2d2;z-index:0}
+.map-note{font-size:15px;color:var(--muted);margin:4px 0 0}
+@media(max-width:520px){h1{font-size:28px}.result button{padding:10px 4px}.pie{width:190px;height:190px}}
+</style>
+</head>
+<body>
+<main>
+  <div id="commentNotice"></div>
+  <div id="whatsNew"></div>
+  <div id="alerts"></div>
+  <div class="hero" style="display:block">
+    <h1 style="margin:6px 0 10px">今年の野菜はどうだった？</h1>
+    <div style="display:flex;gap:14px;align-items:center">
+      <img src="/hero.jpg" alt="畑で野菜を持つ親子">
+      <div><p style="margin:0">世界版：世界中の畑の豊作・不作が見られます。地図をタップして、あなたの場所から投稿できます。</p><p style="margin:8px 0 0">あなたの豊作・不作の投稿が、ご近所の人の野菜栽培の励みや助けとなります！</p></div>
+    </div>
+  </div>
+
+  <p class="small" style="text-align:right"><a href="/">日本版はこちら →</a></p>
+  <section class="card" aria-labelledby="areaTitle">
+    <h2 id="areaTitle">エリア選択</h2>
+    <div class="row" style="display:none">
+      <button type="button" id="worldJapanBtn">日本</button>
+      <button type="button" id="worldWorldBtn" class="secondary">世界</button>
+    </div>
+    <div id="map" aria-label="選んだ地域の地図"></div>
+    <p class="map-note">地図：© OpenStreetMap contributors</p>
+    <p class="small">作況マップ：選んだ野菜の報告がピンで表示されます。<span style="color:#4c9a3f">●</span>豊作 <span style="color:#c9a227">●</span>平年並 <span style="color:#d84f35">●</span>不作<br>（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）</p>
+    <p class="map-note hidden" id="mapNote"></p>
+    <p class="small">地図をタップすると、その場所を中心にできます。海外からも、その場所で投稿できます。</p>
+    <div class="row">
+      <button type="button" id="geoBtn" class="secondary">現在地を使う</button>
+      <button type="button" id="resetPlaceBtn" class="secondary hidden">市町村から選ぶに戻す</button>
+    </div>
+    <p class="small" id="customPlaceLabel" style="font-weight:700"></p>
+    <label for="cropSelect2">見たい野菜を選んでください</label>
+    <select id="cropSelect2"></select>
+    <div id="japanPicker">
+    <label style="margin-bottom:2px">あなたの地域</label>
+    <div class="row" style="align-items:end">
+      <div><label for="placePref" style="margin:0 0 4px;font-size:16px">都道府県</label><select id="placePref"></select></div>
+      <div><label for="placeCity" style="margin:0 0 4px;font-size:16px">市区町村</label><select id="placeCity"></select></div>
+    </div>
+    <div id="wardRow" class="hidden">
+      <label for="placeWard">区（大きな市だけ）</label>
+      <select id="placeWard"></select>
+    </div>
+    <input id="radius" type="range" min="0" max="9" step="1" value="4" aria-label="広さ" style="margin:4px 0 0">
+    <p id="radiusText" style="text-align:center;font-weight:700;font-size:19px;margin:4px 0 0"></p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span id="yearLabel"></span>年<br>各野菜の豊作・不作の情報</h2>
+    <p class="small" id="areaSummary"></p>
+    <div id="emptyNotice" class="notice hidden">
+      <strong>この地域は、まだ情報が少ないです</strong><br>
+      あなたの畑はどうでしたか？ ボタンを押すだけで投稿できます。登録はいりません。あなたの1件が、近所の人の目安になります。
+      <button type="button" id="gotoPost" style="margin-top:10px">自分の野菜のできばえを投稿する</button>
+    </div>
+    <label for="cropSelect">見たい野菜を選んでください</label>
+    <select id="cropSelect"></select>
+    <div id="seasonSummary"></div>
+    <div id="recentReports"></div>
+  </section>
+
+  <div id="diagPage" class="hidden">
+  <button type="button" class="secondary" id="backHome2">トップへもどる</button>
+  <section class="card">
+    <h2>天気と育て方の診断</h2>
+    <p class="small">その時期の天気と、あなたの育て方と、近所の様子を比べて調べます。分かることだけで大丈夫です。</p>
+    <label for="diagCrop">何を作りましたか？</label>
+    <select id="diagCrop"></select>
+    <div class="row">
+      <div><label for="diagPlantMonth">何月に植えましたか？</label><select id="diagPlantMonth"></select></div>
+      <div><label for="diagHarvestMonth">何月に収穫しましたか？</label><select id="diagHarvestMonth"></select></div>
+    </div>
+    <label>できばえはどうでしたか？</label>
+    <div class="chips" id="diagResultChips">
+      <button type="button" data-v="great">よく取れた</button>
+      <button type="button" data-v="ok">ふつう</button>
+      <button type="button" data-v="few">少し少なかった</button>
+      <button type="button" data-v="poor">とても少なかった</button>
+    </div>
+    <label>種や苗はどうしましたか？</label>
+    <div class="chips" id="diagSeedChips">
+      <button type="button" data-v="bought">買った</button>
+      <button type="button" data-v="own">去年残した自家もの</button>
+      <button type="button" data-v="given">もらった</button>
+    </div>
+    <label>肥料は何をあげましたか？（いくつでも選べます）</label>
+    <div class="chips" id="diagFertChips">
+      <button type="button" data-v="chem">化成肥料</button>
+      <button type="button" data-v="org">堆肥などの有機</button>
+      <button type="button" data-v="no">あげていない</button>
+    </div>
+    <label>畑の水はけはどうですか？</label>
+    <div class="chips" id="diagDrainChips">
+      <button type="button" data-v="good">よい</button>
+      <button type="button" data-v="mid">ふつう</button>
+      <button type="button" data-v="bad">悪い・水がたまる</button>
+    </div>
+    <label>同じ場所で、同じ野菜（仲間）は何年続けて作っていますか？</label>
+    <div class="chips" id="diagRotChips">
+      <button type="button" data-v="first">初めて</button>
+      <button type="button" data-v="second">2年目</button>
+      <button type="button" data-v="third">3年以上</button>
+    </div>
+    <label>葉や実で、気になったことはありましたか？（いくつでも選べます）</label>
+    <div class="chips" id="diagSymChips">
+      <button type="button" data-v="yellow">葉が黄色くなった</button>
+      <button type="button" data-v="spot">斑点・枯れが出た</button>
+      <button type="button" data-v="bug">虫に食われた</button>
+      <button type="button" data-v="none">特にない</button>
+    </div>
+    <button type="button" id="diagnoseBtn">診断する</button>
+    <div id="diagnosisResult"></div>
+  </section>
+  </div>
+
+  <section class="card" id="postHarvest">
+    <h2>あなたの野菜はどうだった？</h2>
+    <p>作った野菜は、<strong>全部まとめて</strong>選べます。作っていない野菜は、そのままで大丈夫です。</p>
+    <p><strong>植えた年</strong></p>
+    <div class="row">
+      <button type="button" id="yearPrevBtn"></button>
+      <button type="button" id="yearNowBtn"></button>
+    </div>
+    <p style="margin-top:14px"><strong>植えた時期</strong></p>
+    <div class="row">
+      <button type="button" id="springBtn">春に植えた</button>
+      <button type="button" id="autumnBtn" class="secondary">秋に植えた</button>
+    </div>
+    <p style="margin-top:14px">投稿される地域：<strong id="postRegion"></strong></p>
+    <p class="small">地域は上の「エリア選択」で、都道府県と市区町村を選べます。</p>
+    <p><strong>野菜ごとに、できばえを選んでください</strong></p>
+    <div id="cropList"></div>
+    <button type="button" id="bulkBtn">野菜を選んでください</button>
+    <p id="harvestMessage" role="status"></p>
+    <p class="small">投稿されるのは地域と結果だけです。住所や名前は出ません。同じボタンをもう一度押すと、取り消せます。同じ野菜・同じ季節の投稿は、このスマホからは1件だけです。あとから投稿し直すと、前の投稿が新しい内容に変わります。選ばなかった野菜は、前の投稿が消えます。</p>
+  </section>
+
+  <div id="boardPage" class="hidden">
+  <button type="button" class="secondary" id="backHome">トップへもどる</button>
+  <section class="card" id="board">
+    <h2>つぶやき掲示板</h2>
+    <p class="small" id="boardSummary"></p>
+    <p>投稿に表示される地域：<strong id="boardRegion"></strong>。住所や本当の名前は出ません。</p>
+    <p class="small" style="background:#fdeceb;border:2px solid #d84f35;border-radius:12px;padding:10px">お願い：住所・電話番号・本当の名前など、人が分かることは書かないでください。ニックネームは、作った名前を使ってください。写真にも、住所や人が分かるものを写さないでください。</p>
+    <label for="nickname">ニックネーム（なくても大丈夫です）</label>
+    <input id="nickname" maxlength="10" autocomplete="nickname" placeholder="例：畑のたろう">
+    <label for="postBody">一言どうぞ（60文字まで）</label>
+    <textarea id="postBody" rows="3" maxlength="60" placeholder="例：今日は大根を植えました／余った苗あります"></textarea>
+    <label>危険な動物を見たら、印を付けてください</label>
+    <p class="small">印を付けた投稿は、目立つ表示になり、警戒バナーにも出ます。付けなくても大丈夫です。</p>
+    <div class="chips" id="animalChips">
+      <button type="button" data-animal="" class="selected">印なし</button>
+      <button type="button" data-animal="bear">⚠ クマ</button>
+      <button type="button" data-animal="boar">⚠ イノシシ</button>
+    </div>
+    <label for="postPhoto">写真をつける（なくても大丈夫です）</label>
+    <input id="postPhoto" type="file" accept="image/*">
+    <button type="button" id="submitPost">つぶやきを投稿する</button>
+    <p id="boardMessage" role="status"></p>
+    <h3>近所のつぶやき（新しい順）</h3>
+    <div id="posts"></div>
+  </section>
+  </div>
+
+  <button type="button" id="openDiag" style="width:100%;margin:0 0 14px;text-align:left"><span style="font-size:22px">天気と育て方の診断</span><br><span style="font-weight:400;font-size:16px">その時期の天気と、あなたの育て方を比べて調べます</span><br>診断を開く →</button>
+
+  <button type="button" id="openBoard" style="width:100%;margin:0 0 14px;background:#e8873a;text-align:left"><span style="font-size:22px">つぶやき掲示板</span><br><span style="font-weight:400;font-size:16px" id="openBoardSub">近所のつぶやきが見られます</span><br>掲示板を開く →</button>
+
+  <button type="button" id="openInvite" style="width:100%;margin:0 0 14px;text-align:left"><span style="font-size:22px">近所の人を誘う</span><br><span style="font-weight:400;font-size:16px">使う人が増えるほど、近所の豊作・不作の状況がわかります</span><br>誘うページを開く →</button>
+
+  <div id="invitePage" class="hidden">
+  <button type="button" class="secondary" id="backHome3">トップへもどる</button>
+  <section class="card">
+    <h2>近所の人を誘う</h2>
+    <p class="small">誘われた方は、登録不要でボタンを押すだけで簡単に使えます</p>
+    <p>人が増えるほど、近所の豊作・不作の状況がわかります。家族や近所の人に声をかけてみてください。</p>
+    <p><strong>誘うときの文面</strong></p>
+    <p class="small" style="background:#fbf7ea;border:2px solid var(--line);border-radius:12px;padding:10px">菜園している方向けのウェブサイトのお知らせです。近所の野菜の豊作・不作と、クマなどの動物情報が分かります。登録はいりません。よかったら一緒に使いませんか。<br><span id="inviteUrl"></span></p>
+    <button type="button" id="copyLink">この文面をコピーする</button>
+    <p id="copyMessage" role="status"></p>
+    <p style="margin-top:16px"><strong>QRコード</strong></p>
+    <img src="/qr.png" alt="このサイトのQRコード" style="width:230px;max-width:75%;height:auto;display:block">
+    <p class="small">スマホで読み取ると、このサイトが開きます。印刷してチラシにも使えます。</p>
+  </section>
+  </div>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const CROPS=["いちご","枝豆","オクラ","かぼちゃ","キャベツ","きゅうり","さつまいも","さといも","ししとう","じゃがいも","しょうが","だいこん","たまねぎ","とうもろこし","トマト","長ネギ","なす","にんじん","白菜","ピーマン","みょうが","山芋","ワケギ"];
+const PLACES=[
+{prefecture:"北海道",city:"札幌市",lat:43.06209,lng:141.35439},
+{prefecture:"北海道",city:"函館市",lat:41.76864,lng:140.72907},
+{prefecture:"北海道",city:"小樽市",lat:43.19071,lng:140.99449},
+{prefecture:"北海道",city:"旭川市",lat:43.77083,lng:142.365},
+{prefecture:"北海道",city:"室蘭市",lat:42.31521,lng:140.97367},
+{prefecture:"北海道",city:"釧路市",lat:42.98492,lng:144.38171},
+{prefecture:"北海道",city:"帯広市",lat:42.92406,lng:143.19621},
+{prefecture:"北海道",city:"北見市",lat:43.80393,lng:143.89579},
+{prefecture:"北海道",city:"夕張市",lat:43.05686,lng:141.97409},
+{prefecture:"北海道",city:"岩見沢市",lat:43.19611,lng:141.77583},
+{prefecture:"北海道",city:"網走市",lat:44.02064,lng:144.27347},
+{prefecture:"北海道",city:"留萌市",lat:43.94101,lng:141.63693},
+{prefecture:"北海道",city:"苫小牧市",lat:42.63417,lng:141.60556},
+{prefecture:"北海道",city:"稚内市",lat:45.41564,lng:141.67307},
+{prefecture:"北海道",city:"美唄市",lat:43.33302,lng:141.85404},
+{prefecture:"北海道",city:"芦別市",lat:43.51821,lng:142.18949},
+{prefecture:"北海道",city:"江別市",lat:43.10365,lng:141.53607},
+{prefecture:"北海道",city:"赤平市",lat:43.55799,lng:142.0442},
+{prefecture:"北海道",city:"紋別市",lat:44.35639,lng:143.35417},
+{prefecture:"北海道",city:"士別市",lat:44.17858,lng:142.40016},
+{prefecture:"北海道",city:"名寄市",lat:44.35591,lng:142.46318},
+{prefecture:"北海道",city:"三笠市",lat:43.24566,lng:141.87538},
+{prefecture:"北海道",city:"根室市",lat:43.33007,lng:145.58287},
+{prefecture:"北海道",city:"千歳市",lat:42.82101,lng:141.65101},
+{prefecture:"北海道",city:"滝川市",lat:43.55773,lng:141.91039},
+{prefecture:"北海道",city:"砂川市",lat:43.49479,lng:141.90348},
+{prefecture:"北海道",city:"歌志内市",lat:43.52167,lng:142.03528},
+{prefecture:"北海道",city:"深川市",lat:43.72319,lng:142.05351},
+{prefecture:"北海道",city:"富良野市",lat:43.34201,lng:142.38315},
+{prefecture:"北海道",city:"登別市",lat:42.41278,lng:141.10667},
+{prefecture:"北海道",city:"恵庭市",lat:42.88258,lng:141.57777},
+{prefecture:"北海道",city:"伊達市",lat:42.47194,lng:140.86472},
+{prefecture:"北海道",city:"北広島市",lat:42.98567,lng:141.56355},
+{prefecture:"北海道",city:"石狩市",lat:43.17139,lng:141.31556},
+{prefecture:"北海道",city:"北斗市",lat:41.82417,lng:140.65306},
+{prefecture:"北海道",city:"当別町",lat:43.22382,lng:141.51713},
+{prefecture:"北海道",city:"新篠津村",lat:43.22541,lng:141.64928},
+{prefecture:"北海道",city:"松前町",lat:41.42997,lng:140.11036},
+{prefecture:"北海道",city:"福島町",lat:41.48374,lng:140.25129},
+{prefecture:"北海道",city:"知内町",lat:41.59833,lng:140.41889},
+{prefecture:"北海道",city:"木古内町",lat:41.67833,lng:140.43763},
+{prefecture:"北海道",city:"七飯町",lat:41.89572,lng:140.69441},
+{prefecture:"北海道",city:"鹿部町",lat:42.02664,lng:140.83167},
+{prefecture:"北海道",city:"森町",lat:42.10496,lng:140.57642},
+{prefecture:"北海道",city:"八雲町",lat:42.25589,lng:140.26519},
+{prefecture:"北海道",city:"長万部町",lat:42.5134,lng:140.3802},
+{prefecture:"北海道",city:"江差町",lat:41.86929,lng:140.12759},
+{prefecture:"北海道",city:"上ノ国町",lat:41.80111,lng:140.12139},
+{prefecture:"北海道",city:"厚沢部町",lat:41.92095,lng:140.22536},
+{prefecture:"北海道",city:"乙部町",lat:41.96855,lng:140.13539},
+{prefecture:"北海道",city:"奥尻町",lat:42.17229,lng:139.51414},
+{prefecture:"北海道",city:"今金町",lat:42.42937,lng:140.00864},
+{prefecture:"北海道",city:"せたな町",lat:42.41694,lng:139.88333},
+{prefecture:"北海道",city:"島牧村",lat:42.7005,lng:140.06153},
+{prefecture:"北海道",city:"寿都町",lat:42.79105,lng:140.22883},
+{prefecture:"北海道",city:"黒松内町",lat:42.66778,lng:140.30778},
+{prefecture:"北海道",city:"蘭越町",lat:42.80924,lng:140.52838},
+{prefecture:"北海道",city:"ニセコ町",lat:42.8048,lng:140.68753},
+{prefecture:"北海道",city:"真狩村",lat:42.763,lng:140.80367},
+{prefecture:"北海道",city:"留寿都村",lat:42.73731,lng:140.87562},
+{prefecture:"北海道",city:"喜茂別町",lat:42.79543,lng:140.93454},
+{prefecture:"北海道",city:"京極町",lat:42.85823,lng:140.88411},
+{prefecture:"北海道",city:"倶知安町",lat:42.90171,lng:140.75902},
+{prefecture:"北海道",city:"共和町",lat:42.98041,lng:140.61143},
+{prefecture:"北海道",city:"岩内町",lat:42.97976,lng:140.51477},
+{prefecture:"北海道",city:"泊村",lat:43.063,lng:140.4989},
+{prefecture:"北海道",city:"神恵内村",lat:43.14381,lng:140.43093},
+{prefecture:"北海道",city:"積丹町",lat:43.29875,lng:140.59798},
+{prefecture:"北海道",city:"古平町",lat:43.26533,lng:140.63895},
+{prefecture:"北海道",city:"仁木町",lat:43.15167,lng:140.76611},
+{prefecture:"北海道",city:"余市町",lat:43.19532,lng:140.78352},
+{prefecture:"北海道",city:"赤井川村",lat:43.08349,lng:140.81363},
+{prefecture:"北海道",city:"南幌町",lat:43.06371,lng:141.6503},
+{prefecture:"北海道",city:"奈井江町",lat:43.42528,lng:141.88278},
+{prefecture:"北海道",city:"上砂川町",lat:43.48212,lng:141.98353},
+{prefecture:"北海道",city:"由仁町",lat:42.99961,lng:141.79028},
+{prefecture:"北海道",city:"長沼町",lat:43.01037,lng:141.69542},
+{prefecture:"北海道",city:"栗山町",lat:43.0563,lng:141.78409},
+{prefecture:"北海道",city:"月形町",lat:43.33839,lng:141.66954},
+{prefecture:"北海道",city:"浦臼町",lat:43.43037,lng:141.81874},
+{prefecture:"北海道",city:"新十津川町",lat:43.54848,lng:141.8771},
+{prefecture:"北海道",city:"妹背牛町",lat:43.70017,lng:141.96151},
+{prefecture:"北海道",city:"秩父別町",lat:43.76701,lng:141.95785},
+{prefecture:"北海道",city:"雨竜町",lat:43.64397,lng:141.88904},
+{prefecture:"北海道",city:"北竜町",lat:43.73139,lng:141.87917},
+{prefecture:"北海道",city:"沼田町",lat:43.8067,lng:141.93369},
+{prefecture:"北海道",city:"鷹栖町",lat:43.84333,lng:142.35444},
+{prefecture:"北海道",city:"東神楽町",lat:43.69638,lng:142.4515},
+{prefecture:"北海道",city:"当麻町",lat:43.82814,lng:142.50839},
+{prefecture:"北海道",city:"比布町",lat:43.875,lng:142.47768},
+{prefecture:"北海道",city:"愛別町",lat:43.90667,lng:142.57782},
+{prefecture:"北海道",city:"上川町",lat:43.84712,lng:142.77046},
+{prefecture:"北海道",city:"東川町",lat:43.6989,lng:142.51016},
+{prefecture:"北海道",city:"美瑛町",lat:43.58833,lng:142.46706},
+{prefecture:"北海道",city:"上富良野町",lat:43.45561,lng:142.46712},
+{prefecture:"北海道",city:"中富良野町",lat:43.40583,lng:142.42528},
+{prefecture:"北海道",city:"南富良野町",lat:43.16417,lng:142.56833},
+{prefecture:"北海道",city:"占冠村",lat:42.97988,lng:142.39854},
+{prefecture:"北海道",city:"和寒町",lat:44.02313,lng:142.4134},
+{prefecture:"北海道",city:"剣淵町",lat:44.09576,lng:142.36133},
+{prefecture:"北海道",city:"下川町",lat:44.30257,lng:142.6352},
+{prefecture:"北海道",city:"美深町",lat:44.48102,lng:142.34306},
+{prefecture:"北海道",city:"音威子府村",lat:44.72504,lng:142.26221},
+{prefecture:"北海道",city:"中川町",lat:44.81139,lng:142.07139},
+{prefecture:"北海道",city:"幌加内町",lat:44.0098,lng:142.15383},
+{prefecture:"北海道",city:"増毛町",lat:43.85606,lng:141.52491},
+{prefecture:"北海道",city:"小平町",lat:44.01546,lng:141.66276},
+{prefecture:"北海道",city:"苫前町",lat:44.30614,lng:141.65291},
+{prefecture:"北海道",city:"羽幌町",lat:44.36055,lng:141.69732},
+{prefecture:"北海道",city:"初山別村",lat:44.53215,lng:141.76632},
+{prefecture:"北海道",city:"遠別町",lat:44.72251,lng:141.79233},
+{prefecture:"北海道",city:"天塩町",lat:44.88817,lng:141.74535},
+{prefecture:"北海道",city:"猿払村",lat:45.33061,lng:142.10897},
+{prefecture:"北海道",city:"浜頓別町",lat:45.12378,lng:142.35973},
+{prefecture:"北海道",city:"中頓別町",lat:44.96976,lng:142.28674},
+{prefecture:"北海道",city:"枝幸町",lat:44.93873,lng:142.5814},
+{prefecture:"北海道",city:"豊富町",lat:45.10286,lng:141.7775},
+{prefecture:"北海道",city:"礼文町",lat:45.30308,lng:141.04775},
+{prefecture:"北海道",city:"利尻町",lat:45.18702,lng:141.13958},
+{prefecture:"北海道",city:"利尻富士町",lat:45.2475,lng:141.21472},
+{prefecture:"北海道",city:"幌延町",lat:45.01778,lng:141.84944},
+{prefecture:"北海道",city:"美幌町",lat:43.82371,lng:144.1072},
+{prefecture:"北海道",city:"津別町",lat:43.70633,lng:144.0248},
+{prefecture:"北海道",city:"斜里町",lat:43.91139,lng:144.67083},
+{prefecture:"北海道",city:"清里町",lat:43.83524,lng:144.59468},
+{prefecture:"北海道",city:"小清水町",lat:43.85675,lng:144.4621},
+{prefecture:"北海道",city:"訓子府町",lat:43.72537,lng:143.74166},
+{prefecture:"北海道",city:"置戸町",lat:43.67639,lng:143.58639},
+{prefecture:"北海道",city:"佐呂間町",lat:44.01785,lng:143.77477},
+{prefecture:"北海道",city:"遠軽町",lat:44.06196,lng:143.52805},
+{prefecture:"北海道",city:"湧別町",lat:44.1516,lng:143.57304},
+{prefecture:"北海道",city:"滝上町",lat:44.19222,lng:143.07778},
+{prefecture:"北海道",city:"興部町",lat:44.46985,lng:143.12395},
+{prefecture:"北海道",city:"西興部村",lat:44.32881,lng:142.94446},
+{prefecture:"北海道",city:"雄武町",lat:44.58248,lng:142.96186},
+{prefecture:"北海道",city:"大空町",lat:43.91194,lng:144.1725},
+{prefecture:"北海道",city:"豊浦町",lat:42.58341,lng:140.71197},
+{prefecture:"北海道",city:"壮瞥町",lat:42.55211,lng:140.88584},
+{prefecture:"北海道",city:"白老町",lat:42.55131,lng:141.35587},
+{prefecture:"北海道",city:"厚真町",lat:42.72364,lng:141.87789},
+{prefecture:"北海道",city:"洞爺湖町",lat:42.55112,lng:140.76427},
+{prefecture:"北海道",city:"安平町",lat:42.76278,lng:141.81806},
+{prefecture:"北海道",city:"むかわ町",lat:42.57475,lng:141.92674},
+{prefecture:"北海道",city:"日高町",lat:42.48034,lng:142.0743},
+{prefecture:"北海道",city:"平取町",lat:42.58514,lng:142.1287},
+{prefecture:"北海道",city:"新冠町",lat:42.36244,lng:142.31844},
+{prefecture:"北海道",city:"浦河町",lat:42.16834,lng:142.7682},
+{prefecture:"北海道",city:"様似町",lat:42.12778,lng:142.93389},
+{prefecture:"北海道",city:"えりも町",lat:42.01639,lng:143.14833},
+{prefecture:"北海道",city:"新ひだか町",lat:42.34126,lng:142.3686},
+{prefecture:"北海道",city:"音更町",lat:42.99414,lng:143.19789},
+{prefecture:"北海道",city:"士幌町",lat:43.16805,lng:143.24146},
+{prefecture:"北海道",city:"上士幌町",lat:43.23263,lng:143.29618},
+{prefecture:"北海道",city:"鹿追町",lat:43.09888,lng:142.98897},
+{prefecture:"北海道",city:"新得町",lat:43.07976,lng:142.83891},
+{prefecture:"北海道",city:"清水町",lat:43.01144,lng:142.88454},
+{prefecture:"北海道",city:"芽室町",lat:42.91194,lng:143.05083},
+{prefecture:"北海道",city:"中札内村",lat:42.69786,lng:143.1344},
+{prefecture:"北海道",city:"更別村",lat:42.65039,lng:143.18784},
+{prefecture:"北海道",city:"大樹町",lat:42.4975,lng:143.27889},
+{prefecture:"北海道",city:"広尾町",lat:42.28593,lng:143.31163},
+{prefecture:"北海道",city:"幕別町",lat:42.9082,lng:143.3561},
+{prefecture:"北海道",city:"池田町",lat:42.92901,lng:143.44853},
+{prefecture:"北海道",city:"豊頃町",lat:42.80102,lng:143.50589},
+{prefecture:"北海道",city:"本別町",lat:43.12467,lng:143.61057},
+{prefecture:"北海道",city:"足寄町",lat:43.2448,lng:143.55405},
+{prefecture:"北海道",city:"陸別町",lat:43.46889,lng:143.74722},
+{prefecture:"北海道",city:"浦幌町",lat:42.80896,lng:143.65858},
+{prefecture:"北海道",city:"釧路町",lat:42.99617,lng:144.46608},
+{prefecture:"北海道",city:"厚岸町",lat:43.05194,lng:144.8475},
+{prefecture:"北海道",city:"浜中町",lat:43.07629,lng:145.13095},
+{prefecture:"北海道",city:"標茶町",lat:43.30335,lng:144.60066},
+{prefecture:"北海道",city:"弟子屈町",lat:43.48521,lng:144.45933},
+{prefecture:"北海道",city:"鶴居村",lat:43.23007,lng:144.32119},
+{prefecture:"北海道",city:"白糠町",lat:42.95616,lng:144.07173},
+{prefecture:"北海道",city:"別海町",lat:43.394,lng:145.11733},
+{prefecture:"北海道",city:"中標津町",lat:43.5552,lng:144.97139},
+{prefecture:"北海道",city:"標津町",lat:43.66127,lng:145.13133},
+{prefecture:"北海道",city:"羅臼町",lat:44.02194,lng:145.18944},
+{prefecture:"青森県",city:"青森市",lat:40.82222,lng:140.7475},
+{prefecture:"青森県",city:"弘前市",lat:40.60306,lng:140.46417},
+{prefecture:"青森県",city:"八戸市",lat:40.51222,lng:141.48833},
+{prefecture:"青森県",city:"黒石市",lat:40.64278,lng:140.59444},
+{prefecture:"青森県",city:"五所川原市",lat:40.80783,lng:140.44612},
+{prefecture:"青森県",city:"十和田市",lat:40.61278,lng:141.20583},
+{prefecture:"青森県",city:"三沢市",lat:40.68333,lng:141.36889},
+{prefecture:"青森県",city:"むつ市",lat:41.29306,lng:141.18306},
+{prefecture:"青森県",city:"つがる市",lat:40.80889,lng:140.38},
+{prefecture:"青森県",city:"平川市",lat:40.58417,lng:140.56639},
+{prefecture:"青森県",city:"平内町",lat:40.92611,lng:140.95611},
+{prefecture:"青森県",city:"今別町",lat:41.18194,lng:140.48167},
+{prefecture:"青森県",city:"蓬田村",lat:40.97194,lng:140.65583},
+{prefecture:"青森県",city:"外ヶ浜町",lat:41.04333,lng:140.6325},
+{prefecture:"青森県",city:"鰺ヶ沢町",lat:40.78301,lng:140.23391},
+{prefecture:"青森県",city:"深浦町",lat:40.64806,lng:139.92778},
+{prefecture:"青森県",city:"西目屋村",lat:40.57694,lng:140.29639},
+{prefecture:"青森県",city:"藤崎町",lat:40.65611,lng:140.5025},
+{prefecture:"青森県",city:"大鰐町",lat:40.51833,lng:140.56778},
+{prefecture:"青森県",city:"田舎館村",lat:40.63167,lng:140.55},
+{prefecture:"青森県",city:"板柳町",lat:40.69611,lng:140.4575},
+{prefecture:"青森県",city:"鶴田町",lat:40.75889,lng:140.42861},
+{prefecture:"青森県",city:"中泊町",lat:40.96043,lng:140.43412},
+{prefecture:"青森県",city:"野辺地町",lat:40.86444,lng:141.12861},
+{prefecture:"青森県",city:"七戸町",lat:40.74472,lng:141.15778},
+{prefecture:"青森県",city:"六戸町",lat:40.60972,lng:141.32472},
+{prefecture:"青森県",city:"横浜町",lat:41.08333,lng:141.2475},
+{prefecture:"青森県",city:"東北町",lat:40.72806,lng:141.25778},
+{prefecture:"青森県",city:"六ヶ所村",lat:40.9675,lng:141.37444},
+{prefecture:"青森県",city:"おいらせ町",lat:40.59917,lng:141.39778},
+{prefecture:"青森県",city:"大間町",lat:41.52239,lng:140.90483},
+{prefecture:"青森県",city:"東通村",lat:41.27806,lng:141.32944},
+{prefecture:"青森県",city:"風間浦村",lat:41.4875,lng:140.99556},
+{prefecture:"青森県",city:"佐井村",lat:41.42972,lng:140.85917},
+{prefecture:"青森県",city:"三戸町",lat:40.37833,lng:141.25861},
+{prefecture:"青森県",city:"五戸町",lat:40.53111,lng:141.30778},
+{prefecture:"青森県",city:"田子町",lat:40.34,lng:141.15194},
+{prefecture:"青森県",city:"南部町",lat:40.42034,lng:141.33031},
+{prefecture:"青森県",city:"階上町",lat:40.4525,lng:141.62111},
+{prefecture:"青森県",city:"新郷村",lat:40.46583,lng:141.17333},
+{prefecture:"岩手県",city:"盛岡市",lat:39.70194,lng:141.15417},
+{prefecture:"岩手県",city:"宮古市",lat:39.63955,lng:141.94611},
+{prefecture:"岩手県",city:"大船渡市",lat:39.08222,lng:141.70833},
+{prefecture:"岩手県",city:"花巻市",lat:39.38861,lng:141.11667},
+{prefecture:"岩手県",city:"北上市",lat:39.28667,lng:141.11306},
+{prefecture:"岩手県",city:"久慈市",lat:40.19028,lng:141.77528},
+{prefecture:"岩手県",city:"遠野市",lat:39.33101,lng:141.53235},
+{prefecture:"岩手県",city:"一関市",lat:38.93444,lng:141.12639},
+{prefecture:"岩手県",city:"陸前高田市",lat:39.02041,lng:141.63332},
+{prefecture:"岩手県",city:"釜石市",lat:39.27583,lng:141.88556},
+{prefecture:"岩手県",city:"二戸市",lat:40.27111,lng:141.30472},
+{prefecture:"岩手県",city:"八幡平市",lat:39.95651,lng:141.07112},
+{prefecture:"岩手県",city:"奥州市",lat:39.14444,lng:141.13889},
+{prefecture:"岩手県",city:"滝沢市",lat:39.73472,lng:141.07694},
+{prefecture:"岩手県",city:"雫石町",lat:39.69611,lng:140.97556},
+{prefecture:"岩手県",city:"葛巻町",lat:40.03972,lng:141.43639},
+{prefecture:"岩手県",city:"岩手町",lat:39.9725,lng:141.2125},
+{prefecture:"岩手県",city:"紫波町",lat:39.55454,lng:141.1558},
+{prefecture:"岩手県",city:"矢巾町",lat:39.60583,lng:141.14306},
+{prefecture:"岩手県",city:"西和賀町",lat:39.31778,lng:140.77917},
+{prefecture:"岩手県",city:"金ケ崎町",lat:39.19556,lng:141.11611},
+{prefecture:"岩手県",city:"平泉町",lat:38.98667,lng:141.11417},
+{prefecture:"岩手県",city:"住田町",lat:39.14194,lng:141.57583},
+{prefecture:"岩手県",city:"大槌町",lat:39.3582,lng:141.89973},
+{prefecture:"岩手県",city:"山田町",lat:39.4675,lng:141.94889},
+{prefecture:"岩手県",city:"岩泉町",lat:39.84306,lng:141.79667},
+{prefecture:"岩手県",city:"田野畑村",lat:39.93028,lng:141.88889},
+{prefecture:"岩手県",city:"普代村",lat:40.00528,lng:141.88611},
+{prefecture:"岩手県",city:"軽米町",lat:40.32667,lng:141.46056},
+{prefecture:"岩手県",city:"野田村",lat:40.11,lng:141.81806},
+{prefecture:"岩手県",city:"九戸村",lat:40.21139,lng:141.41889},
+{prefecture:"岩手県",city:"洋野町",lat:40.40861,lng:141.71806},
+{prefecture:"岩手県",city:"一戸町",lat:40.21306,lng:141.29528},
+{prefecture:"宮城県",city:"仙台市",lat:38.26806,lng:140.86972},
+{prefecture:"宮城県",city:"石巻市",lat:38.43417,lng:141.30278},
+{prefecture:"宮城県",city:"塩竈市",lat:38.31444,lng:141.02222},
+{prefecture:"宮城県",city:"気仙沼市",lat:38.90833,lng:141.57},
+{prefecture:"宮城県",city:"白石市",lat:38.00222,lng:140.61972},
+{prefecture:"宮城県",city:"名取市",lat:38.17167,lng:140.89194},
+{prefecture:"宮城県",city:"角田市",lat:37.97722,lng:140.78194},
+{prefecture:"宮城県",city:"多賀城市",lat:38.29389,lng:141.00444},
+{prefecture:"宮城県",city:"岩沼市",lat:38.10444,lng:140.87},
+{prefecture:"宮城県",city:"登米市",lat:38.69194,lng:141.18778},
+{prefecture:"宮城県",city:"栗原市",lat:38.73028,lng:141.02139},
+{prefecture:"宮城県",city:"東松島市",lat:38.42639,lng:141.21056},
+{prefecture:"宮城県",city:"大崎市",lat:38.57722,lng:140.95556},
+{prefecture:"宮城県",city:"富谷市",lat:38.4,lng:140.89528},
+{prefecture:"宮城県",city:"蔵王町",lat:38.09806,lng:140.65889},
+{prefecture:"宮城県",city:"七ヶ宿町",lat:37.99306,lng:140.44167},
+{prefecture:"宮城県",city:"大河原町",lat:38.04944,lng:140.73083},
+{prefecture:"宮城県",city:"村田町",lat:38.11861,lng:140.7225},
+{prefecture:"宮城県",city:"柴田町",lat:38.05639,lng:140.76583},
+{prefecture:"宮城県",city:"川崎町",lat:38.17778,lng:140.64361},
+{prefecture:"宮城県",city:"丸森町",lat:37.91139,lng:140.76556},
+{prefecture:"宮城県",city:"亘理町",lat:38.04426,lng:140.86792},
+{prefecture:"宮城県",city:"山元町",lat:37.9625,lng:140.87778},
+{prefecture:"宮城県",city:"松島町",lat:38.38015,lng:141.06729},
+{prefecture:"宮城県",city:"七ヶ浜町",lat:38.30472,lng:141.05944},
+{prefecture:"宮城県",city:"利府町",lat:38.33028,lng:140.97556},
+{prefecture:"宮城県",city:"大和町",lat:38.4375,lng:140.88639},
+{prefecture:"宮城県",city:"大郷町",lat:38.42444,lng:141.00444},
+{prefecture:"宮城県",city:"大衡村",lat:38.4675,lng:140.88028},
+{prefecture:"宮城県",city:"色麻町",lat:38.54889,lng:140.85},
+{prefecture:"宮城県",city:"加美町",lat:38.57194,lng:140.855},
+{prefecture:"宮城県",city:"涌谷町",lat:38.53972,lng:141.12833},
+{prefecture:"宮城県",city:"美里町",lat:38.54444,lng:141.05694},
+{prefecture:"宮城県",city:"女川町",lat:38.44539,lng:141.44269},
+{prefecture:"宮城県",city:"南三陸町",lat:38.68067,lng:141.46249},
+{prefecture:"秋田県",city:"秋田市",lat:39.71972,lng:140.1025},
+{prefecture:"秋田県",city:"能代市",lat:40.21222,lng:140.02667},
+{prefecture:"秋田県",city:"横手市",lat:39.31378,lng:140.56664},
+{prefecture:"秋田県",city:"大館市",lat:40.27167,lng:140.56472},
+{prefecture:"秋田県",city:"男鹿市",lat:39.88667,lng:139.84778},
+{prefecture:"秋田県",city:"湯沢市",lat:39.16389,lng:140.495},
+{prefecture:"秋田県",city:"鹿角市",lat:40.21583,lng:140.78833},
+{prefecture:"秋田県",city:"由利本荘市",lat:39.38583,lng:140.04889},
+{prefecture:"秋田県",city:"潟上市",lat:39.85729,lng:140.01305},
+{prefecture:"秋田県",city:"大仙市",lat:39.45306,lng:140.47556},
+{prefecture:"秋田県",city:"北秋田市",lat:40.22611,lng:140.37083},
+{prefecture:"秋田県",city:"にかほ市",lat:39.20306,lng:139.90778},
+{prefecture:"秋田県",city:"仙北市",lat:39.7,lng:140.73056},
+{prefecture:"秋田県",city:"小坂町",lat:40.33293,lng:140.73619},
+{prefecture:"秋田県",city:"上小阿仁村",lat:40.06333,lng:140.29583},
+{prefecture:"秋田県",city:"藤里町",lat:40.27833,lng:140.26194},
+{prefecture:"秋田県",city:"三種町",lat:40.10167,lng:140.005},
+{prefecture:"秋田県",city:"八峰町",lat:40.31889,lng:140.03861},
+{prefecture:"秋田県",city:"五城目町",lat:39.94417,lng:140.11167},
+{prefecture:"秋田県",city:"八郎潟町",lat:39.94944,lng:140.07333},
+{prefecture:"秋田県",city:"井川町",lat:39.91417,lng:140.08167},
+{prefecture:"秋田県",city:"大潟村",lat:40.01778,lng:139.96},
+{prefecture:"秋田県",city:"美郷町",lat:39.46167,lng:140.5825},
+{prefecture:"秋田県",city:"羽後町",lat:39.19944,lng:140.41306},
+{prefecture:"秋田県",city:"東成瀬村",lat:39.17889,lng:140.64889},
+{prefecture:"山形県",city:"山形市",lat:38.25556,lng:140.33972},
+{prefecture:"山形県",city:"米沢市",lat:37.92222,lng:140.11694},
+{prefecture:"山形県",city:"鶴岡市",lat:38.72722,lng:139.82667},
+{prefecture:"山形県",city:"酒田市",lat:38.91444,lng:139.83639},
+{prefecture:"山形県",city:"新庄市",lat:38.76472,lng:140.30194},
+{prefecture:"山形県",city:"寒河江市",lat:38.38111,lng:140.27611},
+{prefecture:"山形県",city:"上山市",lat:38.14972,lng:140.26778},
+{prefecture:"山形県",city:"村山市",lat:38.48361,lng:140.38056},
+{prefecture:"山形県",city:"長井市",lat:38.10609,lng:140.03395},
+{prefecture:"山形県",city:"天童市",lat:38.36222,lng:140.37833},
+{prefecture:"山形県",city:"東根市",lat:38.43139,lng:140.39111},
+{prefecture:"山形県",city:"尾花沢市",lat:38.60083,lng:140.40583},
+{prefecture:"山形県",city:"南陽市",lat:38.05528,lng:140.14833},
+{prefecture:"山形県",city:"山辺町",lat:38.28917,lng:140.2625},
+{prefecture:"山形県",city:"中山町",lat:38.33333,lng:140.28306},
+{prefecture:"山形県",city:"河北町",lat:38.42639,lng:140.31444},
+{prefecture:"山形県",city:"西川町",lat:38.42667,lng:140.14778},
+{prefecture:"山形県",city:"朝日町",lat:38.29917,lng:140.14583},
+{prefecture:"山形県",city:"大江町",lat:38.38083,lng:140.20667},
+{prefecture:"山形県",city:"大石田町",lat:38.59389,lng:140.37278},
+{prefecture:"山形県",city:"金山町",lat:38.88333,lng:140.33944},
+{prefecture:"山形県",city:"最上町",lat:38.75861,lng:140.51944},
+{prefecture:"山形県",city:"舟形町",lat:38.69167,lng:140.32},
+{prefecture:"山形県",city:"真室川町",lat:38.85778,lng:140.2525},
+{prefecture:"山形県",city:"大蔵村",lat:38.70417,lng:140.23056},
+{prefecture:"山形県",city:"鮭川村",lat:38.79611,lng:140.22167},
+{prefecture:"山形県",city:"戸沢村",lat:38.73778,lng:140.14361},
+{prefecture:"山形県",city:"高畠町",lat:38.00278,lng:140.18917},
+{prefecture:"山形県",city:"川西町",lat:38.0052,lng:140.05318},
+{prefecture:"山形県",city:"小国町",lat:38.06139,lng:139.74333},
+{prefecture:"山形県",city:"白鷹町",lat:38.18306,lng:140.09861},
+{prefecture:"山形県",city:"飯豊町",lat:38.04583,lng:139.9875},
+{prefecture:"山形県",city:"三川町",lat:38.79444,lng:139.84972},
+{prefecture:"山形県",city:"庄内町",lat:38.84972,lng:139.90472},
+{prefecture:"山形県",city:"遊佐町",lat:39.01484,lng:139.90866},
+{prefecture:"福島県",city:"福島市",lat:37.76083,lng:140.47472},
+{prefecture:"福島県",city:"会津若松市",lat:37.49472,lng:139.92972},
+{prefecture:"福島県",city:"郡山市",lat:37.40056,lng:140.35972},
+{prefecture:"福島県",city:"いわき市",lat:37.05056,lng:140.88778},
+{prefecture:"福島県",city:"白河市",lat:37.12639,lng:140.21083},
+{prefecture:"福島県",city:"須賀川市",lat:37.28667,lng:140.37278},
+{prefecture:"福島県",city:"喜多方市",lat:37.65111,lng:139.87444},
+{prefecture:"福島県",city:"相馬市",lat:37.79667,lng:140.91972},
+{prefecture:"福島県",city:"二本松市",lat:37.58472,lng:140.43139},
+{prefecture:"福島県",city:"田村市",lat:37.44062,lng:140.57631},
+{prefecture:"福島県",city:"南相馬市",lat:37.64222,lng:140.95722},
+{prefecture:"福島県",city:"伊達市",lat:37.81889,lng:140.56306},
+{prefecture:"福島県",city:"本宮市",lat:37.51333,lng:140.39389},
+{prefecture:"福島県",city:"桑折町",lat:37.85472,lng:140.52085},
+{prefecture:"福島県",city:"国見町",lat:37.87694,lng:140.54944},
+{prefecture:"福島県",city:"川俣町",lat:37.665,lng:140.59833},
+{prefecture:"福島県",city:"大玉村",lat:37.53444,lng:140.37111},
+{prefecture:"福島県",city:"鏡石町",lat:37.25278,lng:140.34361},
+{prefecture:"福島県",city:"天栄村",lat:37.25528,lng:140.24722},
+{prefecture:"福島県",city:"下郷町",lat:37.25556,lng:139.87222},
+{prefecture:"福島県",city:"檜枝岐村",lat:37.02417,lng:139.38889},
+{prefecture:"福島県",city:"只見町",lat:37.34861,lng:139.31583},
+{prefecture:"福島県",city:"南会津町",lat:37.20028,lng:139.77333},
+{prefecture:"福島県",city:"北塩原村",lat:37.65583,lng:139.93778},
+{prefecture:"福島県",city:"西会津町",lat:37.5874,lng:139.6493},
+{prefecture:"福島県",city:"磐梯町",lat:37.56194,lng:139.98833},
+{prefecture:"福島県",city:"猪苗代町",lat:37.55778,lng:140.10472},
+{prefecture:"福島県",city:"会津坂下町",lat:37.56139,lng:139.82167},
+{prefecture:"福島県",city:"湯川村",lat:37.56583,lng:139.88667},
+{prefecture:"福島県",city:"柳津町",lat:37.52611,lng:139.71944},
+{prefecture:"福島県",city:"三島町",lat:37.47028,lng:139.64444},
+{prefecture:"福島県",city:"金山町",lat:37.45389,lng:139.52472},
+{prefecture:"福島県",city:"昭和村",lat:37.33583,lng:139.61056},
+{prefecture:"福島県",city:"会津美里町",lat:37.46498,lng:139.83418},
+{prefecture:"福島県",city:"西郷村",lat:37.14194,lng:140.15528},
+{prefecture:"福島県",city:"泉崎村",lat:37.15378,lng:140.30336},
+{prefecture:"福島県",city:"中島村",lat:37.14861,lng:140.35028},
+{prefecture:"福島県",city:"矢吹町",lat:37.20111,lng:140.33861},
+{prefecture:"福島県",city:"棚倉町",lat:37.02972,lng:140.37972},
+{prefecture:"福島県",city:"矢祭町",lat:36.87139,lng:140.42472},
+{prefecture:"福島県",city:"塙町",lat:36.95722,lng:140.40972},
+{prefecture:"福島県",city:"鮫川村",lat:37.0425,lng:140.50972},
+{prefecture:"福島県",city:"石川町",lat:37.15707,lng:140.44678},
+{prefecture:"福島県",city:"玉川村",lat:37.21083,lng:140.40889},
+{prefecture:"福島県",city:"平田村",lat:37.22199,lng:140.57566},
+{prefecture:"福島県",city:"浅川町",lat:37.08083,lng:140.41278},
+{prefecture:"福島県",city:"古殿町",lat:37.08917,lng:140.55583},
+{prefecture:"福島県",city:"三春町",lat:37.44111,lng:140.49278},
+{prefecture:"福島県",city:"小野町",lat:37.28694,lng:140.62639},
+{prefecture:"福島県",city:"広野町",lat:37.21444,lng:140.99472},
+{prefecture:"福島県",city:"楢葉町",lat:37.2825,lng:140.99361},
+{prefecture:"福島県",city:"富岡町",lat:37.34556,lng:141.00861},
+{prefecture:"福島県",city:"川内村",lat:37.3375,lng:140.80944},
+{prefecture:"福島県",city:"大熊町",lat:37.38209,lng:140.95826},
+{prefecture:"福島県",city:"双葉町",lat:36.92186,lng:140.80063},
+{prefecture:"福島県",city:"浪江町",lat:37.49472,lng:141.00083},
+{prefecture:"福島県",city:"葛尾村",lat:37.50361,lng:140.76444},
+{prefecture:"福島県",city:"新地町",lat:37.87611,lng:140.91944},
+{prefecture:"福島県",city:"飯舘村",lat:37.67917,lng:140.73556},
+{prefecture:"茨城県",city:"水戸市",lat:36.36583,lng:140.47139},
+{prefecture:"茨城県",city:"日立市",lat:36.59917,lng:140.65167},
+{prefecture:"茨城県",city:"土浦市",lat:36.07839,lng:140.20414},
+{prefecture:"茨城県",city:"古河市",lat:36.17889,lng:139.75583},
+{prefecture:"茨城県",city:"石岡市",lat:36.19083,lng:140.28722},
+{prefecture:"茨城県",city:"結城市",lat:36.28963,lng:139.87147},
+{prefecture:"茨城県",city:"龍ケ崎市",lat:35.91167,lng:140.18222},
+{prefecture:"茨城県",city:"下妻市",lat:36.18444,lng:139.9675},
+{prefecture:"茨城県",city:"常総市",lat:36.02361,lng:139.99389},
+{prefecture:"茨城県",city:"常陸太田市",lat:36.53833,lng:140.53111},
+{prefecture:"茨城県",city:"高萩市",lat:36.71361,lng:140.70972},
+{prefecture:"茨城県",city:"北茨城市",lat:36.80194,lng:140.75111},
+{prefecture:"茨城県",city:"笠間市",lat:36.345,lng:140.30417},
+{prefecture:"茨城県",city:"取手市",lat:35.91139,lng:140.05028},
+{prefecture:"茨城県",city:"牛久市",lat:35.97944,lng:140.14972},
+{prefecture:"茨城県",city:"つくば市",lat:36.08361,lng:140.07639},
+{prefecture:"茨城県",city:"ひたちなか市",lat:36.39639,lng:140.53444},
+{prefecture:"茨城県",city:"鹿嶋市",lat:35.96583,lng:140.645},
+{prefecture:"茨城県",city:"潮来市",lat:35.94722,lng:140.55528},
+{prefecture:"茨城県",city:"守谷市",lat:35.95139,lng:139.97556},
+{prefecture:"茨城県",city:"常陸大宮市",lat:36.5425,lng:140.41083},
+{prefecture:"茨城県",city:"那珂市",lat:36.4575,lng:140.48667},
+{prefecture:"茨城県",city:"筑西市",lat:36.30526,lng:139.97942},
+{prefecture:"茨城県",city:"坂東市",lat:36.04833,lng:139.88889},
+{prefecture:"茨城県",city:"稲敷市",lat:35.97293,lng:140.30358},
+{prefecture:"茨城県",city:"かすみがうら市",lat:36.15194,lng:140.23722},
+{prefecture:"茨城県",city:"桜川市",lat:36.32722,lng:140.09056},
+{prefecture:"茨城県",city:"神栖市",lat:35.89,lng:140.66472},
+{prefecture:"茨城県",city:"行方市",lat:35.99028,lng:140.48917},
+{prefecture:"茨城県",city:"鉾田市",lat:36.15861,lng:140.51639},
+{prefecture:"茨城県",city:"つくばみらい市",lat:35.96306,lng:140.03722},
+{prefecture:"茨城県",city:"小美玉市",lat:36.23944,lng:140.3525},
+{prefecture:"茨城県",city:"茨城町",lat:36.28694,lng:140.42472},
+{prefecture:"茨城県",city:"大洗町",lat:36.31333,lng:140.575},
+{prefecture:"茨城県",city:"城里町",lat:36.47917,lng:140.37639},
+{prefecture:"茨城県",city:"東海村",lat:36.47306,lng:140.56611},
+{prefecture:"茨城県",city:"大子町",lat:36.76806,lng:140.35528},
+{prefecture:"茨城県",city:"美浦村",lat:36.00444,lng:140.30194},
+{prefecture:"茨城県",city:"阿見町",lat:36.03083,lng:140.215},
+{prefecture:"茨城県",city:"河内町",lat:35.88472,lng:140.24444},
+{prefecture:"茨城県",city:"八千代町",lat:36.18139,lng:139.89139},
+{prefecture:"茨城県",city:"五霞町",lat:36.11444,lng:139.74528},
+{prefecture:"茨城県",city:"境町",lat:36.10861,lng:139.795},
+{prefecture:"茨城県",city:"利根町",lat:35.85778,lng:140.13944},
+{prefecture:"栃木県",city:"宇都宮市",lat:36.55528,lng:139.88278},
+{prefecture:"栃木県",city:"足利市",lat:36.34028,lng:139.44972},
+{prefecture:"栃木県",city:"栃木市",lat:36.38241,lng:139.73411},
+{prefecture:"栃木県",city:"佐野市",lat:36.31444,lng:139.57833},
+{prefecture:"栃木県",city:"鹿沼市",lat:36.56722,lng:139.745},
+{prefecture:"栃木県",city:"日光市",lat:36.72,lng:139.69833},
+{prefecture:"栃木県",city:"小山市",lat:36.31472,lng:139.80028},
+{prefecture:"栃木県",city:"真岡市",lat:36.44028,lng:140.01306},
+{prefecture:"栃木県",city:"大田原市",lat:36.87083,lng:140.01556},
+{prefecture:"栃木県",city:"矢板市",lat:36.80667,lng:139.92417},
+{prefecture:"栃木県",city:"那須塩原市",lat:36.96167,lng:140.04611},
+{prefecture:"栃木県",city:"さくら市",lat:36.68528,lng:139.96639},
+{prefecture:"栃木県",city:"那須烏山市",lat:36.65694,lng:140.15167},
+{prefecture:"栃木県",city:"下野市",lat:36.39523,lng:139.85192},
+{prefecture:"栃木県",city:"上三川町",lat:36.43917,lng:139.91},
+{prefecture:"栃木県",city:"益子町",lat:36.4675,lng:140.09306},
+{prefecture:"栃木県",city:"茂木町",lat:36.53222,lng:140.1875},
+{prefecture:"栃木県",city:"市貝町",lat:36.54333,lng:140.10222},
+{prefecture:"栃木県",city:"芳賀町",lat:36.54806,lng:140.05806},
+{prefecture:"栃木県",city:"壬生町",lat:36.42722,lng:139.80389},
+{prefecture:"栃木県",city:"野木町",lat:36.23306,lng:139.74083},
+{prefecture:"栃木県",city:"塩谷町",lat:36.7775,lng:139.85056},
+{prefecture:"栃木県",city:"高根沢町",lat:36.63111,lng:139.98667},
+{prefecture:"栃木県",city:"那須町",lat:37.01972,lng:140.12111},
+{prefecture:"栃木県",city:"那珂川町",lat:36.73622,lng:140.17282},
+{prefecture:"群馬県",city:"前橋市",lat:36.38917,lng:139.06361},
+{prefecture:"群馬県",city:"高崎市",lat:36.32194,lng:139.00361},
+{prefecture:"群馬県",city:"桐生市",lat:36.40528,lng:139.33056},
+{prefecture:"群馬県",city:"伊勢崎市",lat:36.31139,lng:139.19667},
+{prefecture:"群馬県",city:"太田市",lat:36.29167,lng:139.37583},
+{prefecture:"群馬県",city:"沼田市",lat:36.64396,lng:139.04278},
+{prefecture:"群馬県",city:"館林市",lat:36.245,lng:139.54222},
+{prefecture:"群馬県",city:"渋川市",lat:36.48944,lng:139.00056},
+{prefecture:"群馬県",city:"藤岡市",lat:36.25861,lng:139.07472},
+{prefecture:"群馬県",city:"富岡市",lat:36.26,lng:138.89},
+{prefecture:"群馬県",city:"安中市",lat:36.32639,lng:138.88722},
+{prefecture:"群馬県",city:"みどり市",lat:36.39472,lng:139.28111},
+{prefecture:"群馬県",city:"榛東村",lat:36.43865,lng:138.96712},
+{prefecture:"群馬県",city:"吉岡町",lat:36.4475,lng:139.01028},
+{prefecture:"群馬県",city:"上野村",lat:36.08333,lng:138.77722},
+{prefecture:"群馬県",city:"神流町",lat:36.11611,lng:138.91694},
+{prefecture:"群馬県",city:"下仁田町",lat:36.2125,lng:138.78917},
+{prefecture:"群馬県",city:"南牧村",lat:36.15861,lng:138.71139},
+{prefecture:"群馬県",city:"甘楽町",lat:36.24306,lng:138.92194},
+{prefecture:"群馬県",city:"中之条町",lat:36.59,lng:138.84111},
+{prefecture:"群馬県",city:"長野原町",lat:36.54432,lng:138.64984},
+{prefecture:"群馬県",city:"嬬恋村",lat:36.51667,lng:138.53028},
+{prefecture:"群馬県",city:"草津町",lat:36.62056,lng:138.59611},
+{prefecture:"群馬県",city:"高山村",lat:36.62083,lng:138.94361},
+{prefecture:"群馬県",city:"東吾妻町",lat:36.57156,lng:138.82057},
+{prefecture:"群馬県",city:"片品村",lat:36.7725,lng:139.22528},
+{prefecture:"群馬県",city:"川場村",lat:36.69472,lng:139.10667},
+{prefecture:"群馬県",city:"昭和村",lat:36.63972,lng:139.06583},
+{prefecture:"群馬県",city:"みなかみ町",lat:36.67889,lng:138.99917},
+{prefecture:"群馬県",city:"玉村町",lat:36.30444,lng:139.115},
+{prefecture:"群馬県",city:"板倉町",lat:36.22596,lng:139.60194},
+{prefecture:"群馬県",city:"明和町",lat:36.21139,lng:139.53417},
+{prefecture:"群馬県",city:"千代田町",lat:36.21778,lng:139.4425},
+{prefecture:"群馬県",city:"大泉町",lat:36.24778,lng:139.405},
+{prefecture:"群馬県",city:"邑楽町",lat:36.2525,lng:139.4625},
+{prefecture:"埼玉県",city:"さいたま市",lat:35.86167,lng:139.64528},
+{prefecture:"埼玉県",city:"川越市",lat:35.925,lng:139.48583},
+{prefecture:"埼玉県",city:"熊谷市",lat:36.14722,lng:139.38861},
+{prefecture:"埼玉県",city:"川口市",lat:35.80673,lng:139.7234},
+{prefecture:"埼玉県",city:"行田市",lat:36.13889,lng:139.45583},
+{prefecture:"埼玉県",city:"秩父市",lat:35.99167,lng:139.08556},
+{prefecture:"埼玉県",city:"所沢市",lat:35.79944,lng:139.46889},
+{prefecture:"埼玉県",city:"飯能市",lat:35.85583,lng:139.32778},
+{prefecture:"埼玉県",city:"加須市",lat:36.13139,lng:139.60194},
+{prefecture:"埼玉県",city:"本庄市",lat:36.24389,lng:139.19028},
+{prefecture:"埼玉県",city:"東松山市",lat:36.04222,lng:139.4},
+{prefecture:"埼玉県",city:"春日部市",lat:35.97528,lng:139.7525},
+{prefecture:"埼玉県",city:"狭山市",lat:35.85306,lng:139.41222},
+{prefecture:"埼玉県",city:"羽生市",lat:36.17278,lng:139.54861},
+{prefecture:"埼玉県",city:"鴻巣市",lat:36.06583,lng:139.52222},
+{prefecture:"埼玉県",city:"深谷市",lat:36.1975,lng:139.28139},
+{prefecture:"埼玉県",city:"上尾市",lat:35.9775,lng:139.59333},
+{prefecture:"埼玉県",city:"草加市",lat:35.82556,lng:139.80556},
+{prefecture:"埼玉県",city:"越谷市",lat:35.89111,lng:139.79083},
+{prefecture:"埼玉県",city:"蕨市",lat:35.82556,lng:139.67944},
+{prefecture:"埼玉県",city:"戸田市",lat:35.8175,lng:139.67778},
+{prefecture:"埼玉県",city:"入間市",lat:35.83583,lng:139.39111},
+{prefecture:"埼玉県",city:"朝霞市",lat:35.79722,lng:139.59361},
+{prefecture:"埼玉県",city:"志木市",lat:35.83667,lng:139.58028},
+{prefecture:"埼玉県",city:"和光市",lat:35.78139,lng:139.60583},
+{prefecture:"埼玉県",city:"新座市",lat:35.79333,lng:139.56528},
+{prefecture:"埼玉県",city:"桶川市",lat:36.00278,lng:139.55833},
+{prefecture:"埼玉県",city:"久喜市",lat:36.06222,lng:139.66694},
+{prefecture:"埼玉県",city:"北本市",lat:36.02722,lng:139.53028},
+{prefecture:"埼玉県",city:"八潮市",lat:35.82278,lng:139.83917},
+{prefecture:"埼玉県",city:"富士見市",lat:35.85667,lng:139.54917},
+{prefecture:"埼玉県",city:"三郷市",lat:35.83028,lng:139.8725},
+{prefecture:"埼玉県",city:"蓮田市",lat:35.99417,lng:139.66222},
+{prefecture:"埼玉県",city:"坂戸市",lat:35.95722,lng:139.40306},
+{prefecture:"埼玉県",city:"幸手市",lat:36.07806,lng:139.72583},
+{prefecture:"埼玉県",city:"鶴ヶ島市",lat:35.93444,lng:139.39306},
+{prefecture:"埼玉県",city:"日高市",lat:35.90778,lng:139.33917},
+{prefecture:"埼玉県",city:"吉川市",lat:35.89596,lng:139.85565},
+{prefecture:"埼玉県",city:"ふじみ野市",lat:35.87944,lng:139.51972},
+{prefecture:"埼玉県",city:"白岡市",lat:36.01889,lng:139.67694},
+{prefecture:"埼玉県",city:"伊奈町",lat:36.0,lng:139.62389},
+{prefecture:"埼玉県",city:"三芳町",lat:35.82833,lng:139.52667},
+{prefecture:"埼玉県",city:"毛呂山町",lat:35.94167,lng:139.31611},
+{prefecture:"埼玉県",city:"越生町",lat:35.96444,lng:139.29417},
+{prefecture:"埼玉県",city:"滑川町",lat:36.06611,lng:139.36083},
+{prefecture:"埼玉県",city:"嵐山町",lat:36.05667,lng:139.32028},
+{prefecture:"埼玉県",city:"小川町",lat:36.05667,lng:139.26194},
+{prefecture:"埼玉県",city:"川島町",lat:35.99249,lng:139.48435},
+{prefecture:"埼玉県",city:"吉見町",lat:36.04,lng:139.45389},
+{prefecture:"埼玉県",city:"鳩山町",lat:35.98167,lng:139.33417},
+{prefecture:"埼玉県",city:"ときがわ町",lat:36.00861,lng:139.29694},
+{prefecture:"埼玉県",city:"横瀬町",lat:35.98722,lng:139.10028},
+{prefecture:"埼玉県",city:"皆野町",lat:36.07083,lng:139.09889},
+{prefecture:"埼玉県",city:"長瀞町",lat:36.11472,lng:139.11},
+{prefecture:"埼玉県",city:"小鹿野町",lat:36.01722,lng:139.00861},
+{prefecture:"埼玉県",city:"東秩父村",lat:36.05806,lng:139.19472},
+{prefecture:"埼玉県",city:"美里町",lat:36.17722,lng:139.18139},
+{prefecture:"埼玉県",city:"神川町",lat:36.21389,lng:139.10194},
+{prefecture:"埼玉県",city:"上里町",lat:36.25194,lng:139.14472},
+{prefecture:"埼玉県",city:"寄居町",lat:36.11833,lng:139.19306},
+{prefecture:"埼玉県",city:"宮代町",lat:36.0225,lng:139.72278},
+{prefecture:"埼玉県",city:"杉戸町",lat:36.02556,lng:139.73667},
+{prefecture:"埼玉県",city:"松伏町",lat:35.92583,lng:139.81528},
+{prefecture:"千葉県",city:"千葉市",lat:35.60722,lng:140.10639},
+{prefecture:"千葉県",city:"銚子市",lat:35.73472,lng:140.82667},
+{prefecture:"千葉県",city:"市川市",lat:35.72194,lng:139.93111},
+{prefecture:"千葉県",city:"船橋市",lat:35.69472,lng:139.9825},
+{prefecture:"千葉県",city:"館山市",lat:34.99667,lng:139.87},
+{prefecture:"千葉県",city:"木更津市",lat:35.38121,lng:139.9249},
+{prefecture:"千葉県",city:"松戸市",lat:35.78778,lng:139.90306},
+{prefecture:"千葉県",city:"野田市",lat:35.955,lng:139.87472},
+{prefecture:"千葉県",city:"茂原市",lat:35.42833,lng:140.28806},
+{prefecture:"千葉県",city:"成田市",lat:35.77667,lng:140.31833},
+{prefecture:"千葉県",city:"佐倉市",lat:35.72389,lng:140.22389},
+{prefecture:"千葉県",city:"東金市",lat:35.56,lng:140.36611},
+{prefecture:"千葉県",city:"旭市",lat:35.71612,lng:140.64822},
+{prefecture:"千葉県",city:"習志野市",lat:35.68083,lng:140.02667},
+{prefecture:"千葉県",city:"柏市",lat:35.86806,lng:139.97639},
+{prefecture:"千葉県",city:"勝浦市",lat:35.1525,lng:140.32111},
+{prefecture:"千葉県",city:"市原市",lat:35.49806,lng:140.11556},
+{prefecture:"千葉県",city:"流山市",lat:35.85611,lng:139.9025},
+{prefecture:"千葉県",city:"八千代市",lat:35.7225,lng:140.09972},
+{prefecture:"千葉県",city:"我孫子市",lat:35.86417,lng:140.02833},
+{prefecture:"千葉県",city:"鴨川市",lat:35.11417,lng:140.09889},
+{prefecture:"千葉県",city:"鎌ケ谷市",lat:35.77694,lng:140.00083},
+{prefecture:"千葉県",city:"君津市",lat:35.33056,lng:139.9025},
+{prefecture:"千葉県",city:"富津市",lat:35.30417,lng:139.85694},
+{prefecture:"千葉県",city:"浦安市",lat:35.65361,lng:139.90167},
+{prefecture:"千葉県",city:"四街道市",lat:35.67,lng:140.16833},
+{prefecture:"千葉県",city:"袖ケ浦市",lat:35.43,lng:139.95472},
+{prefecture:"千葉県",city:"八街市",lat:35.66583,lng:140.31833},
+{prefecture:"千葉県",city:"印西市",lat:35.83222,lng:140.14583},
+{prefecture:"千葉県",city:"白井市",lat:35.79167,lng:140.05639},
+{prefecture:"千葉県",city:"富里市",lat:35.72667,lng:140.34306},
+{prefecture:"千葉県",city:"南房総市",lat:35.04333,lng:139.84028},
+{prefecture:"千葉県",city:"匝瑳市",lat:35.70778,lng:140.56444},
+{prefecture:"千葉県",city:"香取市",lat:35.89778,lng:140.49917},
+{prefecture:"千葉県",city:"山武市",lat:35.60278,lng:140.41361},
+{prefecture:"千葉県",city:"いすみ市",lat:35.25389,lng:140.38528},
+{prefecture:"千葉県",city:"大網白里市",lat:35.52167,lng:140.32111},
+{prefecture:"千葉県",city:"酒々井町",lat:35.725,lng:140.26944},
+{prefecture:"千葉県",city:"栄町",lat:35.84083,lng:140.24389},
+{prefecture:"千葉県",city:"神崎町",lat:35.90167,lng:140.40528},
+{prefecture:"千葉県",city:"多古町",lat:35.73556,lng:140.46778},
+{prefecture:"千葉県",city:"東庄町",lat:35.83722,lng:140.66889},
+{prefecture:"千葉県",city:"九十九里町",lat:35.535,lng:140.44056},
+{prefecture:"千葉県",city:"芝山町",lat:35.69306,lng:140.41417},
+{prefecture:"千葉県",city:"横芝光町",lat:35.66556,lng:140.50417},
+{prefecture:"千葉県",city:"一宮町",lat:35.37278,lng:140.36889},
+{prefecture:"千葉県",city:"睦沢町",lat:35.36111,lng:140.31917},
+{prefecture:"千葉県",city:"長生村",lat:35.41222,lng:140.35417},
+{prefecture:"千葉県",city:"白子町",lat:35.45444,lng:140.37444},
+{prefecture:"千葉県",city:"長柄町",lat:35.43111,lng:140.22694},
+{prefecture:"千葉県",city:"長南町",lat:35.38667,lng:140.23722},
+{prefecture:"千葉県",city:"大多喜町",lat:35.285,lng:140.24556},
+{prefecture:"千葉県",city:"御宿町",lat:35.19167,lng:140.34861},
+{prefecture:"千葉県",city:"鋸南町",lat:35.11111,lng:139.83556},
+{prefecture:"東京都",city:"千代田区",lat:35.69389,lng:139.75361},
+{prefecture:"東京都",city:"中央区",lat:35.67083,lng:139.77222},
+{prefecture:"東京都",city:"港区",lat:35.65806,lng:139.75167},
+{prefecture:"東京都",city:"新宿区",lat:35.69389,lng:139.70361},
+{prefecture:"東京都",city:"文京区",lat:35.70806,lng:139.75222},
+{prefecture:"東京都",city:"台東区",lat:35.71278,lng:139.78},
+{prefecture:"東京都",city:"墨田区",lat:35.71056,lng:139.80167},
+{prefecture:"東京都",city:"江東区",lat:35.67306,lng:139.81722},
+{prefecture:"東京都",city:"品川区",lat:35.60889,lng:139.73028},
+{prefecture:"東京都",city:"目黒区",lat:35.64139,lng:139.69833},
+{prefecture:"東京都",city:"大田区",lat:35.56139,lng:139.71611},
+{prefecture:"東京都",city:"世田谷区",lat:35.64611,lng:139.65306},
+{prefecture:"東京都",city:"渋谷区",lat:35.66389,lng:139.69806},
+{prefecture:"東京都",city:"中野区",lat:35.7075,lng:139.66389},
+{prefecture:"東京都",city:"杉並区",lat:35.69944,lng:139.63639},
+{prefecture:"東京都",city:"豊島区",lat:35.72612,lng:139.71668},
+{prefecture:"東京都",city:"北区",lat:35.75278,lng:139.73361},
+{prefecture:"東京都",city:"荒川区",lat:35.73611,lng:139.78333},
+{prefecture:"東京都",city:"板橋区",lat:35.75111,lng:139.70944},
+{prefecture:"東京都",city:"練馬区",lat:35.73556,lng:139.65222},
+{prefecture:"東京都",city:"足立区",lat:35.775,lng:139.80472},
+{prefecture:"東京都",city:"葛飾区",lat:35.74333,lng:139.84722},
+{prefecture:"東京都",city:"江戸川区",lat:35.70667,lng:139.86833},
+{prefecture:"東京都",city:"八王子市",lat:35.66667,lng:139.31583},
+{prefecture:"東京都",city:"立川市",lat:35.71389,lng:139.40778},
+{prefecture:"東京都",city:"武蔵野市",lat:35.71778,lng:139.56611},
+{prefecture:"東京都",city:"三鷹市",lat:35.68333,lng:139.55944},
+{prefecture:"東京都",city:"青梅市",lat:35.78778,lng:139.27583},
+{prefecture:"東京都",city:"府中市",lat:35.66889,lng:139.47778},
+{prefecture:"東京都",city:"昭島市",lat:35.70556,lng:139.35361},
+{prefecture:"東京都",city:"調布市",lat:35.65056,lng:139.54083},
+{prefecture:"東京都",city:"町田市",lat:35.54656,lng:139.43853},
+{prefecture:"東京都",city:"小金井市",lat:35.69944,lng:139.50306},
+{prefecture:"東京都",city:"小平市",lat:35.72861,lng:139.4775},
+{prefecture:"東京都",city:"日野市",lat:35.67139,lng:139.395},
+{prefecture:"東京都",city:"東村山市",lat:35.75472,lng:139.46861},
+{prefecture:"東京都",city:"国分寺市",lat:35.71083,lng:139.46222},
+{prefecture:"東京都",city:"国立市",lat:35.68389,lng:139.44139},
+{prefecture:"東京都",city:"福生市",lat:35.73861,lng:139.32667},
+{prefecture:"東京都",city:"狛江市",lat:35.63472,lng:139.57861},
+{prefecture:"東京都",city:"東大和市",lat:35.74556,lng:139.42667},
+{prefecture:"東京都",city:"清瀬市",lat:35.78583,lng:139.52639},
+{prefecture:"東京都",city:"東久留米市",lat:35.75806,lng:139.52972},
+{prefecture:"東京都",city:"武蔵村山市",lat:35.75472,lng:139.3875},
+{prefecture:"東京都",city:"多摩市",lat:35.63694,lng:139.44639},
+{prefecture:"東京都",city:"稲城市",lat:35.63806,lng:139.50472},
+{prefecture:"東京都",city:"羽村市",lat:35.76722,lng:139.31111},
+{prefecture:"東京都",city:"あきる野市",lat:35.72889,lng:139.29417},
+{prefecture:"東京都",city:"西東京市",lat:35.72583,lng:139.53861},
+{prefecture:"東京都",city:"瑞穂町",lat:35.77194,lng:139.35389},
+{prefecture:"東京都",city:"日の出町",lat:35.74222,lng:139.2575},
+{prefecture:"東京都",city:"檜原村",lat:35.72694,lng:139.14889},
+{prefecture:"東京都",city:"奥多摩町",lat:35.80972,lng:139.09639},
+{prefecture:"東京都",city:"大島町",lat:34.75,lng:139.35583},
+{prefecture:"東京都",city:"利島村",lat:34.52944,lng:139.28222},
+{prefecture:"東京都",city:"新島村",lat:34.37694,lng:139.25722},
+{prefecture:"東京都",city:"神津島村",lat:34.20556,lng:139.13472},
+{prefecture:"東京都",city:"三宅村",lat:34.07583,lng:139.47972},
+{prefecture:"東京都",city:"御蔵島村",lat:33.89722,lng:139.59583},
+{prefecture:"東京都",city:"八丈町",lat:33.1128,lng:139.78906},
+{prefecture:"東京都",city:"青ヶ島村",lat:32.46694,lng:139.76333},
+{prefecture:"東京都",city:"小笠原村",lat:27.09444,lng:142.19194},
+{prefecture:"神奈川県",city:"横浜市",lat:35.4502,lng:139.6349},
+{prefecture:"神奈川県",city:"川崎市",lat:35.53083,lng:139.70306},
+{prefecture:"神奈川県",city:"相模原市",lat:35.57139,lng:139.37333},
+{prefecture:"神奈川県",city:"横須賀市",lat:35.28139,lng:139.67222},
+{prefecture:"神奈川県",city:"平塚市",lat:35.33556,lng:139.34972},
+{prefecture:"神奈川県",city:"鎌倉市",lat:35.31917,lng:139.54694},
+{prefecture:"神奈川県",city:"藤沢市",lat:35.33917,lng:139.49139},
+{prefecture:"神奈川県",city:"小田原市",lat:35.26472,lng:139.15222},
+{prefecture:"神奈川県",city:"茅ヶ崎市",lat:35.33389,lng:139.40472},
+{prefecture:"神奈川県",city:"逗子市",lat:35.29556,lng:139.58028},
+{prefecture:"神奈川県",city:"三浦市",lat:35.14417,lng:139.62056},
+{prefecture:"神奈川県",city:"秦野市",lat:35.37472,lng:139.22028},
+{prefecture:"神奈川県",city:"厚木市",lat:35.44306,lng:139.3625},
+{prefecture:"神奈川県",city:"大和市",lat:35.4875,lng:139.45806},
+{prefecture:"神奈川県",city:"伊勢原市",lat:35.40278,lng:139.315},
+{prefecture:"神奈川県",city:"海老名市",lat:35.44639,lng:139.39083},
+{prefecture:"神奈川県",city:"座間市",lat:35.48861,lng:139.4075},
+{prefecture:"神奈川県",city:"南足柄市",lat:35.32056,lng:139.1},
+{prefecture:"神奈川県",city:"綾瀬市",lat:35.43722,lng:139.42694},
+{prefecture:"神奈川県",city:"葉山町",lat:35.27194,lng:139.58639},
+{prefecture:"神奈川県",city:"寒川町",lat:35.37306,lng:139.38417},
+{prefecture:"神奈川県",city:"大磯町",lat:35.30694,lng:139.31139},
+{prefecture:"神奈川県",city:"二宮町",lat:35.29944,lng:139.25528},
+{prefecture:"神奈川県",city:"中井町",lat:35.33083,lng:139.21889},
+{prefecture:"神奈川県",city:"大井町",lat:35.32667,lng:139.15639},
+{prefecture:"神奈川県",city:"松田町",lat:35.34833,lng:139.13944},
+{prefecture:"神奈川県",city:"山北町",lat:35.36056,lng:139.08389},
+{prefecture:"神奈川県",city:"開成町",lat:35.33639,lng:139.12333},
+{prefecture:"神奈川県",city:"箱根町",lat:35.2325,lng:139.10694},
+{prefecture:"神奈川県",city:"真鶴町",lat:35.15833,lng:139.13722},
+{prefecture:"神奈川県",city:"湯河原町",lat:35.14778,lng:139.10833},
+{prefecture:"神奈川県",city:"愛川町",lat:35.52889,lng:139.32167},
+{prefecture:"神奈川県",city:"清川村",lat:35.48222,lng:139.27639},
+{prefecture:"新潟県",city:"新潟市",lat:37.91611,lng:139.03639},
+{prefecture:"新潟県",city:"長岡市",lat:37.44659,lng:138.85122},
+{prefecture:"新潟県",city:"三条市",lat:37.63639,lng:138.96167},
+{prefecture:"新潟県",city:"柏崎市",lat:37.3649,lng:138.55776},
+{prefecture:"新潟県",city:"新発田市",lat:37.94795,lng:139.32715},
+{prefecture:"新潟県",city:"小千谷市",lat:37.31444,lng:138.795},
+{prefecture:"新潟県",city:"加茂市",lat:37.66639,lng:139.04028},
+{prefecture:"新潟県",city:"十日町市",lat:37.1275,lng:138.75556},
+{prefecture:"新潟県",city:"見附市",lat:37.53139,lng:138.91278},
+{prefecture:"新潟県",city:"村上市",lat:38.22417,lng:139.48},
+{prefecture:"新潟県",city:"燕市",lat:37.67315,lng:138.88225},
+{prefecture:"新潟県",city:"糸魚川市",lat:37.03889,lng:137.86278},
+{prefecture:"新潟県",city:"妙高市",lat:37.02527,lng:138.25334},
+{prefecture:"新潟県",city:"五泉市",lat:37.74472,lng:139.1825},
+{prefecture:"新潟県",city:"上越市",lat:37.14806,lng:138.23611},
+{prefecture:"新潟県",city:"阿賀野市",lat:37.83444,lng:139.22583},
+{prefecture:"新潟県",city:"佐渡市",lat:38.01806,lng:138.36833},
+{prefecture:"新潟県",city:"魚沼市",lat:37.23643,lng:138.96377},
+{prefecture:"新潟県",city:"南魚沼市",lat:37.06556,lng:138.87611},
+{prefecture:"新潟県",city:"胎内市",lat:38.05972,lng:139.41028},
+{prefecture:"新潟県",city:"聖籠町",lat:37.97444,lng:139.27444},
+{prefecture:"新潟県",city:"弥彦村",lat:37.69111,lng:138.85528},
+{prefecture:"新潟県",city:"田上町",lat:37.69889,lng:139.05806},
+{prefecture:"新潟県",city:"阿賀町",lat:37.67556,lng:139.45861},
+{prefecture:"新潟県",city:"出雲崎町",lat:37.53083,lng:138.70944},
+{prefecture:"新潟県",city:"湯沢町",lat:36.93389,lng:138.8175},
+{prefecture:"新潟県",city:"津南町",lat:37.01417,lng:138.6525},
+{prefecture:"新潟県",city:"刈羽村",lat:37.42222,lng:138.6225},
+{prefecture:"新潟県",city:"関川村",lat:38.08944,lng:139.565},
+{prefecture:"新潟県",city:"粟島浦村",lat:38.46833,lng:139.25472},
+{prefecture:"富山県",city:"富山市",lat:36.69583,lng:137.21361},
+{prefecture:"富山県",city:"高岡市",lat:36.75417,lng:137.02611},
+{prefecture:"富山県",city:"魚津市",lat:36.8275,lng:137.40917},
+{prefecture:"富山県",city:"氷見市",lat:36.85598,lng:136.97287},
+{prefecture:"富山県",city:"滑川市",lat:36.76444,lng:137.34111},
+{prefecture:"富山県",city:"黒部市",lat:36.87151,lng:137.44803},
+{prefecture:"富山県",city:"砺波市",lat:36.6475,lng:136.96222},
+{prefecture:"富山県",city:"小矢部市",lat:36.67556,lng:136.86861},
+{prefecture:"富山県",city:"南砺市",lat:36.55745,lng:136.87543},
+{prefecture:"富山県",city:"射水市",lat:36.73048,lng:137.0754},
+{prefecture:"富山県",city:"舟橋村",lat:36.70361,lng:137.3075},
+{prefecture:"富山県",city:"上市町",lat:36.69833,lng:137.3625},
+{prefecture:"富山県",city:"立山町",lat:36.66333,lng:137.31361},
+{prefecture:"富山県",city:"入善町",lat:36.93361,lng:137.50222},
+{prefecture:"富山県",city:"朝日町",lat:36.94639,lng:137.56},
+{prefecture:"石川県",city:"金沢市",lat:36.56083,lng:136.65667},
+{prefecture:"石川県",city:"七尾市",lat:37.04306,lng:136.96722},
+{prefecture:"石川県",city:"小松市",lat:36.40861,lng:136.44556},
+{prefecture:"石川県",city:"輪島市",lat:37.39056,lng:136.89917},
+{prefecture:"石川県",city:"珠洲市",lat:37.43639,lng:137.26028},
+{prefecture:"石川県",city:"加賀市",lat:36.30278,lng:136.315},
+{prefecture:"石川県",city:"羽咋市",lat:36.89361,lng:136.77889},
+{prefecture:"石川県",city:"かほく市",lat:36.72,lng:136.70667},
+{prefecture:"石川県",city:"白山市",lat:36.51444,lng:136.56556},
+{prefecture:"石川県",city:"能美市",lat:36.44689,lng:136.55403},
+{prefecture:"石川県",city:"野々市市",lat:36.51944,lng:136.60972},
+{prefecture:"石川県",city:"川北町",lat:36.46861,lng:136.54222},
+{prefecture:"石川県",city:"津幡町",lat:36.66861,lng:136.72833},
+{prefecture:"石川県",city:"内灘町",lat:36.65361,lng:136.645},
+{prefecture:"石川県",city:"志賀町",lat:37.00639,lng:136.77806},
+{prefecture:"石川県",city:"宝達志水町",lat:36.86278,lng:136.79778},
+{prefecture:"石川県",city:"中能登町",lat:36.98889,lng:136.90167},
+{prefecture:"石川県",city:"穴水町",lat:37.23111,lng:136.9125},
+{prefecture:"石川県",city:"能登町",lat:37.31041,lng:137.14778},
+{prefecture:"福井県",city:"福井市",lat:36.06417,lng:136.21944},
+{prefecture:"福井県",city:"敦賀市",lat:35.64528,lng:136.05556},
+{prefecture:"福井県",city:"小浜市",lat:35.49556,lng:135.74667},
+{prefecture:"福井県",city:"大野市",lat:35.98056,lng:136.4875},
+{prefecture:"福井県",city:"勝山市",lat:36.06083,lng:136.50056},
+{prefecture:"福井県",city:"鯖江市",lat:35.95667,lng:136.18444},
+{prefecture:"福井県",city:"あわら市",lat:36.21139,lng:136.22889},
+{prefecture:"福井県",city:"越前市",lat:35.90333,lng:136.16917},
+{prefecture:"福井県",city:"坂井市",lat:36.16694,lng:136.23167},
+{prefecture:"福井県",city:"永平寺町",lat:36.09222,lng:136.29861},
+{prefecture:"福井県",city:"池田町",lat:35.89028,lng:136.34417},
+{prefecture:"福井県",city:"南越前町",lat:35.835,lng:136.19444},
+{prefecture:"福井県",city:"越前町",lat:35.97417,lng:136.12972},
+{prefecture:"福井県",city:"美浜町",lat:35.60056,lng:135.94056},
+{prefecture:"福井県",city:"高浜町",lat:35.4879,lng:135.54597},
+{prefecture:"福井県",city:"おおい町",lat:35.48111,lng:135.61778},
+{prefecture:"福井県",city:"若狭町",lat:35.54889,lng:135.90833},
+{prefecture:"山梨県",city:"甲府市",lat:35.66222,lng:138.56833},
+{prefecture:"山梨県",city:"富士吉田市",lat:35.4875,lng:138.80806},
+{prefecture:"山梨県",city:"都留市",lat:35.55139,lng:138.90556},
+{prefecture:"山梨県",city:"山梨市",lat:35.69333,lng:138.68722},
+{prefecture:"山梨県",city:"大月市",lat:35.61056,lng:138.94},
+{prefecture:"山梨県",city:"韮崎市",lat:35.70889,lng:138.44639},
+{prefecture:"山梨県",city:"南アルプス市",lat:35.60833,lng:138.465},
+{prefecture:"山梨県",city:"北杜市",lat:35.77667,lng:138.42361},
+{prefecture:"山梨県",city:"甲斐市",lat:35.66083,lng:138.51583},
+{prefecture:"山梨県",city:"笛吹市",lat:35.64722,lng:138.64},
+{prefecture:"山梨県",city:"上野原市",lat:35.63028,lng:139.10861},
+{prefecture:"山梨県",city:"甲州市",lat:35.70417,lng:138.72944},
+{prefecture:"山梨県",city:"中央市",lat:35.59972,lng:138.51722},
+{prefecture:"山梨県",city:"市川三郷町",lat:35.56528,lng:138.50222},
+{prefecture:"山梨県",city:"早川町",lat:35.41278,lng:138.36306},
+{prefecture:"山梨県",city:"身延町",lat:35.4675,lng:138.4425},
+{prefecture:"山梨県",city:"南部町",lat:35.2425,lng:138.48611},
+{prefecture:"山梨県",city:"富士川町",lat:35.56111,lng:138.46139},
+{prefecture:"山梨県",city:"昭和町",lat:35.62806,lng:138.535},
+{prefecture:"山梨県",city:"道志村",lat:35.52806,lng:139.03361},
+{prefecture:"山梨県",city:"西桂町",lat:35.52417,lng:138.84694},
+{prefecture:"山梨県",city:"忍野村",lat:35.46,lng:138.84778},
+{prefecture:"山梨県",city:"山中湖村",lat:35.41056,lng:138.86083},
+{prefecture:"山梨県",city:"鳴沢村",lat:35.48139,lng:138.70667},
+{prefecture:"山梨県",city:"富士河口湖町",lat:35.49722,lng:138.755},
+{prefecture:"山梨県",city:"小菅村",lat:35.76028,lng:138.94028},
+{prefecture:"山梨県",city:"丹波山村",lat:35.78972,lng:138.92222},
+{prefecture:"長野県",city:"長野市",lat:36.64861,lng:138.19444},
+{prefecture:"長野県",city:"松本市",lat:36.23806,lng:137.97194},
+{prefecture:"長野県",city:"上田市",lat:36.40194,lng:138.24917},
+{prefecture:"長野県",city:"岡谷市",lat:36.06694,lng:138.04944},
+{prefecture:"長野県",city:"飯田市",lat:35.51472,lng:137.82194},
+{prefecture:"長野県",city:"諏訪市",lat:36.03917,lng:138.11417},
+{prefecture:"長野県",city:"須坂市",lat:36.65111,lng:138.30694},
+{prefecture:"長野県",city:"小諸市",lat:36.32694,lng:138.42611},
+{prefecture:"長野県",city:"伊那市",lat:35.8275,lng:137.95389},
+{prefecture:"長野県",city:"駒ヶ根市",lat:35.72889,lng:137.93389},
+{prefecture:"長野県",city:"中野市",lat:36.74194,lng:138.36944},
+{prefecture:"長野県",city:"大町市",lat:36.50306,lng:137.85083},
+{prefecture:"長野県",city:"飯山市",lat:36.85167,lng:138.36556},
+{prefecture:"長野県",city:"茅野市",lat:35.99556,lng:138.15889},
+{prefecture:"長野県",city:"塩尻市",lat:36.115,lng:137.95361},
+{prefecture:"長野県",city:"佐久市",lat:36.24889,lng:138.47694},
+{prefecture:"長野県",city:"千曲市",lat:36.53071,lng:138.11489},
+{prefecture:"長野県",city:"東御市",lat:36.35944,lng:138.33056},
+{prefecture:"長野県",city:"安曇野市",lat:36.30393,lng:137.90575},
+{prefecture:"長野県",city:"小海町",lat:36.095,lng:138.48361},
+{prefecture:"長野県",city:"川上村",lat:35.97556,lng:138.57833},
+{prefecture:"長野県",city:"南牧村",lat:36.02083,lng:138.49222},
+{prefecture:"長野県",city:"南相木村",lat:36.03611,lng:138.54694},
+{prefecture:"長野県",city:"北相木村",lat:36.05917,lng:138.55111},
+{prefecture:"長野県",city:"佐久穂町",lat:36.16111,lng:138.48333},
+{prefecture:"長野県",city:"軽井沢町",lat:36.34833,lng:138.59694},
+{prefecture:"長野県",city:"御代田町",lat:36.32273,lng:138.50651},
+{prefecture:"長野県",city:"立科町",lat:36.27194,lng:138.31611},
+{prefecture:"長野県",city:"青木村",lat:36.37,lng:138.12861},
+{prefecture:"長野県",city:"長和町",lat:36.2699,lng:138.25807},
+{prefecture:"長野県",city:"下諏訪町",lat:36.06972,lng:138.08028},
+{prefecture:"長野県",city:"富士見町",lat:35.91472,lng:138.24083},
+{prefecture:"長野県",city:"原村",lat:35.96444,lng:138.2175},
+{prefecture:"長野県",city:"辰野町",lat:35.9825,lng:137.9875},
+{prefecture:"長野県",city:"箕輪町",lat:35.915,lng:137.98194},
+{prefecture:"長野県",city:"飯島町",lat:35.67639,lng:137.91944},
+{prefecture:"長野県",city:"南箕輪村",lat:35.87278,lng:137.97528},
+{prefecture:"長野県",city:"中川村",lat:35.63444,lng:137.94611},
+{prefecture:"長野県",city:"宮田村",lat:35.76889,lng:137.94444},
+{prefecture:"長野県",city:"松川町",lat:35.59722,lng:137.90972},
+{prefecture:"長野県",city:"高森町",lat:35.55139,lng:137.87861},
+{prefecture:"長野県",city:"阿南町",lat:35.32361,lng:137.81611},
+{prefecture:"長野県",city:"阿智村",lat:35.44389,lng:137.7475},
+{prefecture:"長野県",city:"平谷村",lat:35.32333,lng:137.63028},
+{prefecture:"長野県",city:"根羽村",lat:35.2553,lng:137.58178},
+{prefecture:"長野県",city:"下條村",lat:35.3975,lng:137.78611},
+{prefecture:"長野県",city:"売木村",lat:35.27111,lng:137.71111},
+{prefecture:"長野県",city:"天龍村",lat:35.27639,lng:137.85444},
+{prefecture:"長野県",city:"泰阜村",lat:35.37722,lng:137.84583},
+{prefecture:"長野県",city:"喬木村",lat:35.51389,lng:137.87389},
+{prefecture:"長野県",city:"豊丘村",lat:35.55139,lng:137.89583},
+{prefecture:"長野県",city:"大鹿村",lat:35.57833,lng:138.03417},
+{prefecture:"長野県",city:"上松町",lat:35.78219,lng:137.69323},
+{prefecture:"長野県",city:"南木曽町",lat:35.60361,lng:137.60889},
+{prefecture:"長野県",city:"木祖村",lat:35.93639,lng:137.78306},
+{prefecture:"長野県",city:"王滝村",lat:35.80944,lng:137.55111},
+{prefecture:"長野県",city:"大桑村",lat:35.68278,lng:137.665},
+{prefecture:"長野県",city:"木曽町",lat:35.8425,lng:137.69167},
+{prefecture:"長野県",city:"麻績村",lat:36.45611,lng:138.04528},
+{prefecture:"長野県",city:"生坂村",lat:36.42528,lng:137.9275},
+{prefecture:"長野県",city:"山形村",lat:36.16806,lng:137.87889},
+{prefecture:"長野県",city:"朝日村",lat:36.12911,lng:137.86727},
+{prefecture:"長野県",city:"筑北村",lat:36.40265,lng:138.01178},
+{prefecture:"長野県",city:"池田町",lat:36.42139,lng:137.87472},
+{prefecture:"長野県",city:"松川村",lat:36.42417,lng:137.85444},
+{prefecture:"長野県",city:"白馬村",lat:36.69833,lng:137.86222},
+{prefecture:"長野県",city:"小谷村",lat:36.77917,lng:137.90833},
+{prefecture:"長野県",city:"坂城町",lat:36.46194,lng:138.18028},
+{prefecture:"長野県",city:"小布施町",lat:36.69778,lng:138.31222},
+{prefecture:"長野県",city:"高山村",lat:36.67972,lng:138.36306},
+{prefecture:"長野県",city:"山ノ内町",lat:36.74472,lng:138.4125},
+{prefecture:"長野県",city:"木島平村",lat:36.85861,lng:138.40667},
+{prefecture:"長野県",city:"野沢温泉村",lat:36.92278,lng:138.44056},
+{prefecture:"長野県",city:"信濃町",lat:36.80639,lng:138.20694},
+{prefecture:"長野県",city:"小川村",lat:36.61694,lng:137.97444},
+{prefecture:"長野県",city:"飯綱町",lat:36.755,lng:138.23556},
+{prefecture:"長野県",city:"栄村",lat:36.9875,lng:138.5775},
+{prefecture:"岐阜県",city:"岐阜市",lat:35.4262,lng:136.75994},
+{prefecture:"岐阜県",city:"大垣市",lat:35.35944,lng:136.61278},
+{prefecture:"岐阜県",city:"高山市",lat:36.14583,lng:137.25222},
+{prefecture:"岐阜県",city:"多治見市",lat:35.33278,lng:137.13222},
+{prefecture:"岐阜県",city:"関市",lat:35.49583,lng:136.91778},
+{prefecture:"岐阜県",city:"中津川市",lat:35.4875,lng:137.50056},
+{prefecture:"岐阜県",city:"美濃市",lat:35.54472,lng:136.9075},
+{prefecture:"岐阜県",city:"瑞浪市",lat:35.36194,lng:137.25444},
+{prefecture:"岐阜県",city:"羽島市",lat:35.32,lng:136.70333},
+{prefecture:"岐阜県",city:"恵那市",lat:35.44944,lng:137.41278},
+{prefecture:"岐阜県",city:"美濃加茂市",lat:35.44028,lng:137.01556},
+{prefecture:"岐阜県",city:"土岐市",lat:35.3525,lng:137.18333},
+{prefecture:"岐阜県",city:"各務原市",lat:35.39889,lng:136.84861},
+{prefecture:"岐阜県",city:"可児市",lat:35.42583,lng:137.06111},
+{prefecture:"岐阜県",city:"山県市",lat:35.50611,lng:136.78139},
+{prefecture:"岐阜県",city:"瑞穂市",lat:35.39194,lng:136.69083},
+{prefecture:"岐阜県",city:"飛騨市",lat:36.23833,lng:137.18611},
+{prefecture:"岐阜県",city:"本巣市",lat:35.48306,lng:136.67861},
+{prefecture:"岐阜県",city:"郡上市",lat:35.74861,lng:136.96444},
+{prefecture:"岐阜県",city:"下呂市",lat:35.80583,lng:137.24417},
+{prefecture:"岐阜県",city:"海津市",lat:35.22056,lng:136.63667},
+{prefecture:"岐阜県",city:"岐南町",lat:35.38972,lng:136.78278},
+{prefecture:"岐阜県",city:"笠松町",lat:35.36722,lng:136.76333},
+{prefecture:"岐阜県",city:"養老町",lat:35.30833,lng:136.56139},
+{prefecture:"岐阜県",city:"垂井町",lat:35.36627,lng:136.53794},
+{prefecture:"岐阜県",city:"関ケ原町",lat:35.36528,lng:136.46722},
+{prefecture:"岐阜県",city:"神戸町",lat:35.4175,lng:136.60861},
+{prefecture:"岐阜県",city:"輪之内町",lat:35.285,lng:136.6375},
+{prefecture:"岐阜県",city:"安八町",lat:35.33556,lng:136.66556},
+{prefecture:"岐阜県",city:"揖斐川町",lat:35.48694,lng:136.56806},
+{prefecture:"岐阜県",city:"大野町",lat:35.47056,lng:136.6275},
+{prefecture:"岐阜県",city:"池田町",lat:35.44222,lng:136.57306},
+{prefecture:"岐阜県",city:"北方町",lat:35.43572,lng:136.68441},
+{prefecture:"岐阜県",city:"坂祝町",lat:35.42667,lng:136.98528},
+{prefecture:"岐阜県",city:"富加町",lat:35.48472,lng:136.97972},
+{prefecture:"岐阜県",city:"川辺町",lat:35.48667,lng:137.07056},
+{prefecture:"岐阜県",city:"七宗町",lat:35.54389,lng:137.12},
+{prefecture:"岐阜県",city:"八百津町",lat:35.47611,lng:137.14167},
+{prefecture:"岐阜県",city:"白川町",lat:35.58222,lng:137.18833},
+{prefecture:"岐阜県",city:"東白川村",lat:35.6425,lng:137.32389},
+{prefecture:"岐阜県",city:"御嵩町",lat:35.43444,lng:137.13083},
+{prefecture:"岐阜県",city:"白川村",lat:36.27083,lng:136.89861},
+{prefecture:"静岡県",city:"静岡市",lat:34.97556,lng:138.38278},
+{prefecture:"静岡県",city:"浜松市",lat:34.71083,lng:137.72667},
+{prefecture:"静岡県",city:"沼津市",lat:35.09556,lng:138.86361},
+{prefecture:"静岡県",city:"熱海市",lat:35.09611,lng:139.07167},
+{prefecture:"静岡県",city:"三島市",lat:35.11861,lng:138.91861},
+{prefecture:"静岡県",city:"富士宮市",lat:35.22222,lng:138.62139},
+{prefecture:"静岡県",city:"伊東市",lat:34.96583,lng:139.10194},
+{prefecture:"静岡県",city:"島田市",lat:34.83639,lng:138.17611},
+{prefecture:"静岡県",city:"富士市",lat:35.16139,lng:138.67639},
+{prefecture:"静岡県",city:"磐田市",lat:34.71778,lng:137.85139},
+{prefecture:"静岡県",city:"焼津市",lat:34.86694,lng:138.32306},
+{prefecture:"静岡県",city:"掛川市",lat:34.76861,lng:137.99833},
+{prefecture:"静岡県",city:"藤枝市",lat:34.8675,lng:138.25778},
+{prefecture:"静岡県",city:"御殿場市",lat:35.30861,lng:138.935},
+{prefecture:"静岡県",city:"袋井市",lat:34.75028,lng:137.925},
+{prefecture:"静岡県",city:"下田市",lat:34.67944,lng:138.94528},
+{prefecture:"静岡県",city:"裾野市",lat:35.17389,lng:138.90667},
+{prefecture:"静岡県",city:"湖西市",lat:34.71861,lng:137.53167},
+{prefecture:"静岡県",city:"伊豆市",lat:34.97667,lng:138.94694},
+{prefecture:"静岡県",city:"御前崎市",lat:34.63806,lng:138.12806},
+{prefecture:"静岡県",city:"菊川市",lat:34.75778,lng:138.08417},
+{prefecture:"静岡県",city:"伊豆の国市",lat:35.02778,lng:138.92889},
+{prefecture:"静岡県",city:"牧之原市",lat:34.74,lng:138.22472},
+{prefecture:"静岡県",city:"東伊豆町",lat:34.77278,lng:139.04139},
+{prefecture:"静岡県",city:"河津町",lat:34.75722,lng:138.9875},
+{prefecture:"静岡県",city:"南伊豆町",lat:34.65056,lng:138.85917},
+{prefecture:"静岡県",city:"松崎町",lat:34.75306,lng:138.77889},
+{prefecture:"静岡県",city:"西伊豆町",lat:34.77167,lng:138.77528},
+{prefecture:"静岡県",city:"函南町",lat:35.08889,lng:138.95333},
+{prefecture:"静岡県",city:"清水町",lat:35.09917,lng:138.90278},
+{prefecture:"静岡県",city:"長泉町",lat:35.13778,lng:138.89722},
+{prefecture:"静岡県",city:"小山町",lat:35.36,lng:138.9875},
+{prefecture:"静岡県",city:"吉田町",lat:34.77083,lng:138.25194},
+{prefecture:"静岡県",city:"川根本町",lat:35.04694,lng:138.08167},
+{prefecture:"静岡県",city:"森町",lat:34.83556,lng:137.92722},
+{prefecture:"愛知県",city:"名古屋市",lat:35.18167,lng:136.90639},
+{prefecture:"愛知県",city:"豊橋市",lat:34.76917,lng:137.39139},
+{prefecture:"愛知県",city:"岡崎市",lat:34.95472,lng:137.17306},
+{prefecture:"愛知県",city:"一宮市",lat:35.30417,lng:136.8025},
+{prefecture:"愛知県",city:"瀬戸市",lat:35.22333,lng:137.08417},
+{prefecture:"愛知県",city:"半田市",lat:34.8925,lng:136.93778},
+{prefecture:"愛知県",city:"春日井市",lat:35.2475,lng:136.97222},
+{prefecture:"愛知県",city:"豊川市",lat:34.82694,lng:137.37583},
+{prefecture:"愛知県",city:"津島市",lat:35.17722,lng:136.74139},
+{prefecture:"愛知県",city:"碧南市",lat:34.88472,lng:136.99361},
+{prefecture:"愛知県",city:"刈谷市",lat:34.98917,lng:137.0025},
+{prefecture:"愛知県",city:"豊田市",lat:35.08333,lng:137.15639},
+{prefecture:"愛知県",city:"安城市",lat:34.95861,lng:137.08028},
+{prefecture:"愛知県",city:"西尾市",lat:34.86194,lng:137.06194},
+{prefecture:"愛知県",city:"蒲郡市",lat:34.82639,lng:137.21972},
+{prefecture:"愛知県",city:"犬山市",lat:35.37861,lng:136.94417},
+{prefecture:"愛知県",city:"常滑市",lat:34.88667,lng:136.8325},
+{prefecture:"愛知県",city:"江南市",lat:35.33222,lng:136.87083},
+{prefecture:"愛知県",city:"小牧市",lat:35.29031,lng:136.91095},
+{prefecture:"愛知県",city:"稲沢市",lat:35.24806,lng:136.78028},
+{prefecture:"愛知県",city:"新城市",lat:34.89917,lng:137.49861},
+{prefecture:"愛知県",city:"東海市",lat:35.02306,lng:136.9025},
+{prefecture:"愛知県",city:"大府市",lat:35.01222,lng:136.96333},
+{prefecture:"愛知県",city:"知多市",lat:34.99667,lng:136.86472},
+{prefecture:"愛知県",city:"知立市",lat:35.00139,lng:137.05056},
+{prefecture:"愛知県",city:"尾張旭市",lat:35.21639,lng:137.03528},
+{prefecture:"愛知県",city:"高浜市",lat:34.9275,lng:136.98778},
+{prefecture:"愛知県",city:"岩倉市",lat:35.28,lng:136.87139},
+{prefecture:"愛知県",city:"豊明市",lat:35.05389,lng:137.01278},
+{prefecture:"愛知県",city:"日進市",lat:35.13194,lng:137.03944},
+{prefecture:"愛知県",city:"田原市",lat:34.66917,lng:137.26361},
+{prefecture:"愛知県",city:"愛西市",lat:35.15278,lng:136.72833},
+{prefecture:"愛知県",city:"清須市",lat:35.19972,lng:136.85278},
+{prefecture:"愛知県",city:"北名古屋市",lat:35.24556,lng:136.86611},
+{prefecture:"愛知県",city:"弥富市",lat:35.11,lng:136.72472},
+{prefecture:"愛知県",city:"みよし市",lat:35.08972,lng:137.07444},
+{prefecture:"愛知県",city:"あま市",lat:35.20056,lng:136.78361},
+{prefecture:"愛知県",city:"長久手市",lat:35.18417,lng:137.04861},
+{prefecture:"愛知県",city:"東郷町",lat:35.09694,lng:137.0525},
+{prefecture:"愛知県",city:"豊山町",lat:35.25083,lng:136.91222},
+{prefecture:"愛知県",city:"大口町",lat:35.3325,lng:136.90778},
+{prefecture:"愛知県",city:"扶桑町",lat:35.35917,lng:136.91306},
+{prefecture:"愛知県",city:"大治町",lat:35.175,lng:136.82},
+{prefecture:"愛知県",city:"蟹江町",lat:35.13222,lng:136.78694},
+{prefecture:"愛知県",city:"飛島村",lat:35.07889,lng:136.79139},
+{prefecture:"愛知県",city:"阿久比町",lat:34.9325,lng:136.91556},
+{prefecture:"愛知県",city:"東浦町",lat:34.97722,lng:136.96556},
+{prefecture:"愛知県",city:"南知多町",lat:34.71528,lng:136.92972},
+{prefecture:"愛知県",city:"美浜町",lat:34.77889,lng:136.90833},
+{prefecture:"愛知県",city:"武豊町",lat:34.85139,lng:136.915},
+{prefecture:"愛知県",city:"幸田町",lat:34.86472,lng:137.16556},
+{prefecture:"愛知県",city:"設楽町",lat:35.0973,lng:137.57122},
+{prefecture:"愛知県",city:"東栄町",lat:35.07694,lng:137.69778},
+{prefecture:"愛知県",city:"豊根村",lat:35.14639,lng:137.71972},
+{prefecture:"三重県",city:"津市",lat:34.71861,lng:136.50556},
+{prefecture:"三重県",city:"四日市市",lat:34.965,lng:136.62444},
+{prefecture:"三重県",city:"伊勢市",lat:34.4875,lng:136.70944},
+{prefecture:"三重県",city:"松阪市",lat:34.57806,lng:136.5275},
+{prefecture:"三重県",city:"桑名市",lat:35.06222,lng:136.68389},
+{prefecture:"三重県",city:"鈴鹿市",lat:34.88222,lng:136.58417},
+{prefecture:"三重県",city:"名張市",lat:34.6275,lng:136.10833},
+{prefecture:"三重県",city:"尾鷲市",lat:34.07083,lng:136.19111},
+{prefecture:"三重県",city:"亀山市",lat:34.85583,lng:136.45167},
+{prefecture:"三重県",city:"鳥羽市",lat:34.48139,lng:136.84361},
+{prefecture:"三重県",city:"熊野市",lat:33.88861,lng:136.10028},
+{prefecture:"三重県",city:"いなべ市",lat:35.15843,lng:136.5167},
+{prefecture:"三重県",city:"志摩市",lat:34.32833,lng:136.82972},
+{prefecture:"三重県",city:"伊賀市",lat:34.74989,lng:136.14229},
+{prefecture:"三重県",city:"木曽岬町",lat:35.07583,lng:136.73111},
+{prefecture:"三重県",city:"東員町",lat:35.07417,lng:136.58361},
+{prefecture:"三重県",city:"菰野町",lat:35.02,lng:136.5075},
+{prefecture:"三重県",city:"朝日町",lat:35.03417,lng:136.66444},
+{prefecture:"三重県",city:"川越町",lat:35.02306,lng:136.67389},
+{prefecture:"三重県",city:"多気町",lat:34.49611,lng:136.54611},
+{prefecture:"三重県",city:"明和町",lat:34.54778,lng:136.62361},
+{prefecture:"三重県",city:"大台町",lat:34.39333,lng:136.40806},
+{prefecture:"三重県",city:"玉城町",lat:34.49028,lng:136.63083},
+{prefecture:"三重県",city:"度会町",lat:34.43889,lng:136.6225},
+{prefecture:"三重県",city:"大紀町",lat:34.35806,lng:136.41583},
+{prefecture:"三重県",city:"南伊勢町",lat:34.35194,lng:136.70389},
+{prefecture:"三重県",city:"紀北町",lat:34.21146,lng:136.33734},
+{prefecture:"三重県",city:"御浜町",lat:33.81444,lng:136.04889},
+{prefecture:"三重県",city:"紀宝町",lat:33.73389,lng:136.00972},
+{prefecture:"滋賀県",city:"大津市",lat:35.01778,lng:135.85472},
+{prefecture:"滋賀県",city:"彦根市",lat:35.27444,lng:136.25972},
+{prefecture:"滋賀県",city:"長浜市",lat:35.38076,lng:136.27838},
+{prefecture:"滋賀県",city:"近江八幡市",lat:35.12833,lng:136.09806},
+{prefecture:"滋賀県",city:"草津市",lat:35.01306,lng:135.96},
+{prefecture:"滋賀県",city:"守山市",lat:35.05889,lng:135.99444},
+{prefecture:"滋賀県",city:"栗東市",lat:35.02167,lng:135.99806},
+{prefecture:"滋賀県",city:"甲賀市",lat:34.96611,lng:136.16722},
+{prefecture:"滋賀県",city:"野洲市",lat:35.0675,lng:136.02583},
+{prefecture:"滋賀県",city:"湖南市",lat:35.00417,lng:136.085},
+{prefecture:"滋賀県",city:"高島市",lat:35.35278,lng:136.03556},
+{prefecture:"滋賀県",city:"東近江市",lat:35.11278,lng:136.20778},
+{prefecture:"滋賀県",city:"米原市",lat:35.31505,lng:136.2914},
+{prefecture:"滋賀県",city:"日野町",lat:35.01806,lng:136.24611},
+{prefecture:"滋賀県",city:"竜王町",lat:35.06083,lng:136.12444},
+{prefecture:"滋賀県",city:"愛荘町",lat:35.16889,lng:136.2125},
+{prefecture:"滋賀県",city:"豊郷町",lat:35.20056,lng:136.23},
+{prefecture:"滋賀県",city:"甲良町",lat:35.20417,lng:136.26139},
+{prefecture:"滋賀県",city:"多賀町",lat:35.22194,lng:136.29222},
+{prefecture:"京都府",city:"京都市",lat:35.01167,lng:135.76833},
+{prefecture:"京都府",city:"福知山市",lat:35.29667,lng:135.12639},
+{prefecture:"京都府",city:"舞鶴市",lat:35.47472,lng:135.38611},
+{prefecture:"京都府",city:"綾部市",lat:35.29889,lng:135.25861},
+{prefecture:"京都府",city:"宇治市",lat:34.88444,lng:135.79972},
+{prefecture:"京都府",city:"宮津市",lat:35.53556,lng:135.19556},
+{prefecture:"京都府",city:"亀岡市",lat:35.01361,lng:135.57389},
+{prefecture:"京都府",city:"城陽市",lat:34.85306,lng:135.78},
+{prefecture:"京都府",city:"向日市",lat:34.94861,lng:135.69833},
+{prefecture:"京都府",city:"長岡京市",lat:34.92667,lng:135.69556},
+{prefecture:"京都府",city:"八幡市",lat:34.87556,lng:135.70778},
+{prefecture:"京都府",city:"京田辺市",lat:34.81444,lng:135.76778},
+{prefecture:"京都府",city:"京丹後市",lat:35.62417,lng:135.06111},
+{prefecture:"京都府",city:"南丹市",lat:35.10722,lng:135.47},
+{prefecture:"京都府",city:"木津川市",lat:34.73694,lng:135.82083},
+{prefecture:"京都府",city:"大山崎町",lat:34.90278,lng:135.68861},
+{prefecture:"京都府",city:"久御山町",lat:34.88139,lng:135.73278},
+{prefecture:"京都府",city:"井手町",lat:34.79861,lng:135.80333},
+{prefecture:"京都府",city:"宇治田原町",lat:34.84515,lng:135.86824},
+{prefecture:"京都府",city:"笠置町",lat:34.76056,lng:135.93944},
+{prefecture:"京都府",city:"和束町",lat:34.79583,lng:135.905},
+{prefecture:"京都府",city:"精華町",lat:34.76083,lng:135.78583},
+{prefecture:"京都府",city:"南山城村",lat:34.77278,lng:135.99389},
+{prefecture:"京都府",city:"京丹波町",lat:35.17,lng:135.41931},
+{prefecture:"京都府",city:"伊根町",lat:35.67528,lng:135.27278},
+{prefecture:"京都府",city:"与謝野町",lat:35.56528,lng:135.15278},
+{prefecture:"大阪府",city:"大阪市",lat:34.69389,lng:135.50222},
+{prefecture:"大阪府",city:"堺市",lat:34.57333,lng:135.48306},
+{prefecture:"大阪府",city:"岸和田市",lat:34.46028,lng:135.37111},
+{prefecture:"大阪府",city:"豊中市",lat:34.78139,lng:135.47},
+{prefecture:"大阪府",city:"池田市",lat:34.82167,lng:135.42861},
+{prefecture:"大阪府",city:"吹田市",lat:34.75944,lng:135.51694},
+{prefecture:"大阪府",city:"泉大津市",lat:34.50444,lng:135.41028},
+{prefecture:"大阪府",city:"高槻市",lat:34.84611,lng:135.61722},
+{prefecture:"大阪府",city:"貝塚市",lat:34.43778,lng:135.35861},
+{prefecture:"大阪府",city:"守口市",lat:34.73581,lng:135.56172},
+{prefecture:"大阪府",city:"枚方市",lat:34.81444,lng:135.65083},
+{prefecture:"大阪府",city:"茨木市",lat:34.81639,lng:135.56861},
+{prefecture:"大阪府",city:"八尾市",lat:34.62694,lng:135.60083},
+{prefecture:"大阪府",city:"泉佐野市",lat:34.40667,lng:135.3275},
+{prefecture:"大阪府",city:"富田林市",lat:34.49917,lng:135.59722},
+{prefecture:"大阪府",city:"寝屋川市",lat:34.76611,lng:135.62806},
+{prefecture:"大阪府",city:"河内長野市",lat:34.45833,lng:135.56417},
+{prefecture:"大阪府",city:"松原市",lat:34.57806,lng:135.55167},
+{prefecture:"大阪府",city:"大東市",lat:34.71194,lng:135.62333},
+{prefecture:"大阪府",city:"和泉市",lat:34.48361,lng:135.42361},
+{prefecture:"大阪府",city:"箕面市",lat:34.82694,lng:135.47056},
+{prefecture:"大阪府",city:"柏原市",lat:34.57917,lng:135.62861},
+{prefecture:"大阪府",city:"羽曳野市",lat:34.55778,lng:135.60611},
+{prefecture:"大阪府",city:"門真市",lat:34.73917,lng:135.58694},
+{prefecture:"大阪府",city:"摂津市",lat:34.77722,lng:135.56222},
+{prefecture:"大阪府",city:"高石市",lat:34.52056,lng:135.44222},
+{prefecture:"大阪府",city:"藤井寺市",lat:34.57472,lng:135.5975},
+{prefecture:"大阪府",city:"東大阪市",lat:34.67944,lng:135.60083},
+{prefecture:"大阪府",city:"泉南市",lat:34.36583,lng:135.27361},
+{prefecture:"大阪府",city:"四條畷市",lat:34.74,lng:135.63944},
+{prefecture:"大阪府",city:"交野市",lat:34.78806,lng:135.68},
+{prefecture:"大阪府",city:"大阪狭山市",lat:34.50361,lng:135.55556},
+{prefecture:"大阪府",city:"阪南市",lat:34.35944,lng:135.23972},
+{prefecture:"大阪府",city:"島本町",lat:34.88389,lng:135.66278},
+{prefecture:"大阪府",city:"豊能町",lat:34.91889,lng:135.49417},
+{prefecture:"大阪府",city:"能勢町",lat:34.9725,lng:135.41417},
+{prefecture:"大阪府",city:"忠岡町",lat:34.48694,lng:135.40111},
+{prefecture:"大阪府",city:"熊取町",lat:34.40139,lng:135.35611},
+{prefecture:"大阪府",city:"田尻町",lat:34.39361,lng:135.29111},
+{prefecture:"大阪府",city:"岬町",lat:34.31694,lng:135.14222},
+{prefecture:"大阪府",city:"太子町",lat:34.51861,lng:135.64806},
+{prefecture:"大阪府",city:"河南町",lat:34.49167,lng:135.62972},
+{prefecture:"大阪府",city:"千早赤阪村",lat:34.46444,lng:135.6225},
+{prefecture:"兵庫県",city:"神戸市",lat:34.69,lng:135.19556},
+{prefecture:"兵庫県",city:"姫路市",lat:34.81528,lng:134.68556},
+{prefecture:"兵庫県",city:"尼崎市",lat:34.73333,lng:135.40639},
+{prefecture:"兵庫県",city:"明石市",lat:34.64306,lng:134.9975},
+{prefecture:"兵庫県",city:"西宮市",lat:34.73778,lng:135.34194},
+{prefecture:"兵庫県",city:"洲本市",lat:34.3425,lng:134.89556},
+{prefecture:"兵庫県",city:"芦屋市",lat:34.72694,lng:135.30444},
+{prefecture:"兵庫県",city:"伊丹市",lat:34.78417,lng:135.40083},
+{prefecture:"兵庫県",city:"相生市",lat:34.80361,lng:134.46806},
+{prefecture:"兵庫県",city:"豊岡市",lat:35.54444,lng:134.82},
+{prefecture:"兵庫県",city:"加古川市",lat:34.75694,lng:134.84139},
+{prefecture:"兵庫県",city:"赤穂市",lat:34.755,lng:134.39028},
+{prefecture:"兵庫県",city:"西脇市",lat:34.98343,lng:134.97973},
+{prefecture:"兵庫県",city:"宝塚市",lat:34.8,lng:135.36028},
+{prefecture:"兵庫県",city:"三木市",lat:34.79667,lng:134.99},
+{prefecture:"兵庫県",city:"高砂市",lat:34.76583,lng:134.79056},
+{prefecture:"兵庫県",city:"川西市",lat:34.83,lng:135.41722},
+{prefecture:"兵庫県",city:"小野市",lat:34.85787,lng:134.9398},
+{prefecture:"兵庫県",city:"三田市",lat:34.88944,lng:135.22528},
+{prefecture:"兵庫県",city:"加西市",lat:34.92778,lng:134.84194},
+{prefecture:"兵庫県",city:"丹波篠山市",lat:35.07583,lng:135.21917},
+{prefecture:"兵庫県",city:"養父市",lat:35.40472,lng:134.7675},
+{prefecture:"兵庫県",city:"丹波市",lat:35.17722,lng:135.03583},
+{prefecture:"兵庫県",city:"南あわじ市",lat:34.29442,lng:134.77995},
+{prefecture:"兵庫県",city:"朝来市",lat:35.33972,lng:134.85306},
+{prefecture:"兵庫県",city:"淡路市",lat:34.44,lng:134.91472},
+{prefecture:"兵庫県",city:"宍粟市",lat:35.00444,lng:134.54944},
+{prefecture:"兵庫県",city:"加東市",lat:34.9175,lng:134.97361},
+{prefecture:"兵庫県",city:"たつの市",lat:34.85806,lng:134.54556},
+{prefecture:"兵庫県",city:"猪名川町",lat:34.895,lng:135.37611},
+{prefecture:"兵庫県",city:"多可町",lat:35.05028,lng:134.92333},
+{prefecture:"兵庫県",city:"稲美町",lat:34.74889,lng:134.91361},
+{prefecture:"兵庫県",city:"播磨町",lat:34.71528,lng:134.86806},
+{prefecture:"兵庫県",city:"市川町",lat:34.98944,lng:134.76306},
+{prefecture:"兵庫県",city:"福崎町",lat:34.95028,lng:134.76028},
+{prefecture:"兵庫県",city:"神河町",lat:35.06417,lng:134.73944},
+{prefecture:"兵庫県",city:"太子町",lat:34.83325,lng:134.57232},
+{prefecture:"兵庫県",city:"上郡町",lat:34.87361,lng:134.35611},
+{prefecture:"兵庫県",city:"佐用町",lat:35.00417,lng:134.35583},
+{prefecture:"兵庫県",city:"香美町",lat:35.63222,lng:134.62917},
+{prefecture:"兵庫県",city:"新温泉町",lat:35.62333,lng:134.44917},
+{prefecture:"奈良県",city:"奈良市",lat:34.685,lng:135.80472},
+{prefecture:"奈良県",city:"大和高田市",lat:34.515,lng:135.73639},
+{prefecture:"奈良県",city:"大和郡山市",lat:34.64944,lng:135.78278},
+{prefecture:"奈良県",city:"天理市",lat:34.59667,lng:135.83722},
+{prefecture:"奈良県",city:"橿原市",lat:34.50917,lng:135.7925},
+{prefecture:"奈良県",city:"桜井市",lat:34.51861,lng:135.84333},
+{prefecture:"奈良県",city:"五條市",lat:34.35636,lng:135.69556},
+{prefecture:"奈良県",city:"御所市",lat:34.46333,lng:135.74028},
+{prefecture:"奈良県",city:"生駒市",lat:34.69194,lng:135.70056},
+{prefecture:"奈良県",city:"香芝市",lat:34.54139,lng:135.69917},
+{prefecture:"奈良県",city:"葛城市",lat:34.48917,lng:135.72667},
+{prefecture:"奈良県",city:"宇陀市",lat:34.52778,lng:135.9525},
+{prefecture:"奈良県",city:"山添村",lat:34.68139,lng:136.04389},
+{prefecture:"奈良県",city:"平群町",lat:34.62917,lng:135.70056},
+{prefecture:"奈良県",city:"三郷町",lat:34.60028,lng:135.69556},
+{prefecture:"奈良県",city:"斑鳩町",lat:34.60889,lng:135.73056},
+{prefecture:"奈良県",city:"安堵町",lat:34.60667,lng:135.75667},
+{prefecture:"奈良県",city:"川西町",lat:34.58444,lng:135.77417},
+{prefecture:"奈良県",city:"三宅町",lat:34.57361,lng:135.77306},
+{prefecture:"奈良県",city:"田原本町",lat:34.55667,lng:135.795},
+{prefecture:"奈良県",city:"曽爾村",lat:34.51056,lng:136.12472},
+{prefecture:"奈良県",city:"御杖村",lat:34.48806,lng:136.16611},
+{prefecture:"奈良県",city:"高取町",lat:34.44944,lng:135.79306},
+{prefecture:"奈良県",city:"明日香村",lat:34.47111,lng:135.82056},
+{prefecture:"奈良県",city:"上牧町",lat:34.56278,lng:135.71667},
+{prefecture:"奈良県",city:"王寺町",lat:34.59472,lng:135.70694},
+{prefecture:"奈良県",city:"広陵町",lat:34.54278,lng:135.75083},
+{prefecture:"奈良県",city:"河合町",lat:34.57833,lng:135.73667},
+{prefecture:"奈良県",city:"吉野町",lat:34.39611,lng:135.85778},
+{prefecture:"奈良県",city:"大淀町",lat:34.39056,lng:135.79},
+{prefecture:"奈良県",city:"下市町",lat:34.36111,lng:135.79194},
+{prefecture:"奈良県",city:"黒滝村",lat:34.30917,lng:135.85222},
+{prefecture:"奈良県",city:"天川村",lat:34.24194,lng:135.85528},
+{prefecture:"奈良県",city:"野迫川村",lat:34.16639,lng:135.63306},
+{prefecture:"奈良県",city:"十津川村",lat:33.98861,lng:135.7925},
+{prefecture:"奈良県",city:"下北山村",lat:34.005,lng:135.95528},
+{prefecture:"奈良県",city:"上北山村",lat:34.13444,lng:136.00028},
+{prefecture:"奈良県",city:"川上村",lat:34.33833,lng:135.95444},
+{prefecture:"奈良県",city:"東吉野村",lat:34.40361,lng:135.96833},
+{prefecture:"和歌山県",city:"和歌山市",lat:34.23056,lng:135.17083},
+{prefecture:"和歌山県",city:"海南市",lat:34.15753,lng:135.23968},
+{prefecture:"和歌山県",city:"橋本市",lat:34.31472,lng:135.60528},
+{prefecture:"和歌山県",city:"有田市",lat:34.08306,lng:135.12778},
+{prefecture:"和歌山県",city:"御坊市",lat:33.89139,lng:135.1525},
+{prefecture:"和歌山県",city:"田辺市",lat:33.72806,lng:135.37778},
+{prefecture:"和歌山県",city:"新宮市",lat:33.72417,lng:135.9925},
+{prefecture:"和歌山県",city:"紀の川市",lat:34.26972,lng:135.3625},
+{prefecture:"和歌山県",city:"岩出市",lat:34.25639,lng:135.31111},
+{prefecture:"和歌山県",city:"紀美野町",lat:34.16694,lng:135.30806},
+{prefecture:"和歌山県",city:"かつらぎ町",lat:34.29639,lng:135.50417},
+{prefecture:"和歌山県",city:"九度山町",lat:34.28722,lng:135.56222},
+{prefecture:"和歌山県",city:"高野町",lat:34.21611,lng:135.58667},
+{prefecture:"和歌山県",city:"湯浅町",lat:34.02942,lng:135.19043},
+{prefecture:"和歌山県",city:"広川町",lat:34.03,lng:135.17306},
+{prefecture:"和歌山県",city:"有田川町",lat:34.0575,lng:135.21611},
+{prefecture:"和歌山県",city:"美浜町",lat:33.89361,lng:135.13333},
+{prefecture:"和歌山県",city:"日高町",lat:33.92556,lng:135.14083},
+{prefecture:"和歌山県",city:"由良町",lat:33.95944,lng:135.11833},
+{prefecture:"和歌山県",city:"印南町",lat:33.81953,lng:135.22251},
+{prefecture:"和歌山県",city:"みなべ町",lat:33.7725,lng:135.32167},
+{prefecture:"和歌山県",city:"日高川町",lat:33.91167,lng:135.18611},
+{prefecture:"和歌山県",city:"白浜町",lat:33.67806,lng:135.34806},
+{prefecture:"和歌山県",city:"上富田町",lat:33.69611,lng:135.42889},
+{prefecture:"和歌山県",city:"すさみ町",lat:33.55028,lng:135.49667},
+{prefecture:"和歌山県",city:"那智勝浦町",lat:33.62611,lng:135.94083},
+{prefecture:"和歌山県",city:"太地町",lat:33.59417,lng:135.94389},
+{prefecture:"和歌山県",city:"古座川町",lat:33.53194,lng:135.81472},
+{prefecture:"和歌山県",city:"北山村",lat:33.93194,lng:135.96944},
+{prefecture:"和歌山県",city:"串本町",lat:33.48569,lng:135.78702},
+{prefecture:"鳥取県",city:"鳥取市",lat:35.49438,lng:134.22213},
+{prefecture:"鳥取県",city:"米子市",lat:35.42806,lng:133.33111},
+{prefecture:"鳥取県",city:"倉吉市",lat:35.43,lng:133.82556},
+{prefecture:"鳥取県",city:"境港市",lat:35.53972,lng:133.23167},
+{prefecture:"鳥取県",city:"岩美町",lat:35.57583,lng:134.33194},
+{prefecture:"鳥取県",city:"若桜町",lat:35.34,lng:134.40083},
+{prefecture:"鳥取県",city:"智頭町",lat:35.265,lng:134.22667},
+{prefecture:"鳥取県",city:"八頭町",lat:35.40917,lng:134.25083},
+{prefecture:"鳥取県",city:"三朝町",lat:35.40861,lng:133.8625},
+{prefecture:"鳥取県",city:"湯梨浜町",lat:35.49,lng:133.86472},
+{prefecture:"鳥取県",city:"琴浦町",lat:35.49528,lng:133.69278},
+{prefecture:"鳥取県",city:"北栄町",lat:35.49,lng:133.75861},
+{prefecture:"鳥取県",city:"日吉津村",lat:35.44028,lng:133.38056},
+{prefecture:"鳥取県",city:"大山町",lat:35.51083,lng:133.49611},
+{prefecture:"鳥取県",city:"南部町",lat:35.34028,lng:133.32667},
+{prefecture:"鳥取県",city:"伯耆町",lat:35.38528,lng:133.4075},
+{prefecture:"鳥取県",city:"日南町",lat:35.16306,lng:133.30611},
+{prefecture:"鳥取県",city:"日野町",lat:35.24083,lng:133.44278},
+{prefecture:"鳥取県",city:"江府町",lat:35.27599,lng:133.47896},
+{prefecture:"島根県",city:"松江市",lat:35.46806,lng:133.04861},
+{prefecture:"島根県",city:"浜田市",lat:34.89917,lng:132.08},
+{prefecture:"島根県",city:"出雲市",lat:35.36694,lng:132.75472},
+{prefecture:"島根県",city:"益田市",lat:34.675,lng:131.84278},
+{prefecture:"島根県",city:"大田市",lat:35.19222,lng:132.49972},
+{prefecture:"島根県",city:"安来市",lat:35.43167,lng:133.25083},
+{prefecture:"島根県",city:"江津市",lat:35.01162,lng:132.21775},
+{prefecture:"島根県",city:"雲南市",lat:35.30772,lng:132.90034},
+{prefecture:"島根県",city:"奥出雲町",lat:35.1975,lng:133.0025},
+{prefecture:"島根県",city:"飯南町",lat:35.0,lng:132.71389},
+{prefecture:"島根県",city:"川本町",lat:34.99521,lng:132.49585},
+{prefecture:"島根県",city:"美郷町",lat:35.07667,lng:132.59111},
+{prefecture:"島根県",city:"邑南町",lat:34.89389,lng:132.43778},
+{prefecture:"島根県",city:"津和野町",lat:34.54196,lng:131.83508},
+{prefecture:"島根県",city:"吉賀町",lat:34.35361,lng:131.935},
+{prefecture:"島根県",city:"海士町",lat:36.09667,lng:133.09694},
+{prefecture:"島根県",city:"西ノ島町",lat:36.09183,lng:133.01347},
+{prefecture:"島根県",city:"知夫村",lat:36.01417,lng:133.03972},
+{prefecture:"島根県",city:"隠岐の島町",lat:36.21339,lng:133.31182},
+{prefecture:"岡山県",city:"岡山市",lat:34.655,lng:133.91972},
+{prefecture:"岡山県",city:"倉敷市",lat:34.585,lng:133.77194},
+{prefecture:"岡山県",city:"津山市",lat:35.06944,lng:134.00444},
+{prefecture:"岡山県",city:"玉野市",lat:34.49194,lng:133.94583},
+{prefecture:"岡山県",city:"笠岡市",lat:34.50722,lng:133.50722},
+{prefecture:"岡山県",city:"井原市",lat:34.59778,lng:133.46389},
+{prefecture:"岡山県",city:"総社市",lat:34.67278,lng:133.74667},
+{prefecture:"岡山県",city:"高梁市",lat:34.79139,lng:133.61667},
+{prefecture:"岡山県",city:"新見市",lat:34.97722,lng:133.47028},
+{prefecture:"岡山県",city:"備前市",lat:34.745,lng:134.18806},
+{prefecture:"岡山県",city:"瀬戸内市",lat:34.665,lng:134.09278},
+{prefecture:"岡山県",city:"赤磐市",lat:34.75528,lng:134.01889},
+{prefecture:"岡山県",city:"真庭市",lat:35.07556,lng:133.75278},
+{prefecture:"岡山県",city:"美作市",lat:35.00861,lng:134.14861},
+{prefecture:"岡山県",city:"浅口市",lat:34.52778,lng:133.585},
+{prefecture:"岡山県",city:"和気町",lat:34.80278,lng:134.1575},
+{prefecture:"岡山県",city:"早島町",lat:34.60056,lng:133.82833},
+{prefecture:"岡山県",city:"里庄町",lat:34.51361,lng:133.55694},
+{prefecture:"岡山県",city:"矢掛町",lat:34.62778,lng:133.58722},
+{prefecture:"岡山県",city:"新庄村",lat:35.17944,lng:133.56778},
+{prefecture:"岡山県",city:"鏡野町",lat:35.09194,lng:133.93306},
+{prefecture:"岡山県",city:"勝央町",lat:35.04194,lng:134.11611},
+{prefecture:"岡山県",city:"奈義町",lat:35.12306,lng:134.1775},
+{prefecture:"岡山県",city:"西粟倉村",lat:35.17139,lng:134.33639},
+{prefecture:"岡山県",city:"久米南町",lat:34.92917,lng:133.96083},
+{prefecture:"岡山県",city:"美咲町",lat:34.99778,lng:133.95833},
+{prefecture:"岡山県",city:"吉備中央町",lat:34.8625,lng:133.69389},
+{prefecture:"広島県",city:"広島市",lat:34.38528,lng:132.45528},
+{prefecture:"広島県",city:"呉市",lat:34.24917,lng:132.56583},
+{prefecture:"広島県",city:"竹原市",lat:34.34167,lng:132.90694},
+{prefecture:"広島県",city:"三原市",lat:34.3975,lng:133.07861},
+{prefecture:"広島県",city:"尾道市",lat:34.40889,lng:133.205},
+{prefecture:"広島県",city:"福山市",lat:34.48583,lng:133.3625},
+{prefecture:"広島県",city:"府中市",lat:34.56833,lng:133.23639},
+{prefecture:"広島県",city:"三次市",lat:34.80583,lng:132.85167},
+{prefecture:"広島県",city:"庄原市",lat:34.85778,lng:133.01667},
+{prefecture:"広島県",city:"大竹市",lat:34.23806,lng:132.22222},
+{prefecture:"広島県",city:"東広島市",lat:34.42694,lng:132.74361},
+{prefecture:"広島県",city:"廿日市市",lat:34.34861,lng:132.33167},
+{prefecture:"広島県",city:"安芸高田市",lat:34.66639,lng:132.70389},
+{prefecture:"広島県",city:"江田島市",lat:34.1749,lng:132.46229},
+{prefecture:"広島県",city:"府中町",lat:34.3925,lng:132.50444},
+{prefecture:"広島県",city:"海田町",lat:34.37222,lng:132.53611},
+{prefecture:"広島県",city:"熊野町",lat:34.33583,lng:132.58444},
+{prefecture:"広島県",city:"坂町",lat:34.34139,lng:132.51389},
+{prefecture:"広島県",city:"安芸太田町",lat:34.57667,lng:132.22694},
+{prefecture:"広島県",city:"北広島町",lat:34.67444,lng:132.53833},
+{prefecture:"広島県",city:"大崎上島町",lat:34.26972,lng:132.91528},
+{prefecture:"広島県",city:"世羅町",lat:34.58667,lng:133.05667},
+{prefecture:"広島県",city:"神石高原町",lat:34.70361,lng:133.25165},
+{prefecture:"山口県",city:"下関市",lat:33.95778,lng:130.94139},
+{prefecture:"山口県",city:"宇部市",lat:33.95167,lng:131.24667},
+{prefecture:"山口県",city:"山口市",lat:34.17833,lng:131.47389},
+{prefecture:"山口県",city:"萩市",lat:34.40806,lng:131.39917},
+{prefecture:"山口県",city:"防府市",lat:34.05194,lng:131.56278},
+{prefecture:"山口県",city:"下松市",lat:34.015,lng:131.87028},
+{prefecture:"山口県",city:"岩国市",lat:34.16694,lng:132.21972},
+{prefecture:"山口県",city:"光市",lat:33.96167,lng:131.94222},
+{prefecture:"山口県",city:"長門市",lat:34.37111,lng:131.18222},
+{prefecture:"山口県",city:"柳井市",lat:33.96389,lng:132.10167},
+{prefecture:"山口県",city:"美祢市",lat:34.16667,lng:131.20583},
+{prefecture:"山口県",city:"周南市",lat:34.05528,lng:131.80611},
+{prefecture:"山口県",city:"山陽小野田市",lat:34.00333,lng:131.18194},
+{prefecture:"山口県",city:"周防大島町",lat:33.9275,lng:132.19528},
+{prefecture:"山口県",city:"和木町",lat:34.20222,lng:132.22028},
+{prefecture:"山口県",city:"上関町",lat:33.83083,lng:132.11083},
+{prefecture:"山口県",city:"田布施町",lat:33.95472,lng:132.04139},
+{prefecture:"山口県",city:"平生町",lat:33.93806,lng:132.07333},
+{prefecture:"山口県",city:"阿武町",lat:34.50333,lng:131.47111},
+{prefecture:"徳島県",city:"徳島市",lat:34.07028,lng:134.55472},
+{prefecture:"徳島県",city:"鳴門市",lat:34.1725,lng:134.60889},
+{prefecture:"徳島県",city:"小松島市",lat:34.00472,lng:134.59056},
+{prefecture:"徳島県",city:"阿南市",lat:33.92167,lng:134.65944},
+{prefecture:"徳島県",city:"吉野川市",lat:34.06639,lng:134.35861},
+{prefecture:"徳島県",city:"阿波市",lat:34.10214,lng:134.29746},
+{prefecture:"徳島県",city:"美馬市",lat:34.05333,lng:134.17},
+{prefecture:"徳島県",city:"三好市",lat:34.02583,lng:133.80722},
+{prefecture:"徳島県",city:"勝浦町",lat:33.93139,lng:134.51139},
+{prefecture:"徳島県",city:"上勝町",lat:33.88889,lng:134.40194},
+{prefecture:"徳島県",city:"佐那河内村",lat:33.99306,lng:134.45333},
+{prefecture:"徳島県",city:"石井町",lat:34.07472,lng:134.44056},
+{prefecture:"徳島県",city:"神山町",lat:33.96722,lng:134.35056},
+{prefecture:"徳島県",city:"那賀町",lat:33.85722,lng:134.49583},
+{prefecture:"徳島県",city:"牟岐町",lat:33.66833,lng:134.42083},
+{prefecture:"徳島県",city:"美波町",lat:33.73472,lng:134.53556},
+{prefecture:"徳島県",city:"海陽町",lat:33.60194,lng:134.35194},
+{prefecture:"徳島県",city:"松茂町",lat:34.13389,lng:134.58028},
+{prefecture:"徳島県",city:"北島町",lat:34.12556,lng:134.54694},
+{prefecture:"徳島県",city:"藍住町",lat:34.12667,lng:134.495},
+{prefecture:"徳島県",city:"板野町",lat:34.14417,lng:134.4625},
+{prefecture:"徳島県",city:"上板町",lat:34.12139,lng:134.405},
+{prefecture:"徳島県",city:"つるぎ町",lat:34.03722,lng:134.06417},
+{prefecture:"徳島県",city:"東みよし町",lat:34.03667,lng:133.93694},
+{prefecture:"香川県",city:"高松市",lat:34.34278,lng:134.04667},
+{prefecture:"香川県",city:"丸亀市",lat:34.28944,lng:133.79778},
+{prefecture:"香川県",city:"坂出市",lat:34.31639,lng:133.86056},
+{prefecture:"香川県",city:"善通寺市",lat:34.22833,lng:133.78722},
+{prefecture:"香川県",city:"観音寺市",lat:34.12722,lng:133.66167},
+{prefecture:"香川県",city:"さぬき市",lat:34.32528,lng:134.17222},
+{prefecture:"香川県",city:"東かがわ市",lat:34.24389,lng:134.35889},
+{prefecture:"香川県",city:"三豊市",lat:34.18278,lng:133.715},
+{prefecture:"香川県",city:"土庄町",lat:34.48665,lng:134.18863},
+{prefecture:"香川県",city:"小豆島町",lat:34.47971,lng:134.30888},
+{prefecture:"香川県",city:"三木町",lat:34.26833,lng:134.13444},
+{prefecture:"香川県",city:"直島町",lat:34.46,lng:133.99556},
+{prefecture:"香川県",city:"宇多津町",lat:34.31056,lng:133.82556},
+{prefecture:"香川県",city:"綾川町",lat:34.24944,lng:133.92306},
+{prefecture:"香川県",city:"琴平町",lat:34.19139,lng:133.82333},
+{prefecture:"香川県",city:"多度津町",lat:34.2725,lng:133.75361},
+{prefecture:"香川県",city:"まんのう町",lat:34.19222,lng:133.84139},
+{prefecture:"愛媛県",city:"松山市",lat:33.83917,lng:132.76556},
+{prefecture:"愛媛県",city:"今治市",lat:34.06611,lng:132.99778},
+{prefecture:"愛媛県",city:"宇和島市",lat:33.22333,lng:132.56056},
+{prefecture:"愛媛県",city:"八幡浜市",lat:33.46306,lng:132.42333},
+{prefecture:"愛媛県",city:"新居浜市",lat:33.96028,lng:133.28333},
+{prefecture:"愛媛県",city:"西条市",lat:33.91972,lng:133.18111},
+{prefecture:"愛媛県",city:"大洲市",lat:33.50639,lng:132.54472},
+{prefecture:"愛媛県",city:"伊予市",lat:33.7575,lng:132.70389},
+{prefecture:"愛媛県",city:"四国中央市",lat:33.98083,lng:133.54917},
+{prefecture:"愛媛県",city:"西予市",lat:33.36306,lng:132.51111},
+{prefecture:"愛媛県",city:"東温市",lat:33.79111,lng:132.87194},
+{prefecture:"愛媛県",city:"上島町",lat:34.2575,lng:133.20444},
+{prefecture:"愛媛県",city:"久万高原町",lat:33.65556,lng:132.90167},
+{prefecture:"愛媛県",city:"松前町",lat:33.7875,lng:132.71139},
+{prefecture:"愛媛県",city:"砥部町",lat:33.74917,lng:132.79222},
+{prefecture:"愛媛県",city:"内子町",lat:33.53306,lng:132.65806},
+{prefecture:"愛媛県",city:"伊方町",lat:33.48833,lng:132.35417},
+{prefecture:"愛媛県",city:"松野町",lat:33.22722,lng:132.71083},
+{prefecture:"愛媛県",city:"鬼北町",lat:33.25583,lng:132.68417},
+{prefecture:"愛媛県",city:"愛南町",lat:32.96222,lng:132.58333},
+{prefecture:"高知県",city:"高知市",lat:33.55889,lng:133.53139},
+{prefecture:"高知県",city:"室戸市",lat:33.29,lng:134.15194},
+{prefecture:"高知県",city:"安芸市",lat:33.5025,lng:133.90722},
+{prefecture:"高知県",city:"南国市",lat:33.57556,lng:133.64139},
+{prefecture:"高知県",city:"土佐市",lat:33.49611,lng:133.42528},
+{prefecture:"高知県",city:"須崎市",lat:33.40083,lng:133.28306},
+{prefecture:"高知県",city:"宿毛市",lat:32.93889,lng:132.72611},
+{prefecture:"高知県",city:"土佐清水市",lat:32.78139,lng:132.955},
+{prefecture:"高知県",city:"四万十市",lat:32.99139,lng:132.93389},
+{prefecture:"高知県",city:"香南市",lat:33.56417,lng:133.70056},
+{prefecture:"高知県",city:"香美市",lat:33.60389,lng:133.68611},
+{prefecture:"高知県",city:"東洋町",lat:33.52806,lng:134.28},
+{prefecture:"高知県",city:"奈半利町",lat:33.42417,lng:134.02111},
+{prefecture:"高知県",city:"田野町",lat:33.42778,lng:134.00833},
+{prefecture:"高知県",city:"安田町",lat:33.43833,lng:133.98111},
+{prefecture:"高知県",city:"北川村",lat:33.44778,lng:134.04222},
+{prefecture:"高知県",city:"馬路村",lat:33.55528,lng:134.04806},
+{prefecture:"高知県",city:"芸西村",lat:33.52694,lng:133.80917},
+{prefecture:"高知県",city:"本山町",lat:33.75694,lng:133.59167},
+{prefecture:"高知県",city:"大豊町",lat:33.76859,lng:133.64296},
+{prefecture:"高知県",city:"土佐町",lat:33.73694,lng:133.53222},
+{prefecture:"高知県",city:"大川村",lat:33.78361,lng:133.46667},
+{prefecture:"高知県",city:"いの町",lat:33.54861,lng:133.42778},
+{prefecture:"高知県",city:"仁淀川町",lat:33.57529,lng:133.171},
+{prefecture:"高知県",city:"中土佐町",lat:33.32927,lng:133.22478},
+{prefecture:"高知県",city:"佐川町",lat:33.50083,lng:133.28667},
+{prefecture:"高知県",city:"越知町",lat:33.53278,lng:133.25194},
+{prefecture:"高知県",city:"檮原町",lat:33.39194,lng:132.92694},
+{prefecture:"高知県",city:"日高村",lat:33.53472,lng:133.37333},
+{prefecture:"高知県",city:"津野町",lat:33.44667,lng:133.19944},
+{prefecture:"高知県",city:"四万十町",lat:33.21161,lng:133.13704},
+{prefecture:"高知県",city:"大月町",lat:32.84139,lng:132.70694},
+{prefecture:"高知県",city:"三原村",lat:32.90611,lng:132.84722},
+{prefecture:"高知県",city:"黒潮町",lat:33.02497,lng:133.00416},
+{prefecture:"福岡県",city:"北九州市",lat:33.88333,lng:130.87528},
+{prefecture:"福岡県",city:"福岡市",lat:33.59,lng:130.40167},
+{prefecture:"福岡県",city:"大牟田市",lat:33.03028,lng:130.44611},
+{prefecture:"福岡県",city:"久留米市",lat:33.31944,lng:130.50833},
+{prefecture:"福岡県",city:"直方市",lat:33.74389,lng:130.72972},
+{prefecture:"福岡県",city:"飯塚市",lat:33.64583,lng:130.69139},
+{prefecture:"福岡県",city:"田川市",lat:33.63889,lng:130.80611},
+{prefecture:"福岡県",city:"柳川市",lat:33.16306,lng:130.40611},
+{prefecture:"福岡県",city:"八女市",lat:33.21194,lng:130.55778},
+{prefecture:"福岡県",city:"筑後市",lat:33.21222,lng:130.50222},
+{prefecture:"福岡県",city:"大川市",lat:33.20667,lng:130.38389},
+{prefecture:"福岡県",city:"行橋市",lat:33.72861,lng:130.98306},
+{prefecture:"福岡県",city:"豊前市",lat:33.61167,lng:131.13028},
+{prefecture:"福岡県",city:"中間市",lat:33.81667,lng:130.70917},
+{prefecture:"福岡県",city:"小郡市",lat:33.39639,lng:130.55556},
+{prefecture:"福岡県",city:"筑紫野市",lat:33.48739,lng:130.52601},
+{prefecture:"福岡県",city:"春日市",lat:33.53278,lng:130.47028},
+{prefecture:"福岡県",city:"大野城市",lat:33.53639,lng:130.47889},
+{prefecture:"福岡県",city:"宗像市",lat:33.80556,lng:130.54056},
+{prefecture:"福岡県",city:"太宰府市",lat:33.51278,lng:130.52389},
+{prefecture:"福岡県",city:"古賀市",lat:33.72889,lng:130.47},
+{prefecture:"福岡県",city:"福津市",lat:33.76694,lng:130.49111},
+{prefecture:"福岡県",city:"うきは市",lat:33.34722,lng:130.755},
+{prefecture:"福岡県",city:"宮若市",lat:33.72361,lng:130.66667},
+{prefecture:"福岡県",city:"嘉麻市",lat:33.59842,lng:130.71922},
+{prefecture:"福岡県",city:"朝倉市",lat:33.42333,lng:130.66556},
+{prefecture:"福岡県",city:"みやま市",lat:33.1525,lng:130.47472},
+{prefecture:"福岡県",city:"糸島市",lat:33.55722,lng:130.19556},
+{prefecture:"福岡県",city:"那珂川市",lat:33.49944,lng:130.42222},
+{prefecture:"福岡県",city:"宇美町",lat:33.56778,lng:130.51111},
+{prefecture:"福岡県",city:"篠栗町",lat:33.62389,lng:130.52639},
+{prefecture:"福岡県",city:"志免町",lat:33.59139,lng:130.47972},
+{prefecture:"福岡県",city:"須恵町",lat:33.58722,lng:130.50722},
+{prefecture:"福岡県",city:"新宮町",lat:33.71528,lng:130.44667},
+{prefecture:"福岡県",city:"久山町",lat:33.64667,lng:130.5},
+{prefecture:"福岡県",city:"粕屋町",lat:33.61083,lng:130.48056},
+{prefecture:"福岡県",city:"芦屋町",lat:33.89389,lng:130.66389},
+{prefecture:"福岡県",city:"水巻町",lat:33.85472,lng:130.69472},
+{prefecture:"福岡県",city:"岡垣町",lat:33.85361,lng:130.61139},
+{prefecture:"福岡県",city:"遠賀町",lat:33.84806,lng:130.66833},
+{prefecture:"福岡県",city:"小竹町",lat:33.69678,lng:130.70778},
+{prefecture:"福岡県",city:"鞍手町",lat:33.79194,lng:130.67417},
+{prefecture:"福岡県",city:"桂川町",lat:33.57889,lng:130.67806},
+{prefecture:"福岡県",city:"筑前町",lat:33.45694,lng:130.59528},
+{prefecture:"福岡県",city:"東峰村",lat:33.39722,lng:130.87},
+{prefecture:"福岡県",city:"大刀洗町",lat:33.3725,lng:130.6225},
+{prefecture:"福岡県",city:"大木町",lat:33.21056,lng:130.43972},
+{prefecture:"福岡県",city:"広川町",lat:33.24139,lng:130.55139},
+{prefecture:"福岡県",city:"香春町",lat:33.66806,lng:130.84722},
+{prefecture:"福岡県",city:"添田町",lat:33.57167,lng:130.85417},
+{prefecture:"福岡県",city:"糸田町",lat:33.65278,lng:130.77917},
+{prefecture:"福岡県",city:"川崎町",lat:33.6,lng:130.81528},
+{prefecture:"福岡県",city:"大任町",lat:33.61216,lng:130.85374},
+{prefecture:"福岡県",city:"赤村",lat:33.61667,lng:130.87083},
+{prefecture:"福岡県",city:"福智町",lat:33.68333,lng:130.78},
+{prefecture:"福岡県",city:"苅田町",lat:33.77611,lng:130.98056},
+{prefecture:"福岡県",city:"みやこ町",lat:33.69917,lng:130.92056},
+{prefecture:"福岡県",city:"吉富町",lat:33.60278,lng:131.17611},
+{prefecture:"福岡県",city:"上毛町",lat:33.57833,lng:131.16444},
+{prefecture:"福岡県",city:"築上町",lat:33.65611,lng:131.05611},
+{prefecture:"佐賀県",city:"佐賀市",lat:33.26333,lng:130.30083},
+{prefecture:"佐賀県",city:"唐津市",lat:33.45,lng:129.96861},
+{prefecture:"佐賀県",city:"鳥栖市",lat:33.37778,lng:130.50611},
+{prefecture:"佐賀県",city:"多久市",lat:33.28861,lng:130.11028},
+{prefecture:"佐賀県",city:"伊万里市",lat:33.26472,lng:129.88083},
+{prefecture:"佐賀県",city:"武雄市",lat:33.19487,lng:130.02156},
+{prefecture:"佐賀県",city:"鹿島市",lat:33.10417,lng:130.09861},
+{prefecture:"佐賀県",city:"小城市",lat:33.27378,lng:130.21728},
+{prefecture:"佐賀県",city:"嬉野市",lat:33.12778,lng:130.06},
+{prefecture:"佐賀県",city:"神埼市",lat:33.31142,lng:130.37166},
+{prefecture:"佐賀県",city:"吉野ヶ里町",lat:33.32111,lng:130.39889},
+{prefecture:"佐賀県",city:"基山町",lat:33.42694,lng:130.52306},
+{prefecture:"佐賀県",city:"上峰町",lat:33.31944,lng:130.42611},
+{prefecture:"佐賀県",city:"みやき町",lat:33.325,lng:130.45444},
+{prefecture:"佐賀県",city:"玄海町",lat:33.47222,lng:129.87472},
+{prefecture:"佐賀県",city:"有田町",lat:33.21056,lng:129.84917},
+{prefecture:"佐賀県",city:"大町町",lat:33.21389,lng:130.11611},
+{prefecture:"佐賀県",city:"江北町",lat:33.22056,lng:130.15722},
+{prefecture:"佐賀県",city:"白石町",lat:33.18083,lng:130.14333},
+{prefecture:"佐賀県",city:"太良町",lat:33.01944,lng:130.17917},
+{prefecture:"長崎県",city:"長崎市",lat:32.75028,lng:129.87778},
+{prefecture:"長崎県",city:"佐世保市",lat:33.18,lng:129.71556},
+{prefecture:"長崎県",city:"島原市",lat:32.78806,lng:130.37056},
+{prefecture:"長崎県",city:"諫早市",lat:32.84417,lng:130.05361},
+{prefecture:"長崎県",city:"大村市",lat:32.9,lng:129.95833},
+{prefecture:"長崎県",city:"平戸市",lat:33.36806,lng:129.55389},
+{prefecture:"長崎県",city:"松浦市",lat:33.34111,lng:129.70917},
+{prefecture:"長崎県",city:"対馬市",lat:34.20278,lng:129.2875},
+{prefecture:"長崎県",city:"壱岐市",lat:33.75,lng:129.69111},
+{prefecture:"長崎県",city:"五島市",lat:32.69556,lng:128.84083},
+{prefecture:"長崎県",city:"西海市",lat:32.93306,lng:129.64306},
+{prefecture:"長崎県",city:"雲仙市",lat:32.835,lng:130.1875},
+{prefecture:"長崎県",city:"南島原市",lat:32.65972,lng:130.29778},
+{prefecture:"長崎県",city:"長与町",lat:32.82528,lng:129.875},
+{prefecture:"長崎県",city:"時津町",lat:32.82889,lng:129.84861},
+{prefecture:"長崎県",city:"東彼杵町",lat:33.03694,lng:129.91722},
+{prefecture:"長崎県",city:"川棚町",lat:33.07278,lng:129.86139},
+{prefecture:"長崎県",city:"波佐見町",lat:33.13806,lng:129.89556},
+{prefecture:"長崎県",city:"小値賀町",lat:33.19111,lng:129.05917},
+{prefecture:"長崎県",city:"佐々町",lat:33.23833,lng:129.65056},
+{prefecture:"長崎県",city:"新上五島町",lat:32.98444,lng:129.07333},
+{prefecture:"熊本県",city:"熊本市",lat:32.80333,lng:130.70806},
+{prefecture:"熊本県",city:"八代市",lat:32.5075,lng:130.60194},
+{prefecture:"熊本県",city:"人吉市",lat:32.21689,lng:130.73939},
+{prefecture:"熊本県",city:"荒尾市",lat:32.98667,lng:130.43333},
+{prefecture:"熊本県",city:"水俣市",lat:32.21194,lng:130.40889},
+{prefecture:"熊本県",city:"玉名市",lat:32.93527,lng:130.56288},
+{prefecture:"熊本県",city:"山鹿市",lat:33.01667,lng:130.69139},
+{prefecture:"熊本県",city:"菊池市",lat:32.97972,lng:130.81306},
+{prefecture:"熊本県",city:"宇土市",lat:32.68723,lng:130.65864},
+{prefecture:"熊本県",city:"上天草市",lat:32.5875,lng:130.43056},
+{prefecture:"熊本県",city:"宇城市",lat:32.64778,lng:130.68417},
+{prefecture:"熊本県",city:"阿蘇市",lat:32.95222,lng:131.12139},
+{prefecture:"熊本県",city:"天草市",lat:32.45861,lng:130.19306},
+{prefecture:"熊本県",city:"合志市",lat:32.88583,lng:130.78972},
+{prefecture:"熊本県",city:"美里町",lat:32.63972,lng:130.78889},
+{prefecture:"熊本県",city:"玉東町",lat:32.91889,lng:130.62861},
+{prefecture:"熊本県",city:"南関町",lat:33.06167,lng:130.54139},
+{prefecture:"熊本県",city:"長洲町",lat:32.92972,lng:130.45278},
+{prefecture:"熊本県",city:"和水町",lat:32.97806,lng:130.60583},
+{prefecture:"熊本県",city:"大津町",lat:32.87889,lng:130.86833},
+{prefecture:"熊本県",city:"菊陽町",lat:32.8625,lng:130.82861},
+{prefecture:"熊本県",city:"南小国町",lat:33.09833,lng:131.07083},
+{prefecture:"熊本県",city:"小国町",lat:33.12139,lng:131.06833},
+{prefecture:"熊本県",city:"産山村",lat:32.99556,lng:131.21694},
+{prefecture:"熊本県",city:"高森町",lat:32.82722,lng:131.12194},
+{prefecture:"熊本県",city:"西原村",lat:32.83472,lng:130.90306},
+{prefecture:"熊本県",city:"南阿蘇村",lat:32.84505,lng:131.01788},
+{prefecture:"熊本県",city:"御船町",lat:32.71444,lng:130.80194},
+{prefecture:"熊本県",city:"嘉島町",lat:32.74,lng:130.75722},
+{prefecture:"熊本県",city:"益城町",lat:32.80061,lng:130.81701},
+{prefecture:"熊本県",city:"甲佐町",lat:32.65139,lng:130.81167},
+{prefecture:"熊本県",city:"山都町",lat:32.685,lng:130.99},
+{prefecture:"熊本県",city:"氷川町",lat:32.5825,lng:130.67361},
+{prefecture:"熊本県",city:"芦北町",lat:32.29889,lng:130.49306},
+{prefecture:"熊本県",city:"津奈木町",lat:32.23389,lng:130.44028},
+{prefecture:"熊本県",city:"錦町",lat:32.20111,lng:130.84111},
+{prefecture:"熊本県",city:"多良木町",lat:32.26417,lng:130.93583},
+{prefecture:"熊本県",city:"湯前町",lat:32.27611,lng:130.98111},
+{prefecture:"熊本県",city:"水上村",lat:32.31444,lng:131.00944},
+{prefecture:"熊本県",city:"相良村",lat:32.23528,lng:130.79806},
+{prefecture:"熊本県",city:"五木村",lat:32.39694,lng:130.82778},
+{prefecture:"熊本県",city:"山江村",lat:32.24639,lng:130.76722},
+{prefecture:"熊本県",city:"球磨村",lat:32.25278,lng:130.65139},
+{prefecture:"熊本県",city:"あさぎり町",lat:32.24028,lng:130.89806},
+{prefecture:"熊本県",city:"苓北町",lat:32.51306,lng:130.05472},
+{prefecture:"大分県",city:"大分市",lat:33.23944,lng:131.60972},
+{prefecture:"大分県",city:"別府市",lat:33.28472,lng:131.49111},
+{prefecture:"大分県",city:"中津市",lat:33.59833,lng:131.18833},
+{prefecture:"大分県",city:"日田市",lat:33.32111,lng:130.94139},
+{prefecture:"大分県",city:"佐伯市",lat:32.96028,lng:131.89944},
+{prefecture:"大分県",city:"臼杵市",lat:33.12583,lng:131.80472},
+{prefecture:"大分県",city:"津久見市",lat:33.0725,lng:131.86111},
+{prefecture:"大分県",city:"竹田市",lat:32.97306,lng:131.39833},
+{prefecture:"大分県",city:"豊後高田市",lat:33.5562,lng:131.44693},
+{prefecture:"大分県",city:"杵築市",lat:33.41694,lng:131.61611},
+{prefecture:"大分県",city:"宇佐市",lat:33.53194,lng:131.34944},
+{prefecture:"大分県",city:"豊後大野市",lat:32.97806,lng:131.585},
+{prefecture:"大分県",city:"由布市",lat:33.18,lng:131.42667},
+{prefecture:"大分県",city:"国東市",lat:33.56333,lng:131.73226},
+{prefecture:"大分県",city:"姫島村",lat:33.72444,lng:131.64528},
+{prefecture:"大分県",city:"日出町",lat:33.36944,lng:131.5325},
+{prefecture:"大分県",city:"九重町",lat:33.22833,lng:131.18889},
+{prefecture:"大分県",city:"玖珠町",lat:33.28333,lng:131.15139},
+{prefecture:"宮崎県",city:"宮崎市",lat:31.90778,lng:131.42028},
+{prefecture:"宮崎県",city:"都城市",lat:31.71972,lng:131.06167},
+{prefecture:"宮崎県",city:"延岡市",lat:32.58222,lng:131.665},
+{prefecture:"宮崎県",city:"日南市",lat:31.60194,lng:131.37889},
+{prefecture:"宮崎県",city:"小林市",lat:31.99667,lng:130.97278},
+{prefecture:"宮崎県",city:"日向市",lat:32.42278,lng:131.62389},
+{prefecture:"宮崎県",city:"串間市",lat:31.46472,lng:131.22861},
+{prefecture:"宮崎県",city:"西都市",lat:32.10861,lng:131.40139},
+{prefecture:"宮崎県",city:"えびの市",lat:32.04556,lng:130.81111},
+{prefecture:"宮崎県",city:"三股町",lat:31.73083,lng:131.125},
+{prefecture:"宮崎県",city:"高原町",lat:31.92833,lng:131.00778},
+{prefecture:"宮崎県",city:"国富町",lat:31.99056,lng:131.32361},
+{prefecture:"宮崎県",city:"綾町",lat:31.99917,lng:131.25306},
+{prefecture:"宮崎県",city:"高鍋町",lat:32.12833,lng:131.50333},
+{prefecture:"宮崎県",city:"新富町",lat:32.06889,lng:131.48778},
+{prefecture:"宮崎県",city:"西米良村",lat:32.22639,lng:131.15444},
+{prefecture:"宮崎県",city:"木城町",lat:32.16389,lng:131.47333},
+{prefecture:"宮崎県",city:"川南町",lat:32.19194,lng:131.52583},
+{prefecture:"宮崎県",city:"都農町",lat:32.25667,lng:131.55972},
+{prefecture:"宮崎県",city:"門川町",lat:32.47091,lng:131.64647},
+{prefecture:"宮崎県",city:"諸塚村",lat:32.51222,lng:131.33028},
+{prefecture:"宮崎県",city:"椎葉村",lat:32.46667,lng:131.1575},
+{prefecture:"宮崎県",city:"美郷町",lat:32.44028,lng:131.42333},
+{prefecture:"宮崎県",city:"高千穂町",lat:32.71167,lng:131.30778},
+{prefecture:"宮崎県",city:"日之影町",lat:32.65946,lng:131.38091},
+{prefecture:"宮崎県",city:"五ヶ瀬町",lat:32.68306,lng:131.19611},
+{prefecture:"鹿児島県",city:"鹿児島市",lat:31.59694,lng:130.55722},
+{prefecture:"鹿児島県",city:"鹿屋市",lat:31.37833,lng:130.85222},
+{prefecture:"鹿児島県",city:"枕崎市",lat:31.27278,lng:130.29694},
+{prefecture:"鹿児島県",city:"阿久根市",lat:32.01444,lng:130.19278},
+{prefecture:"鹿児島県",city:"出水市",lat:32.09056,lng:130.35278},
+{prefecture:"鹿児島県",city:"指宿市",lat:31.25278,lng:130.63306},
+{prefecture:"鹿児島県",city:"西之表市",lat:30.7325,lng:130.9975},
+{prefecture:"鹿児島県",city:"垂水市",lat:31.49278,lng:130.70111},
+{prefecture:"鹿児島県",city:"薩摩川内市",lat:31.81333,lng:130.30417},
+{prefecture:"鹿児島県",city:"日置市",lat:31.63361,lng:130.40222},
+{prefecture:"鹿児島県",city:"曽於市",lat:31.65361,lng:131.01917},
+{prefecture:"鹿児島県",city:"霧島市",lat:31.74111,lng:130.76306},
+{prefecture:"鹿児島県",city:"いちき串木野市",lat:31.71472,lng:130.27194},
+{prefecture:"鹿児島県",city:"南さつま市",lat:31.41667,lng:130.32333},
+{prefecture:"鹿児島県",city:"志布志市",lat:31.4775,lng:131.09984},
+{prefecture:"鹿児島県",city:"奄美市",lat:28.37722,lng:129.49389},
+{prefecture:"鹿児島県",city:"南九州市",lat:31.37833,lng:130.44167},
+{prefecture:"鹿児島県",city:"伊佐市",lat:32.05722,lng:130.61306},
+{prefecture:"鹿児島県",city:"姶良市",lat:31.72833,lng:130.62778},
+{prefecture:"鹿児島県",city:"三島村",lat:31.59444,lng:130.56083},
+{prefecture:"鹿児島県",city:"十島村",lat:31.59306,lng:130.56056},
+{prefecture:"鹿児島県",city:"さつま町",lat:31.90639,lng:130.45528},
+{prefecture:"鹿児島県",city:"長島町",lat:32.19917,lng:130.17694},
+{prefecture:"鹿児島県",city:"湧水町",lat:31.95167,lng:130.72111},
+{prefecture:"鹿児島県",city:"大崎町",lat:31.42917,lng:131.00583},
+{prefecture:"鹿児島県",city:"東串良町",lat:31.38583,lng:130.97333},
+{prefecture:"鹿児島県",city:"錦江町",lat:31.24361,lng:130.78778},
+{prefecture:"鹿児島県",city:"南大隅町",lat:31.21722,lng:130.76833},
+{prefecture:"鹿児島県",city:"肝付町",lat:31.34472,lng:130.94528},
+{prefecture:"鹿児島県",city:"中種子町",lat:30.53306,lng:130.95861},
+{prefecture:"鹿児島県",city:"南種子町",lat:30.41361,lng:130.90083},
+{prefecture:"鹿児島県",city:"屋久島町",lat:30.38989,lng:130.65112},
+{prefecture:"鹿児島県",city:"大和村",lat:28.35806,lng:129.39528},
+{prefecture:"鹿児島県",city:"宇検村",lat:28.28083,lng:129.2975},
+{prefecture:"鹿児島県",city:"瀬戸内町",lat:28.14639,lng:129.31472},
+{prefecture:"鹿児島県",city:"龍郷町",lat:28.41306,lng:129.58944},
+{prefecture:"鹿児島県",city:"喜界町",lat:28.31694,lng:129.94},
+{prefecture:"鹿児島県",city:"徳之島町",lat:27.72667,lng:129.01861},
+{prefecture:"鹿児島県",city:"天城町",lat:27.81166,lng:128.89775},
+{prefecture:"鹿児島県",city:"伊仙町",lat:27.67361,lng:128.9375},
+{prefecture:"鹿児島県",city:"和泊町",lat:27.39222,lng:128.65528},
+{prefecture:"鹿児島県",city:"知名町",lat:27.33361,lng:128.57361},
+{prefecture:"鹿児島県",city:"与論町",lat:27.0449,lng:128.42167},
+{prefecture:"沖縄県",city:"那覇市",lat:26.2123,lng:127.67922},
+{prefecture:"沖縄県",city:"宜野湾市",lat:26.28167,lng:127.77833},
+{prefecture:"沖縄県",city:"石垣市",lat:24.34442,lng:124.18525},
+{prefecture:"沖縄県",city:"浦添市",lat:26.24583,lng:127.72194},
+{prefecture:"沖縄県",city:"名護市",lat:26.59167,lng:127.9775},
+{prefecture:"沖縄県",city:"糸満市",lat:26.12361,lng:127.66583},
+{prefecture:"沖縄県",city:"沖縄市",lat:26.33417,lng:127.80556},
+{prefecture:"沖縄県",city:"豊見城市",lat:26.17714,lng:127.68122},
+{prefecture:"沖縄県",city:"うるま市",lat:26.37917,lng:127.8575},
+{prefecture:"沖縄県",city:"宮古島市",lat:24.78997,lng:125.29475},
+{prefecture:"沖縄県",city:"南城市",lat:26.16319,lng:127.77062},
+{prefecture:"沖縄県",city:"国頭村",lat:26.74583,lng:128.17806},
+{prefecture:"沖縄県",city:"大宜味村",lat:26.70167,lng:128.12028},
+{prefecture:"沖縄県",city:"東村",lat:26.63333,lng:128.15694},
+{prefecture:"沖縄県",city:"今帰仁村",lat:26.6825,lng:127.97278},
+{prefecture:"沖縄県",city:"本部町",lat:26.65806,lng:127.89806},
+{prefecture:"沖縄県",city:"恩納村",lat:26.4975,lng:127.85361},
+{prefecture:"沖縄県",city:"宜野座村",lat:26.48167,lng:127.97556},
+{prefecture:"沖縄県",city:"金武町",lat:26.45611,lng:127.92611},
+{prefecture:"沖縄県",city:"伊江村",lat:26.71333,lng:127.80722},
+{prefecture:"沖縄県",city:"読谷村",lat:26.39611,lng:127.74444},
+{prefecture:"沖縄県",city:"嘉手納町",lat:26.36167,lng:127.75528},
+{prefecture:"沖縄県",city:"北谷町",lat:26.32,lng:127.76389},
+{prefecture:"沖縄県",city:"北中城村",lat:26.30111,lng:127.79306},
+{prefecture:"沖縄県",city:"中城村",lat:26.26201,lng:127.78962},
+{prefecture:"沖縄県",city:"西原町",lat:26.22286,lng:127.75882},
+{prefecture:"沖縄県",city:"与那原町",lat:26.19944,lng:127.75472},
+{prefecture:"沖縄県",city:"南風原町",lat:26.19111,lng:127.72861},
+{prefecture:"沖縄県",city:"渡嘉敷村",lat:26.1975,lng:127.36444},
+{prefecture:"沖縄県",city:"座間味村",lat:26.22889,lng:127.30333},
+{prefecture:"沖縄県",city:"粟国村",lat:26.5825,lng:127.22722},
+{prefecture:"沖縄県",city:"渡名喜村",lat:26.37222,lng:127.14111},
+{prefecture:"沖縄県",city:"南大東村",lat:25.82889,lng:131.23194},
+{prefecture:"沖縄県",city:"北大東村",lat:25.94583,lng:131.29889},
+{prefecture:"沖縄県",city:"伊平屋村",lat:27.03917,lng:127.96861},
+{prefecture:"沖縄県",city:"伊是名村",lat:26.92833,lng:127.94111},
+{prefecture:"沖縄県",city:"久米島町",lat:26.34083,lng:126.805},
+{prefecture:"沖縄県",city:"八重瀬町",lat:26.15834,lng:127.71865},
+{prefecture:"沖縄県",city:"多良間村",lat:24.66944,lng:124.70167},
+{prefecture:"沖縄県",city:"竹富町",lat:24.33972,lng:124.15444},
+{prefecture:"沖縄県",city:"与那国町",lat:24.46806,lng:123.00472}
+];
+const WARDS={"札幌市":[{name:"中央区",lat:43.05539,lng:141.34097},{name:"北区",lat:43.09079,lng:141.34088},{name:"東区",lat:43.07611,lng:141.36361},{name:"白石区",lat:43.04757,lng:141.40522},{name:"豊平区",lat:43.03134,lng:141.38006},{name:"南区",lat:42.99001,lng:141.3534},{name:"西区",lat:43.07445,lng:141.3009},{name:"厚別区",lat:43.03639,lng:141.47476},{name:"手稲区",lat:43.12187,lng:141.24578},{name:"清田区",lat:42.99952,lng:141.44379}],"仙台市":[{name:"青葉区",lat:38.26917,lng:140.87056},{name:"宮城野区",lat:38.26639,lng:140.91028},{name:"若林区",lat:38.24417,lng:140.90083},{name:"太白区",lat:38.22444,lng:140.87722},{name:"泉区",lat:38.32639,lng:140.88139}],"さいたま市":[{name:"西区",lat:35.925,lng:139.57972},{name:"北区",lat:35.93083,lng:139.62},{name:"大宮区",lat:35.90611,lng:139.62861},{name:"見沼区",lat:35.93528,lng:139.65444},{name:"中央区",lat:35.88389,lng:139.62611},{name:"桜区",lat:35.85694,lng:139.60944},{name:"浦和区",lat:35.86167,lng:139.64528},{name:"南区",lat:35.84639,lng:139.64806},{name:"緑区",lat:35.87111,lng:139.68389},{name:"岩槻区",lat:35.94972,lng:139.69417}],"千葉市":[{name:"中央区",lat:35.60889,lng:140.12472},{name:"花見川区",lat:35.66278,lng:140.06917},{name:"稲毛区",lat:35.63639,lng:140.10722},{name:"若葉区",lat:35.63417,lng:140.15556},{name:"緑区",lat:35.56028,lng:140.17639},{name:"美浜区",lat:35.64028,lng:140.06306}],"横浜市":[{name:"鶴見区",lat:35.50833,lng:139.6825},{name:"神奈川区",lat:35.47694,lng:139.62944},{name:"西区",lat:35.45361,lng:139.61694},{name:"中区",lat:35.44472,lng:139.64222},{name:"南区",lat:35.43139,lng:139.60889},{name:"保土ケ谷区",lat:35.46,lng:139.59611},{name:"磯子区",lat:35.40222,lng:139.61889},{name:"金沢区",lat:35.3375,lng:139.62444},{name:"港北区",lat:35.51889,lng:139.63306},{name:"戸塚区",lat:35.39639,lng:139.5325},{name:"港南区",lat:35.40056,lng:139.59139},{name:"旭区",lat:35.47472,lng:139.54472},{name:"緑区",lat:35.5125,lng:139.53806},{name:"瀬谷区",lat:35.46639,lng:139.49917},{name:"栄区",lat:35.36444,lng:139.55417},{name:"泉区",lat:35.41778,lng:139.48861},{name:"青葉区",lat:35.55278,lng:139.53722},{name:"都筑区",lat:35.54472,lng:139.57056}],"川崎市":[{name:"川崎区",lat:35.52972,lng:139.70389},{name:"幸区",lat:35.54444,lng:139.6875},{name:"中原区",lat:35.57611,lng:139.65583},{name:"高津区",lat:35.59944,lng:139.60806},{name:"多摩区",lat:35.61972,lng:139.56194},{name:"宮前区",lat:35.58917,lng:139.57861},{name:"麻生区",lat:35.60389,lng:139.50583}],"相模原市":[{name:"緑区",lat:35.59611,lng:139.345},{name:"中央区",lat:35.57139,lng:139.37333},{name:"南区",lat:35.53028,lng:139.43028}],"新潟市":[{name:"北区",lat:37.91639,lng:139.21861},{name:"東区",lat:37.92478,lng:139.09259},{name:"中央区",lat:37.91611,lng:139.03639},{name:"江南区",lat:37.86778,lng:139.09417},{name:"秋葉区",lat:37.78861,lng:139.11444},{name:"南区",lat:37.76583,lng:139.01917},{name:"西区",lat:37.87389,lng:138.97167},{name:"西蒲区",lat:37.76056,lng:138.88917}],"静岡市":[{name:"葵区",lat:34.97528,lng:138.38306},{name:"駿河区",lat:34.96056,lng:138.40417},{name:"清水区",lat:35.01583,lng:138.48972}],"浜松市":[{name:"中区",lat:34.71111,lng:137.72667},{name:"東区",lat:34.74139,lng:137.79167},{name:"西区",lat:34.69278,lng:137.64528},{name:"南区",lat:34.66722,lng:137.75222},{name:"北区",lat:34.80611,lng:137.65111},{name:"浜北区",lat:34.79306,lng:137.79},{name:"天竜区",lat:34.87278,lng:137.81611}],"名古屋市":[{name:"千種区",lat:35.16639,lng:136.94639},{name:"東区",lat:35.17944,lng:136.92611},{name:"北区",lat:35.19417,lng:136.91167},{name:"西区",lat:35.18917,lng:136.89},{name:"中村区",lat:35.16861,lng:136.87306},{name:"中区",lat:35.16861,lng:136.91028},{name:"昭和区",lat:35.15028,lng:136.93417},{name:"瑞穂区",lat:35.13167,lng:136.935},{name:"熱田区",lat:35.12833,lng:136.91056},{name:"中川区",lat:35.14167,lng:136.855},{name:"港区",lat:35.10778,lng:136.88556},{name:"南区",lat:35.095,lng:136.93111},{name:"守山区",lat:35.20333,lng:136.97667},{name:"緑区",lat:35.07083,lng:136.95222},{name:"名東区",lat:35.17583,lng:137.01028},{name:"天白区",lat:35.12278,lng:136.975}],"京都市":[{name:"北区",lat:35.04111,lng:135.75417},{name:"上京区",lat:35.02972,lng:135.75667},{name:"左京区",lat:35.0486,lng:135.77854},{name:"中京区",lat:35.01,lng:135.75139},{name:"東山区",lat:34.99694,lng:135.77639},{name:"下京区",lat:34.9875,lng:135.75556},{name:"南区",lat:34.97667,lng:135.74667},{name:"右京区",lat:35.01028,lng:135.71583},{name:"伏見区",lat:34.93611,lng:135.76139},{name:"山科区",lat:34.9725,lng:135.81361},{name:"西京区",lat:34.985,lng:135.69333}],"大阪市":[{name:"都島区",lat:34.70139,lng:135.52806},{name:"福島区",lat:34.69222,lng:135.47222},{name:"此花区",lat:34.68306,lng:135.45222},{name:"西区",lat:34.67639,lng:135.48611},{name:"港区",lat:34.66389,lng:135.46083},{name:"大正区",lat:34.65028,lng:135.47278},{name:"天王寺区",lat:34.65778,lng:135.51944},{name:"浪速区",lat:34.65944,lng:135.49972},{name:"西淀川区",lat:34.71139,lng:135.45611},{name:"東淀川区",lat:34.74111,lng:135.52944},{name:"東成区",lat:34.67,lng:135.54111},{name:"生野区",lat:34.65361,lng:135.53444},{name:"旭区",lat:34.72139,lng:135.54417},{name:"城東区",lat:34.70194,lng:135.54611},{name:"阿倍野区",lat:34.63861,lng:135.51861},{name:"住吉区",lat:34.60361,lng:135.50056},{name:"東住吉区",lat:34.62194,lng:135.52694},{name:"西成区",lat:34.635,lng:135.49444},{name:"淀川区",lat:34.72111,lng:135.48667},{name:"鶴見区",lat:34.70444,lng:135.57417},{name:"住之江区",lat:34.60944,lng:135.48278},{name:"平野区",lat:34.62111,lng:135.54611},{name:"北区",lat:34.70556,lng:135.51},{name:"中央区",lat:34.68111,lng:135.50972}],"堺市":[{name:"堺区",lat:34.57333,lng:135.48306},{name:"中区",lat:34.52833,lng:135.49889},{name:"東区",lat:34.53806,lng:135.53639},{name:"西区",lat:34.535,lng:135.46389},{name:"南区",lat:34.48639,lng:135.49028},{name:"北区",lat:34.56556,lng:135.51722},{name:"美原区",lat:34.53861,lng:135.56083}],"神戸市":[{name:"東灘区",lat:34.72028,lng:135.26556},{name:"灘区",lat:34.7125,lng:135.23944},{name:"兵庫区",lat:34.68056,lng:135.16528},{name:"長田区",lat:34.66556,lng:135.15083},{name:"須磨区",lat:34.65028,lng:135.13028},{name:"垂水区",lat:34.63056,lng:135.05694},{name:"北区",lat:34.72722,lng:135.14444},{name:"中央区",lat:34.695,lng:135.19778},{name:"西区",lat:34.68306,lng:134.98167}],"岡山市":[{name:"北区",lat:34.655,lng:133.91972},{name:"中区",lat:34.67083,lng:133.94306},{name:"東区",lat:34.65833,lng:134.03639},{name:"南区",lat:34.54389,lng:133.86528}],"広島市":[{name:"中区",lat:34.38611,lng:132.45528},{name:"東区",lat:34.39528,lng:132.48278},{name:"南区",lat:34.38,lng:132.46917},{name:"西区",lat:34.39389,lng:132.43444},{name:"安佐南区",lat:34.45194,lng:132.47167},{name:"安佐北区",lat:34.51833,lng:132.50778},{name:"安芸区",lat:34.37167,lng:132.52556},{name:"佐伯区",lat:34.36444,lng:132.36083}],"北九州市":[{name:"門司区",lat:33.94111,lng:130.95972},{name:"若松区",lat:33.90556,lng:130.81111},{name:"戸畑区",lat:33.89333,lng:130.82972},{name:"小倉北区",lat:33.88083,lng:130.87361},{name:"小倉南区",lat:33.84639,lng:130.88472},{name:"八幡東区",lat:33.86361,lng:130.81194},{name:"八幡西区",lat:33.86139,lng:130.76028}],"福岡市":[{name:"東区",lat:33.61778,lng:130.4175},{name:"博多区",lat:33.59139,lng:130.415},{name:"中央区",lat:33.58917,lng:130.39306},{name:"南区",lat:33.56167,lng:130.42667},{name:"西区",lat:33.58278,lng:130.32306},{name:"城南区",lat:33.57583,lng:130.37},{name:"早良区",lat:33.58194,lng:130.34833}],"熊本市":[{name:"中央区",lat:32.80328,lng:130.70813},{name:"東区",lat:32.78027,lng:130.76726},{name:"西区",lat:32.77649,lng:130.64755},{name:"南区",lat:32.71526,lng:130.67891},{name:"北区",lat:32.90362,lng:130.69425}]};
+const RADII=[1,2,3,5,10,20,30,50,100,10000];
+const $=id=>document.getElementById(id);
+const year=new Date().getFullYear();
+let season="spring", animal="", state={harvest:[],posts:[],comments:[],plantings:[]};
+let viewYear=year, worldMode=true, customPlace=null;
+let deviceId=localStorage.getItem("yasai-device-id");
+if(!deviceId){deviceId=crypto.randomUUID();localStorage.setItem("yasai-device-id",deviceId)}
+$("nickname").value=localStorage.getItem("yasai-nickname")||"";
+$("yearLabel").textContent=year;
+const PREFS=[...new Set(PLACES.map(p=>p.prefecture))];
+for(const pr of PREFS){const o=document.createElement("option");o.value=pr;o.textContent=pr;$("placePref").append(o)}
+function syncCities(keepCity,keepWard){
+ const pref=$("placePref").value;
+ $("placeCity").innerHTML="";
+ for(const p of PLACES.filter(x=>x.prefecture===pref)){const o=document.createElement("option");o.value=p.city;o.textContent=p.city;$("placeCity").append(o)}
+ if(keepCity&&PLACES.some(x=>x.prefecture===pref&&x.city===keepCity))$("placeCity").value=keepCity;
+ syncWards(keepWard||"");
+}
+function syncWards(keepWard){
+ const wards=WARDS[$("placeCity").value]||[];
+ $("wardRow").classList.toggle("hidden",!wards.length);
+ const sel=$("placeWard"); sel.innerHTML="";
+ const o0=document.createElement("option");o0.value="";o0.textContent="（市全体）";sel.append(o0);
+ for(const w of wards){const o=document.createElement("option");o.value=w.name;o.textContent=w.name;sel.append(o)}
+ if(keepWard&&wards.some(w=>w.name===keepWard))sel.value=keepWard;
+}
+(function initPlace(){
+ const saved=localStorage.getItem("yasai-place");
+ let found=PLACES.find(x=>x.city===saved),ward="";
+ if(!found&&saved){for(const city of Object.keys(WARDS)){if(saved.startsWith(city)){const rest=saved.slice(city.length);if(WARDS[city].some(w=>w.name===rest)){found=PLACES.find(x=>x.city===city);ward=rest;break}}}}
+ if(!found)found=PLACES.find(x=>x.city==="座間市")||PLACES[0];
+ $("placePref").value=found.prefecture; syncCities(found.city,ward);
+})();
+for(const c of CROPS){for(const y of [year-1,year]){for(const [sv,sl] of [["spring","春植え"],["autumn","秋植え"]]){for(const id of ["cropSelect","cropSelect2"]){const o=document.createElement("option");o.value=y+"|"+sv+"|"+c;o.textContent=`${y} ${sl} ${c}`;$(id).append(o)}}}}
+function selCombo(){const v=($("cropSelect").value||year+"|spring|"+CROPS[0]).split("|");return{y:Number(v[0]),season:v[1],crop:v[2]}}
+setCombo(year+"|spring|"+CROPS[0]);
+function setCombo(v){$("cropSelect").value=v;$("cropSelect2").value=v}
+function place(){
+ if(customPlace)return customPlace;
+ const city=$("placeCity").value,ward=$("placeWard")?$("placeWard").value:"";
+ if(ward&&WARDS[city]){const w=WARDS[city].find(x=>x.name===ward);if(w)return{prefecture:$("placePref").value,city:city+ward,lat:w.lat,lng:w.lng}}
+ return PLACES.find(x=>x.city===city&&x.prefecture===$("placePref").value)||PLACES.find(x=>x.city===city)||PLACES[0];
+}
+function radius(){return worldMode?10000:RADII[Number($("radius").value)]}
+let areaMap=null,areaMarker=null,areaCircle=null,harvestLayer=null;
+function zoomFor(r){return r<=1?13:r<=3?12:r<=5?11:r<=10?10:r<=20?9:r<=50?8:7}
+function updateMap(){
+ const p=place(),r=radius();
+ $("mapNote").textContent=worldMode?"世界を表示しています。":r>=10000?"全国を表示しています。":`${p.prefecture}${p.city}を中心に、半径${r}kmの丸を表示しています。`;
+ if(typeof L==="undefined")return;
+ try{
+  if(!areaMap){
+   areaMap=L.map("map",{scrollWheelZoom:false}).setView([p.lat,p.lng],zoomFor(r));
+   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxZoom:18,attribution:"© OpenStreetMap contributors"}).addTo(areaMap);
+   areaMap.on("click",e=>{setCustomPlace(e.latlng.lat,e.latlng.lng)});
+   areaMarker=L.marker([p.lat,p.lng]).addTo(areaMap);
+   areaCircle=L.circle([p.lat,p.lng],{radius:Math.min(r,100)*1000,color:"#47703a",weight:3,fillColor:"#6f9e57",fillOpacity:.18}).addTo(areaMap);
+  }
+  if(worldMode){
+   if(areaMap.hasLayer(areaCircle))areaMap.removeLayer(areaCircle);
+   if(customPlace){
+    if(!areaMap.hasLayer(areaMarker))areaMarker.addTo(areaMap);
+    areaMarker.setLatLng([customPlace.lat,customPlace.lng]).bindPopup(customPlace.city);
+    areaMap.setView([customPlace.lat,customPlace.lng],3);
+   }else{
+    if(areaMap.hasLayer(areaMarker))areaMap.removeLayer(areaMarker);
+    areaMap.setView([20,0],2);
+   }
+  }else{
+   if(!areaMap.hasLayer(areaMarker))areaMarker.addTo(areaMap);
+   areaMarker.setLatLng([p.lat,p.lng]).bindPopup(`${p.prefecture}${p.city}`);
+   if(r>=10000){
+    if(areaMap.hasLayer(areaCircle))areaMap.removeLayer(areaCircle);
+    areaMap.setView([36.2,138.25],5);
+   }else{
+    if(!areaMap.hasLayer(areaCircle))areaCircle.addTo(areaMap);
+    areaCircle.setLatLng([p.lat,p.lng]);areaCircle.setRadius(r*1000);
+    areaMap.setView([p.lat,p.lng],zoomFor(r));
+   }
+  }
+  setTimeout(()=>{try{areaMap.invalidateSize()}catch(e){}},80);
+ }catch(e){}
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fmtDate(s){const d=new Date(s);return `${d.getMonth()+1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`}
+async function api(path,options={}){const r=await fetch(path,{headers:{"content-type":"application/json"},...options});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||"通信に失敗しました");return data}
+async function load(){
+ const p=place(),r=radius();
+ $("radiusText").innerHTML=worldMode?"世界の情報":r>=10000?"全国の情報":`${esc(p.city)}から${r}km以内の情報`;
+ $("areaSummary").textContent=worldMode?"（世界）":r>=10000?"（全国）":`（${p.prefecture}${p.city}・半径${r}km）`;
+ $("boardSummary").textContent=worldMode?"世界のつぶやきを表示しております":r>=10000?"全国のつぶやきを表示しております":`${p.city}から半径${r}キロのつぶやきを表示しております`;
+ $("openBoardSub").textContent=worldMode?"世界のつぶやきが見られます":r>=10000?"全国のつぶやきが見られます":`${p.city}から半径${r}キロの近所のつぶやきが見られます`;
+ $("boardRegion").textContent=customPlace?(p.prefecture?p.prefecture+" "+p.city:p.city):worldMode?"世界":`${p.prefecture} ${p.city}`;
+ updateMap();
+ state=await api(`/api/state?lat=${p.lat}&lng=${p.lng}&radius=${r}&year=${viewYear}`);
+ $("yearLabel").textContent=viewYear;
+ if(!cropTouched&&state.harvest.length){
+   const tally={}; for(const h of state.harvest)tally[(h.year||viewYear)+"|"+h.season+"|"+h.crop]=(tally[(h.year||viewYear)+"|"+h.season+"|"+h.crop]||0)+1;
+   const top=Object.entries(tally).sort((a,b)=>b[1]-a[1])[0][0];
+   if(top&&CROPS.includes(top.split("|")[2]))setCombo(top);
+ }
+ render();
+}
+function counts(crop,seasonName){
+ const rows=state.harvest.filter(x=>x.crop===crop&&x.season===seasonName);
+ return {good:rows.filter(x=>x.result==="good").length,normal:rows.filter(x=>x.result==="normal").length,bad:rows.filter(x=>x.result==="bad").length,total:rows.length};
+}
+function iconPos(crop){const i=Math.max(0,CROPS.indexOf(crop));return `${(i%5)*25}% ${Math.floor(i/5)*25}%`}
+function pieSvg(crop,seasonName){
+ const c=counts(crop,seasonName),pct=n=>c.total?Math.round(n/c.total*100):0;
+ const cx=150,cy=118,r=86;
+ if(!c.total)return `<svg class="piesvg" viewBox="0 0 300 236"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#dddddd"/><text x="${cx}" y="${cy+5}" text-anchor="middle">まだ情報がありません</text></svg>`;
+ const parts=[["good","#6f9e57","豊作",c.good],["normal","#e0a83c","平年並",c.normal],["bad","#c0392b","不作・不良",c.bad]];
+ let a0=-Math.PI/2,paths="",labels="";
+ const zeroCount=parts.filter(x=>x[3]===0).length;let zeroIdx=0;
+ for(const [key,color,name,n] of parts){
+  const frac=n/c.total,a1=a0+frac*Math.PI*2,mid=(a0+a1)/2;
+  if(n>0){
+   const x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1);
+   const large=frac>0.5?1:0;
+   paths+=frac>=0.999?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}"/>`:`<path d="M${cx},${cy} L${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 ${large} 1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="${color}"/>`;
+  }
+  const lx=cx+Math.cos(mid)*(r+16),ly=cy+Math.sin(mid)*(r+16);
+  if(frac>=0.22){
+   const ix=cx+Math.cos(mid)*r*0.58,iy=cy+Math.sin(mid)*r*0.58;
+   const nm=""+name;
+   labels+=`<text class="inlabel" x="${ix.toFixed(1)}" y="${(iy-2).toFixed(1)}" text-anchor="middle">${nm}</text>`+`<text class="insub" x="${ix.toFixed(1)}" y="${(iy+15).toFixed(1)}" text-anchor="middle">${n}件・${pct(n)}%</text>`;
+  }else{
+   let da=mid;
+   if(n===0){da=-Math.PI/2+(zeroIdx-(zeroCount-1)/2)*0.7;zeroIdx++}
+   const ex=cx+Math.cos(da)*r,ey=cy+Math.sin(da)*r;
+   const lx2=cx+Math.cos(da)*(r+16),ly2=cy+Math.sin(da)*(r+16);
+   labels+=`<line x1="${ex.toFixed(1)}" y1="${ey.toFixed(1)}" x2="${lx2.toFixed(1)}" y2="${ly2.toFixed(1)}" stroke="#8a7a5f" stroke-width="1"/><text x="${lx2.toFixed(1)}" y="${(ly2-3).toFixed(1)}" text-anchor="middle">${name}</text><text x="${lx2.toFixed(1)}" y="${(ly2+13).toFixed(1)}" text-anchor="middle">${n}件・${pct(n)}%</text>`;
+  }
+  a0=a1;
+ }
+ return `<svg class="piesvg" viewBox="0 0 300 236">${paths}${labels}</svg>`;
+}
+function pieHtml(crop,seasonName,label){
+ const c=counts(crop,seasonName);
+ const tie=c.total>0&&c.good===c.bad&&c.good>=c.normal&&c.good>0;
+ const topKey=c.total===0?"":tie?"normal":(c.good>=c.normal&&c.good>=c.bad?"good":c.normal>=c.bad?"normal":"bad");
+ const topWord=tie?"":({good:"豊作",normal:"平年並",bad:"不作・不良"}[topKey]||"");
+ const r=radius(),p=place();
+ return `<div class="seasoncard">
+  <div class="sc-head">
+   <span class="cropicon" style="background-position:${iconPos(crop)}"></span>
+   <div class="sc-name">${esc(crop)}</div>
+   <div class="sc-mapwrap"><div class="minimap" id="mini-${seasonName}"></div><div class="sc-radius">${worldMode?"世界":r>=10000?"全国":"半径"+r+"km"}</div></div>
+  </div>
+  <h3>${viewYear}年・${label}</h3>
+  ${c.total?(tie?`<p class="verdict normal">この地域では、豊作と不作が半々くらいです</p>`:`<p class="verdict ${topKey}">この地域では、${topWord}の情報が多いです</p>`):`<p>まだ情報がありません</p>`}
+  ${pieSvg(crop,seasonName)}
+ </div>`;
+}
+const miniMaps={};
+function initMiniMaps(){
+ if(typeof L==="undefined")return;
+ const p=place(),r=radius();
+ for(const s of ["spring","autumn"]){
+  const el=$("mini-"+s); if(!el)continue;
+  try{
+   if(miniMaps[s]&&miniMaps[s].m.getContainer()!==el){try{miniMaps[s].m.remove()}catch(e){} delete miniMaps[s];}
+   if(!miniMaps[s]){
+    const m=L.map(el,{zoomControl:false,attributionControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,tap:false});
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxZoom:18}).addTo(m);
+    miniMaps[s]={m,marker:L.circleMarker([p.lat,p.lng],{radius:5,color:"#c22f1d",fillColor:"#c22f1d",fillOpacity:1}).addTo(m),circle:L.circle([p.lat,p.lng],{radius:Math.min(r,100)*1000,color:"#47703a",weight:2,fillColor:"#6f9e57",fillOpacity:.18}).addTo(m)};
+   }
+   const mm=miniMaps[s];
+   if(worldMode){
+    mm.marker.setStyle({opacity:0,fillOpacity:0}); mm.circle.setStyle({opacity:0,fillOpacity:0});
+    mm.m.setView([20,0],1);
+    setTimeout(()=>{try{mm.m.invalidateSize();mm.m.setView([20,0],1)}catch(e){}},350);
+   }else{
+    mm.marker.setStyle({opacity:1,fillOpacity:1}); mm.circle.setStyle({opacity:1,fillOpacity:.18});
+    mm.m.setView([p.lat,p.lng],r>=10000?5:zoomFor(r));
+    mm.marker.setLatLng([p.lat,p.lng]);
+    mm.circle.setLatLng([p.lat,p.lng]); mm.circle.setRadius(Math.min(r,100)*1000);
+    setTimeout(()=>{try{mm.m.invalidateSize();mm.m.setView([p.lat,p.lng],r>=10000?5:zoomFor(r))}catch(e){}},350);
+   }
+   setTimeout(()=>{try{mm.m.invalidateSize()}catch(e){}},1200);
+  }catch(e){/* mini maps are optional */}
+ }
+}
+function render(){
+ const {season:selSeason,crop}=selCombo();
+ $("seasonSummary").innerHTML=pieHtml(crop,selSeason,selSeason==="spring"?"春植え":"秋植え");
+ initMiniMaps();
+ $("emptyNotice").classList.toggle("hidden",state.harvest.length>=5);
+ const pp=place(); $("postRegion").textContent=`${pp.prefecture} ${pp.city}`;
+ ensurePending();
+ renderCropList();
+ const recent=state.posts.filter(p=>p.animal&&(Date.now()-new Date(p.created_at))<30*864e5);
+ const rr=radius();
+ $("alerts").innerHTML=["bear","boar"].map(a=>{
+   const rows=recent.filter(p=>p.animal===a); if(!rows.length)return "";
+   const nm=a==="bear"?"クマ":"イノシシ";
+   return `<div class="alert ${a}">⚠ 近くで${nm}の${a==="bear"?"目撃":"出没・被害"}情報があります<br><span style="font-weight:400">${worldMode?"世界":rr>=10000?"全国":`半径${rr}キロ以内`}で、30日以内に${rows.length}件の報告があります。畑に出る前に、クマ・イノシシの情報がないか確かめてください。</span>${a==="boar"?'<br><button type="button" class="secondary" style="margin-top:8px" onclick="showBoard(true)">動物の情報を見る</button>':""}</div>`;
+ }).join("");
+ renderWhatsNew();
+ const mixed=state.posts.map(p=>({t:new Date(p.created_at).getTime(),html:postHtml(p)})).sort((a,b)=>b.t-a.t).slice(0,10);
+ $("posts").innerHTML=mixed.length?mixed.map(x=>x.html).join(""):"<p>まだ投稿がありません。最初のつぶやきをどうぞ。</p>";
+ document.querySelectorAll("[data-comment-submit]").forEach(b=>b.onclick=()=>postComment(b.dataset.commentSubmit));
+ renderExtras(crop);
+ renderHarvestPins(crop);
+}
+function renderHarvestPins(crop){
+ if(typeof L==="undefined"||!areaMap)return;
+ try{
+  if(harvestLayer)harvestLayer.remove();
+  harvestLayer=L.layerGroup().addTo(areaMap);
+  const colors={good:"#4c9a3f",normal:"#e6c65c",bad:"#d84f35"};
+  const labels={good:"豊作",normal:"平年並",bad:"不作・不良"};
+  for(const x of state.harvest){
+   if(x.crop!==crop||x.season!==selCombo().season||x.lat==null||x.lng==null)continue;
+   const n=Number(x.id)||0;
+   const jLat=((n*37)%11-5)*0.004, jLng=((n*53)%11-5)*0.004;
+   L.circleMarker([x.lat+jLat,x.lng+jLng],{radius:10,color:"#ffffff",weight:2,fillColor:colors[x.result]||"#999999",fillOpacity:.95})
+    .bindPopup(`${esc(x.crop)}・${x.season==="spring"?"春植え":"秋植え"}<br><strong>${labels[x.result]||""}</strong><br>${esc(x.city||"")}・${fmtDate(x.updated_at||x.created_at)}`)
+    .addTo(harvestLayer);
+  }
+ }catch(e){/* pins are optional */}
+}
+function renderExtras(crop){
+ const rows=state.harvest.filter(x=>x.crop===crop&&x.season===selCombo().season).slice(0,10);
+ const rn={good:"豊作",normal:"平年並",bad:"不作・不良"};
+ $("recentReports").innerHTML=rows.length?`<h3>近所の報告（新しい順）</h3>`+rows.map(x=>`<p class="small">${esc(x.city||"")}・${x.season==="spring"?"春植え":"秋植え"}・${rn[x.result]||""}・${fmtDate(x.updated_at||x.created_at)}</p>`).join(""):"";
+ const seen=Number(localStorage.getItem("yasai-comments-seen")||0);
+ const myPostIds=new Set(state.posts.filter(p=>p.device_id===deviceId).map(p=>String(p.id)));
+ const fresh=state.comments.filter(c=>myPostIds.has(String(c.post_id))&&c.device_id!==deviceId&&new Date(c.created_at).getTime()>seen);
+ if(seen===0){localStorage.setItem("yasai-comments-seen",String(Date.now()))}
+ $("commentNotice").innerHTML=fresh.length?`<div class="notice">あなたの投稿に、新しいコメントが${fresh.length}件あります。<br><button type="button" id="seenBtn">見た（お知らせを消す）</button></div>`:"";
+ const sb=$("seenBtn"); if(sb)sb.onclick=()=>{localStorage.setItem("yasai-comments-seen",String(Date.now()));$("commentNotice").innerHTML=""};
+}
+for(const c of CROPS){const o=document.createElement("option");o.value=c;o.textContent=c;$("diagCrop").append(o)}
+$("diagCrop").value="じゃがいも";
+for(let y=year-2;y<=year;y++){for(let m=1;m<=12;m++){for(const id of ["diagPlantMonth","diagHarvestMonth"]){const o=document.createElement("option");o.value=y+"-"+m;o.textContent=y+"年"+m+"月";$(id).append(o)}}}
+$("diagPlantMonth").value=year+"-9"; $("diagHarvestMonth").value=year+"-11";
+const diagSel={result:"",seed:"",drain:"",rot:""};
+const diagMulti={fert:new Set(),sym:new Set()};
+function chipGroup(id,key){
+ $(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{
+   diagSel[key]=diagSel[key]===b.dataset.v?"":b.dataset.v;
+   $(id).querySelectorAll("button").forEach(x=>x.classList.toggle("selected",x.dataset.v===diagSel[key]));
+ });
+}
+chipGroup("diagResultChips","result"); chipGroup("diagSeedChips","seed"); chipGroup("diagDrainChips","drain"); chipGroup("diagRotChips","rot");
+function chipMulti(id,key,exclusive){
+ $(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  const v=b.dataset.v,s=diagMulti[key];
+  if(s.has(v))s.delete(v); else{if(v===exclusive)s.clear(); else s.delete(exclusive); s.add(v);}
+  $(id).querySelectorAll("button").forEach(x=>x.classList.toggle("selected",s.has(x.dataset.v)));
+ });
+}
+chipMulti("diagFertChips","fert","no"); chipMulti("diagSymChips","sym","none");
+$("diagnoseBtn").onclick=async()=>{
+ const p=place(),out=$("diagnosisResult");
+ const crop=$("diagCrop").value;
+ const [py,pm]=$("diagPlantMonth").value.split("-").map(Number);
+ const [hy,hm]=$("diagHarvestMonth").value.split("-").map(Number);
+ if(hy*12+hm<py*12+pm){out.innerHTML="<p>収穫した年月が、植えた年月より前になっています。確かめてください。</p>";return}
+ if(!diagSel.result){out.innerHTML="<p>できばえを選んでください。</p>";return}
+ out.innerHTML="<p>天気と近所の様子を調べています…（少し時間がかかります）</p>";
+ try{
+  const todayStr=new Date().toISOString().slice(0,10);
+  const endStr=`${hy}-12-31`<todayStr?`${hy}-12-31`:todayStr;
+  const url=`https://archive-api.open-meteo.com/v1/archive?latitude=${p.lat}&longitude=${p.lng}&start_date=${py-10}-01-01&end_date=${endStr}&daily=precipitation_sum,temperature_2m_max,temperature_2m_mean,sunshine_duration&timezone=Asia%2FTokyo`;
+  const res=await fetch(url); if(!res.ok)throw new Error("weather");
+  const d=await res.json(),T=d.daily.time,R=d.daily.precipitation_sum,MX=d.daily.temperature_2m_max,MN=d.daily.temperature_2m_mean,SS=d.daily.sunshine_duration||[];
+  const sIdx=py*12+(pm-1),eIdx=hy*12+(hm-1);
+  const stats=Y=>{const off=(hy-Y)*12;let rain=0,hot=0,tsum=0,n=0,sun=0;for(let i=0;i<T.length;i++){const idx=Number(T[i].slice(0,4))*12+(Number(T[i].slice(5,7))-1);if(idx>=sIdx-off&&idx<=eIdx-off){rain+=R[i]||0;if(MX[i]>=30)hot++;if(MN[i]!=null){tsum+=MN[i];n++}sun+=(SS[i]||0)/3600}}return{rain:Math.round(rain),hot,avg:n?Math.round(tsum/n*10)/10:0,sun:Math.round(sun)}};
+  const ty=stats(hy);let pr=0,ph=0,pt=0,ps=0;for(let y=hy-10;y<hy;y++){const s=stats(y);pr+=s.rain;ph+=s.hot;pt+=s.avg;ps+=s.sun}
+  const avg={rain:Math.round(pr/10),hot:Math.round(ph/10*10)/10,avg:Math.round(pt/10*10)/10,sun:Math.round(ps/10)};
+  const ratio=avg.rain?ty.rain/avg.rain:1;
+  const rainDev=Math.min(Math.abs(ratio-1)/0.6,1),hotDev=avg.hot?Math.min(Math.abs(ty.hot-avg.hot)/avg.hot,1):0,tempDev=Math.min(Math.abs(ty.avg-avg.avg)/3,1),sunDev=avg.sun?Math.min(Math.abs(ty.sun/avg.sun-1)/0.35,1):0;
+  const weatherScore=Math.round(Math.min(100,rainDev*50+hotDev*15+tempDev*15+sunDev*20));
+  let careScore=0;
+  if(diagSel.seed==="own")careScore+=20; else if(diagSel.seed==="given")careScore+=10;
+  if(diagMulti.fert.has("no"))careScore+=35; else if(diagMulti.fert.has("chem")&&!diagMulti.fert.has("org"))careScore+=10; else if(diagMulti.fert.has("org")&&!diagMulti.fert.has("chem"))careScore+=5;
+  if(diagSel.drain==="bad")careScore+=20; else if(diagSel.drain==="mid")careScore+=5;
+  if(diagSel.drain==="bad"&&ratio>=1.3)careScore+=10;
+  if(diagSel.rot==="third")careScore+=35; else if(diagSel.rot==="second")careScore+=15;
+  if([...diagMulti.sym].some(v=>v!=="none"))careScore+=10;
+  careScore=Math.min(100,careScore);
+  const word=s=>s>=60?"大きい":s>=30?"少しある":"小さい";
+  const bar=(label,score,color)=>`<p style="margin:10px 0 2px">${label} <strong>${score} / 100</strong>（${word(score)}）</p><div style="background:#eee2c8;border-radius:8px;height:14px"><div style="width:${score}%;height:14px;border-radius:8px;background:${color}"></div></div>`;
+  const seasonGuess=pm>=2&&pm<=6?"spring":"autumn";
+  const nc=counts(crop,seasonGuess);
+  const neigh=nc.total?`<p>近所の様子：${esc(crop)}の報告は${nc.total}件で、豊作${nc.good}件・平年並${nc.normal}件・不作・不良${nc.bad}件です。${nc.bad>nc.good?"近所でも不作が多いです。":""}</p>`:`<p>近所の様子：まだ${esc(crop)}の報告が少ないので、比べられませんでした。</p>`;
+  let headline,reason;
+  if(diagSel.result==="great"){headline="良い年でした。この調子です";reason="できばえが良かった記録として、来年の目安になります。"}
+  else if(weatherScore>=careScore+15){headline="天気の影響が大きいです";reason=ratio>=1.3?"雨が平年よりかなり多く、畑が傷みやすい年でした。":ratio<=0.7?"雨が平年よりかなり少なく、水不足になりやすい年でした。":"天気の崩れが大きい年でした。"}
+  else if(careScore>=weatherScore+15){headline="育て方の見直しが大きいです";reason="天気は平年なみでした。肥料・水はけ・連作などの見直しで、来年は良くなるかもしれません。"}
+  else{headline="天気と育て方、両方の影響がありそうです";reason="天気の崩れと、育て方の見直し点が、同じくらいありました。"}
+  const advice=[];
+  if(ratio>=1.3)advice.push("雨が多い年は、水はけの良い高い畝にする");
+  if(ratio<=0.7)advice.push("雨が少ない年は、マルチや水やりの工夫をする");
+  if(ty.hot>avg.hot+2)advice.push("暑い日が多い年は、植える時期を少しずらす");
+  if(diagSel.seed==="own")advice.push("自家ものの種や種いもは、病気や老化で弱りやすい。来年は新しいものを買う");
+  if(diagMulti.fert.has("no"))advice.push("肥料は、その野菜の基準の量をあげる");
+  if(diagMulti.fert.has("chem")&&!diagMulti.fert.has("org"))advice.push("化成肥料だけでなく、堆肥などの有機も入れると土が元気になる");
+  if(diagMulti.fert.has("org")&&!diagMulti.fert.has("chem"))advice.push("堆肥は効きがゆっくり。化成肥料を少し足すと育ちが安定する");
+  if(diagSel.drain==="bad")advice.push("水はけが悪い畑は、高い畝にして、周りに溝を掘って水の逃げ道を作る");
+  if(diagSel.rot==="third")advice.push("3年以上同じ場所なら、来年は場所を変えるか、違う仲間の野菜にする");
+  else if(diagSel.rot==="second")advice.push("同じ場所で2年目。来年あたりから場所を変えると安心");
+  if(diagMulti.sym.has("yellow"))advice.push("葉が黄色くなるのは、肥料不足や根の傷みのサインのことが多い");
+  if(diagMulti.sym.has("spot"))advice.push("斑点や枯れは病気のサインのことが多い。枯れた葉は畑に残さず片づける");
+  if(diagMulti.sym.has("bug"))advice.push("虫の被害が多いときは、防虫ネットや早めの見回りが効く");
+  if(nc.total&&nc.bad>nc.good)advice.push("近所で不作が多い年は、無理に自分を責めなくて大丈夫");
+  if(!advice.length)advice.push("今年のやり方を記録しておくと、来年の目安になります");
+  out.innerHTML=`<h3>診断の結果</h3>
+  <p style="font-size:22px;font-weight:800">${headline}</p>
+  <p>${reason}</p>
+  ${bar("天気の悪さ",weatherScore,"#d84f35")}
+  ${bar("育て方の見直し点",careScore,"#e0a83c")}
+  <p class="small">点は100点満点で、高いほどその影響が大きいという目安です。</p>
+  <h3>天気のこと</h3>
+  <p class="small">植えた月から収穫した月までの天気を、例年と比べました。（例年＝過去10年の同じ時期の平均）</p>
+  <p>雨の量：今年 ${ty.rain}ミリ ／ 例年 約${avg.rain}ミリ<br>暑い日（30℃以上）：今年 ${ty.hot}日 ／ 例年 約${avg.hot}日<br>平均気温：今年 ${ty.avg}℃ ／ 例年 約${avg.avg}℃<br>日の当たった時間：今年 約${ty.sun}時間 ／ 例年 約${avg.sun}時間</p>
+  <h3>近所と比べて</h3>${neigh}
+  <h3>来年のために</h3>
+  <p>${advice.map(a=>"・"+a).join("<br>")}</p>
+  <p class="small">天気のデータ：Open-Meteo（過去の天気の記録）をもとに計算しています。</p>`;
+ }catch(e){out.innerHTML="<p>天気のデータを取得できませんでした。少し待って、もう一度押してください。</p>"}
+};
+function postHtml(p){
+ const comments=state.comments.filter(c=>String(c.post_id)===String(p.id));
+ const title=p.animal?`<strong>⚠ ${p.animal==="bear"?"クマ":"イノシシ"}の出没・被害</strong><br>`:"";
+ return `<article class="post ${p.animal?p.animal+"post":""}">
+  <div class="meta">${esc(p.nickname||"名なし")}さん・${esc(p.city||"")}・${fmtDate(p.created_at)}</div>
+  <p>${title}${esc(p.body).replace(/\n/g,"<br>")}</p>
+  ${p.photo_url?`<img src="${esc(p.photo_url)}" alt="投稿写真">`:""}
+  <div>${comments.map(c=>`<div class="comment"><div class="meta">${esc(c.nickname||"名なし")}さん・${esc(c.city||"")}・${fmtDate(c.created_at)}</div><p>${esc(c.body).replace(/\n/g,"<br>")}</p>${c.photo_url?`<img src="${esc(c.photo_url)}" alt="コメント写真">`:""}</div>`).join("")}</div>
+  <label>コメント（${comments.length}件）<textarea id="comment-${p.id}" rows="2" maxlength="60" placeholder="例：うちも同じです"></textarea></label>
+  <button type="button" data-comment-submit="${p.id}">コメントする</button>
+ </article>`;
+}
+let pending={}, pendingSeason=null;
+function ensurePending(){
+ if(pendingSeason===season)return;
+ pending={}; pendingSeason=season;
+ for(const x of state.harvest)if(x.device_id===deviceId&&x.season===season)pending[x.crop]=x.result;
+}
+function renderCropList(){
+ $("cropList").innerHTML=CROPS.map(c=>`<div class="cropbox"><div class="cropbox-head"><span class="cropicon-sm" style="background-position:${iconPos(c)}"></span>${esc(c)}${pending[c]?'<span style="font-size:13px;color:#4c8a3f">✓</span>':""}</div><div class="result">
+   ${[["good","豊作"],["normal","平年並"],["bad","不作・不良"]].map(([v,l])=>`<button type="button" data-crop="${esc(c)}" data-result="${v}" class="${pending[c]===v?"selected":""}">${l}</button>`).join("")}
+ </div></div>`).join("");
+ document.querySelectorAll("[data-crop]").forEach(b=>b.onclick=()=>{
+   const c=b.dataset.crop,v=b.dataset.result;
+   if(pending[c]===v)delete pending[c]; else pending[c]=v;
+   $("harvestMessage").innerHTML="";
+   renderCropList();
+ });
+ const n=Object.keys(pending).length;
+ $("bulkBtn").textContent=n?`選んだ${n}件をまとめて投稿する`:"野菜を選んでください";
+ $("bulkBtn").disabled=!n;
+}
+$("bulkBtn").onclick=async()=>{
+ const entries=Object.entries(pending);
+ if(!entries.length&&!state.harvest.some(x=>x.device_id===deviceId&&x.season===season)){$("harvestMessage").textContent="まず野菜のできばえを選んでください。";return}
+ const p=place();
+ const before=new Map(state.harvest.filter(x=>x.device_id===deviceId&&x.season===season).map(x=>[x.crop,x.result]));
+ const overwrites=entries.filter(([c,v])=>before.has(c)&&before.get(c)!==v).length;
+ const btn=$("bulkBtn"),total=entries.length;
+ const removed=[...before.keys()].filter(c=>!(c in pending)).length;
+ btn.disabled=true; btn.textContent="投稿しています…";
+ $("harvestMessage").innerHTML=`<div class="notice" style="margin-top:12px;padding:14px;text-align:center"><strong>投稿中です</strong><br>そのままお待ちください。</div>`;
+ try{
+  await api("/api/harvest/replace",{method:"POST",body:JSON.stringify({deviceId,...p,year:viewYear,season,entries:Object.fromEntries(entries)})});
+  $("harvestMessage").innerHTML=`<div class="notice" style="margin-top:12px;padding:16px;text-align:center"><div style="font-size:24px;font-weight:800">✓ 投稿が完了しました</div><div style="margin-top:6px">${total?`ありがとうございます。${total}件の結果を、近所の様子に反映しました${overwrites?`（うち${overwrites}件は、前の投稿を新しい内容に直しました）`:""}${removed?`（選ばなかった${removed}件は、前の投稿を消しました）`:""}`:"前の投稿をすべて消しました"}</div></div>`;
+  pendingSeason=null; await load();
+  $("harvestMessage").scrollIntoView({behavior:"smooth",block:"center"});
+ }catch(e){$("harvestMessage").textContent="投稿できませんでした。少し待って、もう一度押してください。";renderCropList()}
+};
+async function photoDataUrl(input){
+ const file=input.files?.[0]; if(!file)return null;
+ const bitmap=await createImageBitmap(file);
+ const scale=Math.min(1,1024/Math.max(bitmap.width,bitmap.height));
+ const canvas=document.createElement("canvas");canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
+ canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);
+ return canvas.toDataURL("image/jpeg",0.82);
+}
+$("submitPost").onclick=async()=>{
+ const p=place(),nickname=$("nickname").value.trim().slice(0,10);localStorage.setItem("yasai-nickname",nickname);
+ try{await api("/api/board",{method:"POST",body:JSON.stringify({deviceId,nickname,...p,body:$("postBody").value,animal:animal||null,photoDataUrl:await photoDataUrl($("postPhoto"))})});
+ $("postBody").value="";$("postPhoto").value="";$("boardMessage").textContent="投稿しました。";await load();}
+ catch(e){$("boardMessage").textContent="投稿できませんでした。写真が大きいか、通信が不安定かもしれません。"}
+};
+async function postComment(postId){
+ const p=place(),nickname=$("nickname").value.trim().slice(0,10);localStorage.setItem("yasai-nickname",nickname);
+ try{await api(`/api/board/${postId}/comments`,{method:"POST",body:JSON.stringify({deviceId,nickname,...p,body:$(`comment-${postId}`).value})});await load();}
+ catch(e){alert("コメントできませんでした。少し待って、もう一度試してください。")}
+}
+$("animalChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;animal=b.dataset.animal;document.querySelectorAll("#animalChips button").forEach(x=>x.classList.toggle("selected",x===b))});
+function syncSeasonBtns(){$("springBtn").classList.toggle("selected",season==="spring");$("autumnBtn").classList.toggle("selected",season==="autumn");$("springBtn").classList.toggle("secondary",season!=="spring");$("autumnBtn").classList.toggle("secondary",season!=="autumn")}
+$("springBtn").onclick=()=>{season="spring";syncSeasonBtns();render()};
+$("autumnBtn").onclick=()=>{season="autumn";syncSeasonBtns();render()};
+syncSeasonBtns();
+function syncYearBtns(){$("yearPrevBtn").textContent=(year-1)+"年";$("yearNowBtn").textContent=year+"年";$("yearPrevBtn").classList.toggle("selected",viewYear===year-1);$("yearNowBtn").classList.toggle("selected",viewYear===year);$("yearPrevBtn").classList.toggle("secondary",viewYear!==year-1);$("yearNowBtn").classList.toggle("secondary",viewYear!==year)}
+function chooseYear(y){if(viewYear===y)return;viewYear=y;const c=selCombo();setCombo(viewYear+"|"+c.season+"|"+c.crop);pendingSeason=null;syncYearBtns();load()}
+$("yearPrevBtn").onclick=()=>chooseYear(year-1);
+$("yearNowBtn").onclick=()=>chooseYear(year);
+syncYearBtns();
+function syncWorldBtns(){$("worldJapanBtn").classList.toggle("selected",!worldMode);$("worldWorldBtn").classList.toggle("selected",worldMode);$("worldJapanBtn").classList.toggle("secondary",worldMode);$("worldWorldBtn").classList.toggle("secondary",!worldMode);$("japanPicker").classList.toggle("hidden",worldMode)}
+function chooseWorld(w){if(worldMode===w)return;worldMode=w;syncWorldBtns();load()}
+$("worldJapanBtn").onclick=()=>chooseWorld(false);
+$("worldWorldBtn").onclick=()=>chooseWorld(true);
+syncWorldBtns();
+function syncPlaceMode(){
+ $("resetPlaceBtn").classList.toggle("hidden",!customPlace);
+ $("customPlaceLabel").textContent=customPlace?`今の場所：${customPlace.prefecture?customPlace.prefecture+" ":""}${customPlace.city}（地図で選んだ場所）`:"";
+}
+async function setCustomPlace(lat,lng){
+ customPlace={prefecture:"",city:"選んだ場所",lat,lng};
+ syncPlaceMode(); load();
+ try{
+  const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=10&accept-language=ja`);
+  const j=await r.json(); const a=j.address||{};
+  const city=a.city||a.town||a.village||a.county||a.state||"";
+  if(city||a.country)customPlace={prefecture:a.country||"",city:city||"選んだ場所",lat,lng};
+ }catch(e){}
+ syncPlaceMode(); load();
+}
+$("geoBtn").onclick=()=>{
+ if(!navigator.geolocation){$("customPlaceLabel").textContent="この機械では現在地が使えません。地図をタップして選んでください。";return}
+ navigator.geolocation.getCurrentPosition(pos=>{setCustomPlace(pos.coords.latitude,pos.coords.longitude)},()=>{$("customPlaceLabel").textContent="現在地が取れませんでした。地図をタップして選んでください。"},{timeout:10000});
+};
+$("resetPlaceBtn").onclick=()=>{customPlace=null;syncPlaceMode();load()};
+syncPlaceMode();
+function renderWhatsNew(){
+ const seen=Number(localStorage.getItem("yasai-seen-news")||0);
+ const items=state.posts.map(p=>({t:new Date(p.created_at).getTime(),label:p.animal==="bear"?"クマがいた":p.animal==="boar"?"イノシシが出た":(p.body||"つぶやき")})).sort((a,b)=>b.t-a.t);
+ const fresh=items.filter(x=>x.t>seen);
+ if(!fresh.length){$("whatsNew").innerHTML="";return}
+ const p=place();
+ $("whatsNew").innerHTML=`<button type="button" id="whatsNewBtn" style="width:100%;background:#e8873a;margin-bottom:14px;text-align:left">新しいお知らせが${fresh.length}件あります<br><span style="font-weight:400;font-size:16px">掲示板（${esc(p.city)}）：${esc(fresh[0].label)}<br>見てみる →</span></button>`;
+ $("whatsNewBtn").onclick=()=>{localStorage.setItem("yasai-seen-news",String(Date.now()));renderWhatsNew();showBoard(true)};
+}
+function showBoard(show){
+ const homeEls=document.querySelectorAll("main > section, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard, main > #openDiag, main > #openInvite");
+ homeEls.forEach(el=>el.classList.toggle("hidden",show));
+ $("boardPage").classList.toggle("hidden",!show);
+ $("diagPage").classList.add("hidden");
+ $("invitePage").classList.add("hidden");
+ if(!show)setTimeout(()=>{try{updateMap()}catch(e){} try{initMiniMaps()}catch(e){}},100);
+ window.scrollTo(0,0);
+}
+function showDiag(show){
+ const homeEls=document.querySelectorAll("main > section, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard, main > #openDiag, main > #openInvite");
+ homeEls.forEach(el=>el.classList.toggle("hidden",show));
+ $("diagPage").classList.toggle("hidden",!show);
+ $("boardPage").classList.add("hidden");
+ $("invitePage").classList.add("hidden");
+ if(!show)setTimeout(()=>{try{updateMap()}catch(e){} try{initMiniMaps()}catch(e){}},100);
+ window.scrollTo(0,0);
+}
+$("openBoard").onclick=()=>showBoard(true);
+$("backHome").onclick=()=>showBoard(false);
+$("openDiag").onclick=()=>showDiag(true);
+$("backHome2").onclick=()=>showDiag(false);
+function showInvite(show){
+ const homeEls=document.querySelectorAll("main > section, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard, main > #openDiag, main > #openInvite");
+ homeEls.forEach(el=>el.classList.toggle("hidden",show));
+ $("invitePage").classList.toggle("hidden",!show);
+ $("boardPage").classList.add("hidden");
+ $("diagPage").classList.add("hidden");
+ if(!show)setTimeout(()=>{try{updateMap()}catch(e){} try{initMiniMaps()}catch(e){}},100);
+ window.scrollTo(0,0);
+}
+$("openInvite").onclick=()=>showInvite(true);
+$("backHome3").onclick=()=>showInvite(false);
+$("placePref").onchange=()=>{customPlace=null;syncPlaceMode();syncCities();localStorage.setItem("yasai-place",place().city);load()};
+$("placeCity").onchange=()=>{customPlace=null;syncPlaceMode();syncWards("");localStorage.setItem("yasai-place",place().city);load()};
+$("placeWard").onchange=()=>{customPlace=null;syncPlaceMode();localStorage.setItem("yasai-place",place().city);load()};
+$("radius").oninput=load;
+let cropTouched=false;
+$("cropSelect").onchange=()=>{cropTouched=true;$("cropSelect2").value=$("cropSelect").value;comboYearSync()};
+$("cropSelect2").onchange=()=>{cropTouched=true;$("cropSelect").value=$("cropSelect2").value;comboYearSync()};
+function comboYearSync(){const c=selCombo();if(c.y&&c.y!==viewYear){viewYear=c.y;pendingSeason=null;syncYearBtns();load()}else render()}
+$("inviteUrl").textContent=location.href;
+$("copyLink").onclick=async()=>{await navigator.clipboard.writeText(`菜園している方向けのウェブサイトのお知らせです。近所の野菜の豊作・不作と、クマなどの動物情報が分かります。登録はいりません。よかったら一緒に使いませんか。\n${location.href}`);$("copyMessage").textContent="コピーしました。LINEやメールに貼って送れます。"};
+$("gotoPost").onclick=()=>{$("postHarvest").scrollIntoView({behavior:"smooth"})};
+load().catch(()=>{$("seasonSummary").innerHTML="<p>読み込めませんでした。少し待って、ページを開き直してください。</p>"});
+</script>
+</body>
+</html>
