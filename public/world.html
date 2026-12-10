@@ -205,6 +205,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <p class="small" id="boardPinLegend" style="margin:2px 0"><span style="color:#3d7a33;font-weight:700">● 緑</span>＝ふつうの投稿<span style="color:#d84f35;font-weight:700">● 赤</span>＝動物目撃の投稿</p>
     <p class="small" id="boardApproxNote" style="margin:2px 0">（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）</p>
     <p class="small" id="boardTapHint">地図をクリック（タップ）すると、その場所があなたの地域になります。</p>
+    <div class="row"><button type="button" id="boardGeoBtn" class="secondary">Use my location</button></div>
     <p class="small" id="boardCustomLabel" style="font-weight:700;margin:2px 0"></p>
     <input id="boardRadius" type="range" min="0" max="12" step="1" value="4" aria-label="Range" style="margin:4px 0 0">
     <p id="boardRadiusText" style="text-align:center;font-weight:700;font-size:19px;margin:4px 0 0"></p>
@@ -2365,9 +2366,10 @@ function postHtml(p){
  </article>`;
 }
 function pinIcon(color){return L.divIcon({className:"",html:`<div style="width:22px;height:22px;border-radius:50% 50% 50% 0;background:${color};border:2px solid #fff;box-shadow:0 1px 4px #0006;transform:rotate(-45deg)"></div>`,iconSize:[22,22],iconAnchor:[11,20]})}
-let boardMap=null, boardPinLayer=null, boardMeMarker=null;
+let boardMap=null, boardPinLayer=null, boardMeMarker=null, boardCircle=null;
 function syncBoardControls(){const br=$("boardRadius"); if(br){br.value=$("radius").value; const bt2=$("boardRadiusText"); if(bt2)bt2.innerHTML=bt().radius(place().city,radius())}}
 $("boardRadius").oninput=()=>{$("radius").value=$("boardRadius").value;syncBoardControls();load()};
+$("boardGeoBtn").onclick=()=>{const bl=$("boardCustomLabel"); if(!navigator.geolocation){if(bl)bl.textContent=wt().geoNo;return} navigator.geolocation.getCurrentPosition(pos=>{setCustomPlace(pos.coords.latitude,pos.coords.longitude)},()=>{if(bl)bl.textContent=wt().geoErr},{timeout:10000})};
 function updateBoardMap(){
  if(typeof L==="undefined")return;
  const el=$("boardMap"); if(!el)return;
@@ -2383,6 +2385,8 @@ function updateBoardMap(){
   const bl=$("boardCustomLabel"); if(bl)bl.textContent=customPlace?wt().placeNow((customPlace.prefecture?customPlace.prefecture+" ":"")+customPlace.city):"";
   setTimeout(()=>{try{boardMap.invalidateSize()}catch(e){}},100);
   boardPinLayer.clearLayers();
+  if(boardCircle){boardMap.removeLayer(boardCircle);boardCircle=null}
+  if(r<10000)boardCircle=L.circle([p.lat,p.lng],{radius:r*1000,color:"#47703a",weight:3,fillColor:"#6f9e57",fillOpacity:.18}).addTo(boardMap);
   if(boardMeMarker){boardMap.removeLayer(boardMeMarker);boardMeMarker=null}
   if(customPlace){boardMeMarker=L.marker([customPlace.lat,customPlace.lng]).addTo(boardMap).bindPopup(esc(customPlace.city))}
   const spots={};
@@ -2580,16 +2584,24 @@ function syncPlaceMode(){
  if(customPlace)localStorage.setItem("yasai-custom-place",JSON.stringify(customPlace)); else localStorage.removeItem("yasai-custom-place");
  $("customPlaceLabel").textContent=customPlace?wt().placeNow((customPlace.prefecture?customPlace.prefecture+" ":"")+customPlace.city):"";
 }
+let placeSeq=0;
 async function setCustomPlace(lat,lng){
  lat=Math.round(lat*100)/100; lng=Math.round(lng*100)/100;
+ const seq=++placeSeq;
  customPlace={prefecture:"",city:boardLang==="en"?"Chosen place":"選んだ場所",lat,lng};
  syncPlaceMode(); load();
- try{
-  const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=10&accept-language=en`);
-  const j=await r.json(); const a=j.address||{};
-  const city=a.city||a.town||a.village||a.county||a.state||"";
-  if(city||a.country)customPlace={prefecture:a.country||"",city:city||(boardLang==="en"?"Chosen place":"選んだ場所"),lat,lng};
- }catch(e){}
+ for(let attempt=0;attempt<2;attempt++){
+  try{
+   const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=10&accept-language=en`);
+   if(!r.ok)throw new Error("geo");
+   const j=await r.json(); const a=j.address||{};
+   const city=a.city||a.town||a.village||a.municipality||a.county||a.state||a.suburb||a.neighbourhood||(j.display_name?j.display_name.split(",")[0]:"");
+   if(seq!==placeSeq)return;
+   if(city||a.country){customPlace={prefecture:a.country||"",city:city||(boardLang==="en"?"Chosen place":"選んだ場所"),lat,lng}; break}
+  }catch(e){}
+  if(attempt===0)await new Promise(res=>setTimeout(res,1200));
+ }
+ if(seq!==placeSeq)return;
  syncPlaceMode(); load();
 }
 $("geoBtn").onclick=()=>{

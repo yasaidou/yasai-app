@@ -2520,7 +2520,7 @@ $("placePref").onchange=()=>{customPlace=null;syncBoardPlaceUI();syncCities();lo
 $("placeCity").onchange=()=>{customPlace=null;syncBoardPlaceUI();syncWards("");localStorage.setItem("yasai-place",place().city);load()};
 $("placeWard").onchange=()=>{customPlace=null;syncBoardPlaceUI();localStorage.setItem("yasai-place",place().city);load()};
 $("radius").oninput=load;
-let boardMap=null, boardPinLayer=null, boardMeMarker=null;
+let boardMap=null, boardPinLayer=null, boardMeMarker=null, boardCircle=null;
 function syncBoardControls(){
  const bp=$("boardPref"); if(!bp)return;
  bp.innerHTML=$("placePref").innerHTML; bp.value=$("placePref").value;
@@ -2545,6 +2545,8 @@ function updateBoardMap(){
    else boardMeMarker.setLatLng([customPlace.lat,customPlace.lng]);
   }else if(boardMeMarker){boardMap.removeLayer(boardMeMarker);boardMeMarker=null;}
   boardPinLayer.clearLayers();
+  if(boardCircle){boardMap.removeLayer(boardCircle);boardCircle=null}
+  if(r<10000)boardCircle=L.circle([p.lat,p.lng],{radius:r*1000,color:"#47703a",weight:3,fillColor:"#6f9e57",fillOpacity:.18}).addTo(boardMap);
   const spotCount={};
   for(const post of state.posts){
    if(typeof post.lat!=="number"||typeof post.lng!=="number")continue;
@@ -2585,16 +2587,24 @@ function syncBoardPlaceUI(){
  if(customPlace){const wr=$("boardWardRow"); if(wr)wr.classList.add("hidden")}
  $("boardPlaceLabel").textContent=customPlace?bt().placeNow((customPlace.prefecture?customPlace.prefecture+" ":"")+customPlace.city):"";
 }
+let boardPlaceSeq=0;
 async function setBoardPlace(lat,lng){
  lat=Math.round(lat*100)/100; lng=Math.round(lng*100)/100;
+ const seq=++boardPlaceSeq;
  customPlace={prefecture:"",city:bt().picked,lat,lng};
  syncBoardPlaceUI(); load();
- try{
-  const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=10&accept-language=${boardLang==="en"?"en":"ja"}`);
-  const j=await r.json(); const a=j.address||{};
-  const city=a.city||a.town||a.village||a.county||a.state||"";
-  if(city||a.country)customPlace={prefecture:a.country||"",city:city||bt().picked,lat,lng};
- }catch(e){}
+ for(let attempt=0;attempt<2;attempt++){
+  try{
+   const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=10&accept-language=${boardLang==="en"?"en":"ja"}`);
+   if(!r.ok)throw new Error("geo");
+   const j=await r.json(); const a=j.address||{};
+   const city=a.city||a.town||a.village||a.municipality||a.county||a.state||a.suburb||a.neighbourhood||(j.display_name?j.display_name.split(",")[0]:"");
+   if(seq!==boardPlaceSeq)return;
+   if(city||a.country){customPlace={prefecture:a.country||"",city:city||bt().picked,lat,lng}; break}
+  }catch(e){}
+  if(attempt===0)await new Promise(res=>setTimeout(res,1200));
+ }
+ if(seq!==boardPlaceSeq)return;
  syncBoardPlaceUI(); load();
 }
 $("boardResetPlaceBtn").onclick=()=>{customPlace=null;syncBoardPlaceUI();load()};
