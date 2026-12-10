@@ -176,11 +176,12 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     </div>
     <p style="margin-top:14px">投稿される地域：<strong id="postRegion"></strong></p>
     <p class="small">地域は上の「エリア選択」で、都道府県と市区町村を選べます。</p>
+    <label>ニックネーム（任意）<input id="harvestNick" maxlength="10" placeholder="例：座間こまめ"></label>
     <p><strong>野菜ごとに、できばえを選んでください</strong></p>
     <div id="cropList"></div>
     <button type="button" id="bulkBtn">野菜を選んでください</button>
     <p id="harvestMessage" role="status"></p>
-    <p class="small">投稿されるのは地域と結果だけです。住所や名前は出ません。同じボタンをもう一度押すと、取り消せます。同じ野菜・同じ季節の投稿は、このスマホからは1件だけです。あとから投稿し直すと、前の投稿が新しい内容に変わります。選ばなかった野菜は、前の投稿が消えます。</p>
+    <p class="small">投稿されるのは地域と結果だけです。住所や本名は出ません。ニックネームを書くと、地図のピンに表示されます。同じボタンをもう一度押すと、取り消せます。同じ野菜・同じ季節の投稿は、このスマホからは1件だけです。あとから投稿し直すと、前の投稿が新しい内容に変わります。選ばなかった野菜は、前の投稿が消えます。</p>
   </section>
 
   <div id="boardPage" class="hidden">
@@ -2019,6 +2020,7 @@ try{const cp=JSON.parse(localStorage.getItem("yasai-custom-place")||"null");if(c
 let deviceId=localStorage.getItem("yasai-device-id");
 if(!deviceId){deviceId=crypto.randomUUID();localStorage.setItem("yasai-device-id",deviceId)}
 $("nickname").value=localStorage.getItem("yasai-nickname")||"";
+{const hn=$("harvestNick"); if(hn)hn.value=localStorage.getItem("yasai-nickname")||"";}
 $("yearLabel").textContent=year;
 const PREFS=[...new Set(PLACES.map(p=>p.prefecture))];
 for(const pr of PREFS){const o=document.createElement("option");o.value=pr;o.textContent=pr;$("placePref").append(o)}
@@ -2214,7 +2216,7 @@ function renderHarvestPins(crop){
    const n=Number(x.id)||0;
    const jLat=((n*37)%11-5)*0.004, jLng=((n*53)%11-5)*0.004;
    L.circleMarker([x.lat+jLat,x.lng+jLng],{radius:10,color:"#ffffff",weight:2,fillColor:colors[x.result]||"#999999",fillOpacity:.95})
-    .bindPopup(`${esc(x.crop)}・${x.season==="spring"?"春植え":"秋植え"}<br><strong>${labels[x.result]||""}</strong><br>${esc(x.city||"")}・${fmtDate(x.updated_at||x.created_at)}`)
+    .bindPopup(`${x.nickname?`<strong>${esc(x.nickname)}さん</strong><br>`:""}${esc(x.crop)}・${x.season==="spring"?"春植え":"秋植え"}<br><strong>${labels[x.result]||""}</strong><br>${esc(x.city||"")}・${fmtDate(x.updated_at||x.created_at)}`)
     .addTo(harvestLayer);
   }
  }catch(e){/* pins are optional */}
@@ -2368,7 +2370,8 @@ $("bulkBtn").onclick=async()=>{
  btn.disabled=true; btn.textContent="投稿しています…";
  $("harvestMessage").innerHTML=`<div class="notice" style="margin-top:12px;padding:14px;text-align:center"><strong>投稿中です</strong><br>そのままお待ちください。</div>`;
  try{
-  await api("/api/harvest/replace",{method:"POST",body:JSON.stringify({deviceId,...p,year:viewYear,season,entries:Object.fromEntries(entries)})});
+  const hNick=(($("harvestNick")||{}).value||"").trim().slice(0,10); try{localStorage.setItem("yasai-nickname",hNick); const nf=$("nickname"); if(nf)nf.value=hNick;}catch(e){}
+  await api("/api/harvest/replace",{method:"POST",body:JSON.stringify({deviceId,...p,year:viewYear,season,entries:Object.fromEntries(entries),nickname:hNick})});
   $("harvestMessage").innerHTML=`<div class="notice" style="margin-top:12px;padding:16px;text-align:center"><div style="font-size:24px;font-weight:800">✓ 投稿が完了しました</div><div style="margin-top:6px">${total?`ありがとうございます。${total}件の結果を、近所の様子に反映しました${overwrites?`（うち${overwrites}件は、前の投稿を新しい内容に直しました）`:""}${removed?`（選ばなかった${removed}件は、前の投稿を消しました）`:""}`:"前の投稿をすべて消しました"}</div></div>`;
   pendingSeason=null; await load();
   $("harvestMessage").scrollIntoView({behavior:"smooth",block:"center"});
