@@ -2077,7 +2077,7 @@ function updateMap(){
      if(!areaMap.hasLayer(areaMarker))areaMarker.addTo(areaMap);
      areaMarker.setLatLng([customPlace.lat,customPlace.lng]).bindPopup(customPlace.city);
     }else if(areaMap.hasLayer(areaMarker))areaMap.removeLayer(areaMarker);
-    areaMap.setView([20,0],2);
+    if(customPlace)areaMap.setView([customPlace.lat,customPlace.lng],3); else areaMap.setView([20,0],2);
    }else if(customPlace){
     if(!areaMap.hasLayer(areaMarker))areaMarker.addTo(areaMap);
     areaMarker.setLatLng([customPlace.lat,customPlace.lng]).bindPopup(customPlace.city);
@@ -2381,7 +2381,7 @@ function updateBoardMap(){
    boardPinLayer=L.layerGroup().addTo(boardMap);
    boardMap.on("click",e=>{setCustomPlace(e.latlng.lat,e.latlng.lng)});
   }
-  if(r>=20000)boardMap.setView([20,0],2); else boardMap.setView([p.lat,p.lng],zoomFor(r));
+  if(r>=20000){if(customPlace)boardMap.setView([customPlace.lat,customPlace.lng],3); else boardMap.setView([20,0],2)} else boardMap.setView([p.lat,p.lng],zoomFor(r));
   const bl=$("boardCustomLabel"); if(bl)bl.textContent=customPlace?wt().placeNow((customPlace.prefecture?customPlace.prefecture+" ":"")+customPlace.city):"";
   setTimeout(()=>{try{boardMap.invalidateSize()}catch(e){}},100);
   boardPinLayer.clearLayers();
@@ -2586,7 +2586,7 @@ function syncPlaceMode(){
 }
 let placeSeq=0;
 async function setCustomPlace(lat,lng){
- lat=Math.round(lat*100)/100; lng=Math.round(lng*100)/100;
+ lat=Math.round(lat*100)/100; lng=Math.round(lng*100)/100; lng=((lng+540)%360)-180;
  const seq=++placeSeq;
  customPlace={prefecture:"",city:boardLang==="en"?"Chosen place":"選んだ場所",lat,lng};
  syncPlaceMode(); load();
