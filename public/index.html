@@ -2559,7 +2559,7 @@ function updateBoardMap(){
    const animal=post.animal?`<strong>${esc(bt().animalTitle(animalLabel(post)))}</strong><br>`:"";
    mk.bindPopup(`<div style="font-size:15px;min-width:150px"><strong>${esc(post.nickname||bt().noName)}${bt().san}</strong>・${esc(post.city||"")}<br>${animal}${esc(post.body)}${photo}<br><button type="button" onclick="gotoPost('${post.id}')" style="margin-top:8px">${bt().popupBtn}</button></div>`,{maxWidth:240});
   }
-  if(r>=20000)boardMap.setView([20,0],2);
+  if(r>=20000){if(customPlace)boardMap.setView([customPlace.lat,customPlace.lng],3); else boardMap.setView([20,0],2)}
   else if(r>=10000)boardMap.setView([36.2,138.25],5);
   else boardMap.setView([p.lat,p.lng],zoomFor(r));
   setTimeout(()=>{try{boardMap.invalidateSize()}catch(e){}},120);
@@ -2589,7 +2589,7 @@ function syncBoardPlaceUI(){
 }
 let boardPlaceSeq=0;
 async function setBoardPlace(lat,lng){
- lat=Math.round(lat*100)/100; lng=Math.round(lng*100)/100;
+ lat=Math.round(lat*100)/100; lng=Math.round(lng*100)/100; lng=((lng+540)%360)-180;
  const seq=++boardPlaceSeq;
  customPlace={prefecture:"",city:bt().picked,lat,lng};
  syncBoardPlaceUI(); load();
