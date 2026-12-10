@@ -37,6 +37,7 @@ async function initDb() {
       year int not null,
       season text not null check (season in ('spring','autumn')),
       result text not null check (result in ('good','normal','bad')),
+      nickname text not null default '',
       created_at timestamptz not null default now(),
       updated_at timestamptz not null default now(),
       unique(device_id, crop, year, season)
@@ -178,16 +179,17 @@ async function createHarvest(input) {
     year: num(input.year) || new Date().getFullYear(),
     season: input.season === 'autumn' ? 'autumn' : 'spring',
     result: ['good','normal','bad'].includes(input.result) ? input.result : null,
+    nickname: clean(input.nickname, 10),
   };
   if (!row.device_id || !row.crop || !row.result) throw new Error('missing harvest fields');
   if (pool) {
     const { rows } = await pool.query(`
-      insert into harvest_reports(device_id,prefecture,city,lat,lng,crop,year,season,result)
-      values($1,$2,$3,$4,$5,$6,$7,$8,$9)
+      insert into harvest_reports(device_id,prefecture,city,lat,lng,crop,year,season,result,nickname)
+      values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
       on conflict(device_id,crop,year,season) do update set
         prefecture=excluded.prefecture, city=excluded.city, lat=excluded.lat, lng=excluded.lng,
-        result=excluded.result, updated_at=now()
-      returning *`, [row.device_id,row.prefecture,row.city,row.lat,row.lng,row.crop,row.year,row.season,row.result]);
+        result=excluded.result, nickname=excluded.nickname, updated_at=now()
+      returning *`, [row.device_id,row.prefecture,row.city,row.lat,row.lng,row.crop,row.year,row.season,row.result,row.nickname]);
     return rows[0];
   }
   const i = memory.harvest.findIndex(r => r.device_id===row.device_id && r.crop===row.crop && r.year===row.year && r.season===row.season);
@@ -201,6 +203,7 @@ async function replaceHarvest(input) {
   const year = num(input.year) || new Date().getFullYear();
   const season = input.season === 'autumn' ? 'autumn' : 'spring';
   const base = { prefecture: clean(input.prefecture, 40), city: clean(input.city, 60), lat: num(input.lat), lng: num(input.lng) };
+  const nickname = clean(input.nickname, 10);
   const entries = [];
   for (const [crop, result] of Object.entries(input.entries || {})) {
     if (['good','normal','bad'].includes(result)) entries.push({ crop: clean(crop, 40), result });
@@ -212,15 +215,15 @@ async function replaceHarvest(input) {
       await client.query('begin');
       await client.query('delete from harvest_reports where device_id=$1 and year=$2 and season=$3', [device_id, year, season]);
       for (const e of entries) {
-        await client.query('insert into harvest_reports(device_id,prefecture,city,lat,lng,crop,year,season,result) values($1,$2,$3,$4,$5,$6,$7,$8,$9)',
-          [device_id, base.prefecture, base.city, base.lat, base.lng, e.crop, year, season, e.result]);
+        await client.query('insert into harvest_reports(device_id,prefecture,city,lat,lng,crop,year,season,result,nickname) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',
+          [device_id, base.prefecture, base.city, base.lat, base.lng, e.crop, year, season, e.result, nickname]);
       }
       await client.query('commit');
     } catch (err) { await client.query('rollback'); throw err; } finally { client.release(); }
     return { ok: true, count: entries.length };
   }
   memory.harvest = memory.harvest.filter(r => !(r.device_id===device_id && r.year===year && r.season===season));
-  for (const e of entries) memory.harvest.push({ device_id, ...base, crop: e.crop, year, season, result: e.result, id: Date.now()+Math.random(), updated_at: new Date().toISOString() });
+  for (const e of entries) memory.harvest.push({ device_id, ...base, crop: e.crop, year, season, result: e.result, nickname, id: Date.now()+Math.random(), updated_at: new Date().toISOString() });
   return { ok: true, count: entries.length };
 }
 
