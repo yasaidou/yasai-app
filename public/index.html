@@ -188,6 +188,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
   <button type="button" class="secondary" id="backHome">トップへもどる</button>
   <section class="card" id="board">
     <h2 id="boardTitle">畑のおしゃべり広場</h2>
+    <p class="small" style="margin:2px 0 8px">※商用利用・宣伝目的の投稿はお断りします。</p>
     <p class="small" id="boardSummary"></p>
     <p id="boardRegionLine">投稿に表示される地域：<strong id="boardRegion"></strong>。住所や本当の名前は出ません。</p>
     <div id="boardMap" style="height:300px;border-radius:16px;border:2px solid var(--line);margin:10px 0"></div>
@@ -2046,7 +2047,7 @@ function syncWards(keepWard){
  if(!found)found=PLACES.find(x=>x.city==="座間市")||PLACES[0];
  $("placePref").value=found.prefecture; syncCities(found.city,ward);
 })();
-for(const c of CROPS){for(const y of [year-1,year]){for(const [sv,sl] of [["spring","春植え"],["autumn","秋植え"]]){for(const id of ["cropSelect","cropSelect2"]){const o=document.createElement("option");o.value=y+"|"+sv+"|"+c;o.textContent=`${y} ${sl} ${c}`;$(id).append(o)}}}}
+for(const c of CROPS){for(const y of [year-1,year]){for(const [sv,sl] of [["spring","春植え"],["autumn","秋植え"]]){for(const id of ["cropSelect","cropSelect2"]){const o=document.createElement("option");o.value=y+"|"+sv+"|"+c;o.textContent=`${c} ${y}年 ${sl}`;$(id).append(o)}}}}
 function selCombo(){const v=($("cropSelect").value||year+"|spring|"+CROPS[0]).split("|");return{y:Number(v[0]),season:v[1],crop:v[2]}}
 setCombo(year+"|spring|"+CROPS[0]);
 function setCombo(v){$("cropSelect").value=v;$("cropSelect2").value=v}
