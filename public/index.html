@@ -73,7 +73,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
   </div>
 
   <section class="card" aria-labelledby="areaTitle">
-    <h2 id="areaTitle">エリア選択</h2>
+    <h2 id="areaTitle">作柄情報エリア選択</h2>
     <div id="map" aria-label="選んだ地域の地図"></div>
     <p class="map-note">地図：© OpenStreetMap contributors</p>
     <p class="small">作況マップ：選んだ野菜の報告がピンで表示されます。<span style="color:#4c9a3f">●</span>豊作 <span style="color:#c9a227">●</span>平年並 <span style="color:#d84f35">●</span>不作<br>（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）</p>
@@ -89,8 +89,8 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
       <label for="placeWard">区（大きな市だけ）</label>
       <select id="placeWard"></select>
     </div>
-    <input id="radius" type="range" min="0" max="12" step="1" value="4" aria-label="広さ" style="margin:4px 0 0">
     <p id="radiusText" style="text-align:center;font-weight:700;font-size:19px;margin:4px 0 0"></p>
+    <input id="radius" type="range" min="0" max="12" step="1" value="4" aria-label="広さ" style="margin:4px 0 0">
   </section>
 
   <section class="card">
@@ -175,7 +175,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
       <button type="button" id="autumnBtn" class="secondary">秋に植えた</button>
     </div>
     <p style="margin-top:14px">投稿される地域：<strong id="postRegion"></strong></p>
-    <p class="small">地域は上の「エリア選択」で、都道府県と市区町村を選べます。</p>
+    <p class="small">地域は上の「作柄情報エリア選択」で、都道府県と市区町村を選べます。</p>
     <label>ニックネーム（任意）<input id="harvestNick" maxlength="10" placeholder="例：座間こまめ"></label>
     <p><strong>野菜ごとに、できばえを選んでください</strong></p>
     <div id="cropList"></div>
@@ -210,8 +210,8 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
       <label for="boardWard" id="boardWardLabel">区（大きな市だけ）</label>
       <select id="boardWard"></select>
     </div>
-    <input id="boardRadius" type="range" min="0" max="12" step="1" value="4" aria-label="広さ" style="margin:4px 0 0">
     <p id="boardRadiusText" style="text-align:center;font-weight:700;font-size:19px;margin:4px 0 0"></p>
+    <input id="boardRadius" type="range" min="0" max="12" step="1" value="4" aria-label="広さ" style="margin:4px 0 0">
     <p class="small" id="boardNotice" style="background:#fdeceb;border:2px solid #d84f35;border-radius:12px;padding:10px">お願い：住所・電話番号・本当の名前など、人が分かることは書かないでください。ニックネームは、作った名前を使ってください。写真にも、住所や人が分かるものを写さないでください。</p>
     <label for="nickname" id="nicknameLabel">ニックネーム（なくても大丈夫です）</label>
     <input id="nickname" maxlength="10" autocomplete="nickname" placeholder="例：畑のたろう">
