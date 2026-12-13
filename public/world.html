@@ -2644,7 +2644,9 @@ function renderWhatsNew(){
  $("whatsNew").innerHTML=`<button type="button" id="whatsNewBtn" style="width:100%;background:#e8873a;margin-bottom:14px;text-align:left">${wt().whatsNew(fresh.length,esc(p.city),esc(fresh[0].label))}</button>`;
  $("whatsNewBtn").onclick=()=>{localStorage.setItem("yasai-seen-news",String(Date.now()));renderWhatsNew();showBoard(true)};
 }
+let homeScrollY=0;
 function showBoard(show){
+ if(show)homeScrollY=window.scrollY;
  const homeEls=document.querySelectorAll("main > section, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard, main > #openDiag, main > #openInvite");
  homeEls.forEach(el=>el.classList.toggle("hidden",show));
  $("boardPage").classList.toggle("hidden",!show);
@@ -2653,9 +2655,10 @@ function showBoard(show){
  $("invitePage").classList.add("hidden");
  if(show)setTimeout(()=>{try{syncBoardControls();updateBoardMap()}catch(e){}},120);
  if(!show)setTimeout(()=>{try{updateMap()}catch(e){} try{initMiniMaps()}catch(e){}},100);
- window.scrollTo(0,0);
+ window.scrollTo(0,show?0:homeScrollY);
 }
 function showDiag(show){
+ if(show)homeScrollY=window.scrollY;
  const homeEls=document.querySelectorAll("main > section, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard, main > #openDiag, main > #openInvite");
  homeEls.forEach(el=>el.classList.toggle("hidden",show));
  $("diagPage").classList.toggle("hidden",!show);
@@ -2663,13 +2666,14 @@ function showDiag(show){
  $("boardPage").classList.add("hidden");
  $("invitePage").classList.add("hidden");
  if(!show)setTimeout(()=>{try{updateMap()}catch(e){} try{initMiniMaps()}catch(e){}},100);
- window.scrollTo(0,0);
+ window.scrollTo(0,show?0:homeScrollY);
 }
 $("openBoard").onclick=()=>showBoard(true);
 $("backHome").onclick=()=>showBoard(false);
 $("openDiag").onclick=()=>showDiag(true);
 $("backHome2").onclick=()=>showDiag(false);
 function showInvite(show){
+ if(show)homeScrollY=window.scrollY;
  const homeEls=document.querySelectorAll("main > section, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard, main > #openDiag, main > #openInvite");
  homeEls.forEach(el=>el.classList.toggle("hidden",show));
  $("invitePage").classList.toggle("hidden",!show);
@@ -2677,7 +2681,7 @@ function showInvite(show){
  $("boardPage").classList.add("hidden");
  $("diagPage").classList.add("hidden");
  if(!show)setTimeout(()=>{try{updateMap()}catch(e){} try{initMiniMaps()}catch(e){}},100);
- window.scrollTo(0,0);
+ window.scrollTo(0,show?0:homeScrollY);
 }
 $("openInvite").onclick=()=>showInvite(true);
 $("backHome3").onclick=()=>showInvite(false);
@@ -2693,6 +2697,7 @@ function comboYearSync(){const c=selCombo();if(c.y&&c.y!==viewYear){viewYear=c.y
 $("inviteUrl").textContent=location.href;
 $("copyLink").onclick=async()=>{await navigator.clipboard.writeText(dt().iText+"\n"+location.href);$("copyMessage").textContent=dt().copied};
 $("gotoPost").onclick=()=>{$("postHarvest").scrollIntoView({behavior:"smooth"})};
+try{history.scrollRestoration="manual"}catch(e){}
 function navPush(p){try{history.pushState({page:p},"",location.href)}catch(e){}}
 const _sB=showBoard,_sD=showDiag,_sI=showInvite;
 showBoard=function(show){_sB(show);if(show)navPush("board")};
