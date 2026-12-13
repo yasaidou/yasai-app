@@ -73,10 +73,10 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
   </div>
 
   <section class="card" aria-labelledby="areaTitle">
-    <h2 id="areaTitle">作柄情報エリア選択</h2>
+    <h2 id="areaTitle">ご近所の豊作・不作の情報<br><span style="font-size:17px">（下記のスライダーでエリアを選択可能）</span></h2>
     <div id="map" aria-label="選んだ地域の地図"></div>
     <p class="map-note">地図：© OpenStreetMap contributors</p>
-    <p class="small">作況マップ：選んだ野菜の報告がピンで表示されます。<span style="color:#4c9a3f">●</span>豊作 <span style="color:#c9a227">●</span>平年並 <span style="color:#d84f35">●</span>不作<br>（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）</p>
+    <p class="small">選んだ野菜の報告がピンで表示されます。<span style="color:#4c9a3f">●</span>豊作 <span style="color:#c9a227">●</span>平年並 <span style="color:#d84f35">●</span>不作<br>（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）</p>
     <p class="map-note hidden" id="mapNote"></p>
     <label for="cropSelect2">見たい野菜を選んでください</label>
     <select id="cropSelect2"></select>
@@ -175,7 +175,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
       <button type="button" id="autumnBtn" class="secondary">秋に植えた</button>
     </div>
     <p style="margin-top:14px">投稿される地域：<strong id="postRegion"></strong></p>
-    <p class="small">地域は上の「作柄情報エリア選択」で、都道府県と市区町村を選べます。</p>
+    <p class="small">地域は上の「ご近所の豊作・不作の情報」で、都道府県と市区町村を選べます。</p>
     <label>ニックネーム（任意）<input id="harvestNick" maxlength="10" placeholder="例：座間こまめ"></label>
     <p><strong>野菜ごとに、できばえを選んでください</strong></p>
     <div id="cropList"></div>
@@ -2606,7 +2606,7 @@ async function setBoardPlace(lat,lng){
    const j=await r.json(); const a=j.address||{};
    const city=a.city||a.town||a.village||a.municipality||a.county||a.state||a.suburb||a.neighbourhood||(j.display_name?j.display_name.split(",")[0]:"");
    if(seq!==boardPlaceSeq)return;
-   if(city||a.country){customPlace={prefecture:a.country||"",city:city||bt().picked,lat,lng}; break}
+   if(city||a.country){customPlace={prefecture:a.state||a.country||"",city:city||bt().picked,lat,lng}; break}
   }catch(e){}
   if(attempt===0)await new Promise(res=>setTimeout(res,1200));
  }
@@ -2615,6 +2615,21 @@ async function setBoardPlace(lat,lng){
 }
 $("boardResetPlaceBtn").onclick=()=>{customPlace=null;syncBoardPlaceUI();load()};
 syncBoardPlaceUI();
+async function localizeCustomPlaceJa(){
+ if(!customPlace)return;
+ const nm=(customPlace.prefecture||"")+" "+(customPlace.city||"");
+ if(/[^\x00-\x7F]/.test(nm))return;
+ const {lat,lng}=customPlace;
+ try{
+  const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=10&accept-language=ja`);
+  if(!r.ok)return;
+  const j=await r.json(); const a=j.address||{};
+  const city=a.city||a.town||a.village||a.municipality||a.county||a.suburb||a.neighbourhood||"";
+  if(!customPlace||customPlace.lat!==lat||customPlace.lng!==lng)return;
+  if(city||a.state||a.country){customPlace={prefecture:a.state||a.country||"",city:city||a.state||customPlace.city,lat,lng};syncBoardPlaceUI();load()}
+ }catch(e){}
+}
+localizeCustomPlaceJa();
 let cropTouched=false;
 $("cropSelect").onchange=()=>{cropTouched=true;$("cropSelect2").value=$("cropSelect").value;comboYearSync()};
 $("cropSelect2").onchange=()=>{cropTouched=true;$("cropSelect").value=$("cropSelect2").value;comboYearSync()};
