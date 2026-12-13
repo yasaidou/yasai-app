@@ -181,7 +181,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <div id="cropList"></div>
     <button type="button" id="bulkBtn">野菜を選んでください</button>
     <p id="harvestMessage" role="status"></p>
-    <p class="small">投稿されるのは地域と結果だけです。住所や本名は出ません。ニックネームを書くと、地図のピンに表示されます。同じボタンをもう一度押すと、取り消せます。同じ野菜・同じ季節の投稿は、このスマホからは1件だけです。あとから投稿し直すと、前の投稿が新しい内容に変わります。選ばなかった野菜は、前の投稿が消えます。</p>
+    <p class="small">投稿されるのは地域と結果だけです。住所や本名は出ません。ニックネームを書くと、地図のピンに表示されます。同じボタンをもう一度押すと、取り消せます。同じ野菜・同じ季節の投稿は、この端末からは1件だけです。あとから投稿し直すと、前の投稿が新しい内容に変わります。選ばなかった野菜は、前の投稿が消えます。</p>
   </section>
 
   <div id="boardPage" class="hidden">
@@ -248,6 +248,12 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
   <button type="button" id="openBoard" style="width:100%;margin:0 0 14px;background:#e8873a;text-align:left"><span style="font-size:22px">畑のおしゃべり広場</span><br><span style="font-weight:400;font-size:16px" id="openBoardSub">近所のつぶやきが見られます</span><br>掲示板を開く →</button>
 
   <button type="button" id="openInvite" style="width:100%;margin:0 0 14px;text-align:left"><span style="font-size:22px">近所の人を誘う</span><br><span style="font-weight:400;font-size:16px">使う人が増えるほど、近所の豊作・不作の状況がわかります</span><br>誘うページを開く →</button>
+
+  <p id="openAboutWrap" style="text-align:center;margin:2px 0 14px"><button type="button" id="openAbout" class="secondary" style="font-size:15px;padding:8px 18px">このサイトについて</button></p>
+  <section class="card hidden" id="aboutPage">
+    <h2 id="aboutTitle">このサイトについて</h2>
+    <div id="aboutBody"><p>運営：座間こまめ（神奈川県座間市で家庭菜園をしています）</p><p>2026年、じゃがいもの栽培に失敗しました。「天気のせい？育て方？ご近所はどうだったの？」と思ったのが、このサイトを作ったきっかけです。</p><p>会社ではなく、個人が趣味で運営しています。登録はいりません。投稿されるのは地域と結果だけで、住所や本名は出ません。ピンの位置も、地域のおおよその場所です。</p><p>ご近所から世界まで、豊作や不作の情報を分かち合うことで、心身のみならず収穫も豊かになり、世界が平和へと近づく一歩と信じています。</p><p>ご意見や投稿の削除のご相談は、畑のおしゃべり広場へどうぞ。</p></div>
+  </section>
 
   <div id="invitePage" class="hidden">
   <button type="button" class="secondary" id="backHome3">トップへもどる</button>
@@ -2488,7 +2494,7 @@ function renderWhatsNew(){
 let homeScrollY=0;
 function showBoard(show){
  if(show)homeScrollY=window.scrollY;
- const homeEls=document.querySelectorAll("main > section, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard, main > #openDiag, main > #openInvite");
+ const homeEls=document.querySelectorAll("main > section:not(#aboutPage), main > #openAboutWrap, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard, main > #openDiag, main > #openInvite");
  homeEls.forEach(el=>el.classList.toggle("hidden",show));
  $("boardPage").classList.toggle("hidden",!show);
  localStorage.setItem("yasai-page",show?"board":"home");
@@ -2500,7 +2506,7 @@ function showBoard(show){
 }
 function showDiag(show){
  if(show)homeScrollY=window.scrollY;
- const homeEls=document.querySelectorAll("main > section, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard, main > #openDiag, main > #openInvite");
+ const homeEls=document.querySelectorAll("main > section:not(#aboutPage), main > #openAboutWrap, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard, main > #openDiag, main > #openInvite");
  homeEls.forEach(el=>el.classList.toggle("hidden",show));
  $("diagPage").classList.toggle("hidden",!show);
  localStorage.setItem("yasai-page",show?"diag":"home");
@@ -2515,7 +2521,7 @@ $("openDiag").onclick=()=>showDiag(true);
 $("backHome2").onclick=()=>showDiag(false);
 function showInvite(show){
  if(show)homeScrollY=window.scrollY;
- const homeEls=document.querySelectorAll("main > section, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard, main > #openDiag, main > #openInvite");
+ const homeEls=document.querySelectorAll("main > section:not(#aboutPage), main > #openAboutWrap, main > .hero, main > #alerts, main > #commentNotice, main > #whatsNew, main > #openBoard, main > #openDiag, main > #openInvite");
  homeEls.forEach(el=>el.classList.toggle("hidden",show));
  $("invitePage").classList.toggle("hidden",!show);
  localStorage.setItem("yasai-page",show?"invite":"home");
@@ -2525,6 +2531,7 @@ function showInvite(show){
  window.scrollTo(0,show?0:homeScrollY);
 }
 $("openInvite").onclick=()=>showInvite(true);
+$("openAbout").onclick=()=>{$("aboutPage").classList.toggle("hidden")};
 $("backHome3").onclick=()=>showInvite(false);
 $("placePref").onchange=()=>{customPlace=null;syncBoardPlaceUI();syncCities();localStorage.setItem("yasai-place",place().city);load()};
 $("placeCity").onchange=()=>{customPlace=null;syncBoardPlaceUI();syncWards("");localStorage.setItem("yasai-place",place().city);load()};
