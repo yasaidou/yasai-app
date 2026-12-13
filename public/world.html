@@ -2419,8 +2419,9 @@ document.addEventListener("click",e=>{
 let pending={}, pendingSeason=null;
 function ensurePending(){
  if(pendingSeason===season)return;
- pending={}; pendingSeason=season;
+ const keep=pendingSeason===null?pending:{}; pending={}; pendingSeason=season;
  for(const x of state.harvest)if(x.device_id===deviceId&&x.season===season)pending[x.crop]=x.result;
+ Object.assign(pending,keep);
 }
 function renderCropList(){
  $("cropList").innerHTML=CROPS.map(c=>`<div class="cropbox"><div class="cropbox-head"><span class="cropicon-sm" style="${iconStyle(c)}"></span>${esc(cropName(c))}${pending[c]?'<span style="font-size:13px;color:#4c8a3f">✓</span>':""}</div><div class="result">
@@ -2577,6 +2578,7 @@ function syncSeasonBtns(){$("springBtn").classList.toggle("selected",season==="s
 $("springBtn").onclick=()=>{season="spring";syncSeasonBtns();render()};
 $("autumnBtn").onclick=()=>{season="autumn";syncSeasonBtns();render()};
 syncSeasonBtns();
+renderCropList();
 function syncYearBtns(){$("yearPrevBtn").textContent=wt().yearBtn(year-1);$("yearNowBtn").textContent=wt().yearBtn(year);$("yearPrevBtn").classList.toggle("selected",viewYear===year-1);$("yearNowBtn").classList.toggle("selected",viewYear===year);$("yearPrevBtn").classList.toggle("secondary",viewYear!==year-1);$("yearNowBtn").classList.toggle("secondary",viewYear!==year)}
 function chooseYear(y){if(viewYear===y)return;viewYear=y;const c=selCombo();setCombo(viewYear+"|"+c.season+"|"+c.crop);pendingSeason=null;syncYearBtns();load()}
 $("yearPrevBtn").onclick=()=>chooseYear(year-1);
