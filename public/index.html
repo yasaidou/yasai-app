@@ -249,6 +249,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
 
   <button type="button" id="openInvite" style="width:100%;margin:0 0 14px;text-align:left"><span style="font-size:22px">近所の人を誘う</span><br><span style="font-weight:400;font-size:16px">使う人が増えるほど、近所の豊作・不作の状況がわかります</span><br>誘うページを開く →</button>
 
+  <p id="visitCount" class="small" style="text-align:center;margin:10px 0 2px"></p>
   <p id="openAboutWrap" style="text-align:center;margin:2px 0 14px"><button type="button" id="openAbout" class="secondary" style="font-size:15px;padding:8px 18px">このサイトについて</button></p>
   <section class="card hidden" id="aboutPage">
     <h2 id="aboutTitle">このサイトについて</h2>
@@ -2656,6 +2657,8 @@ showDiag=function(show){_sD(show);if(show)navPush("diag")};
 showInvite=function(show){_sI(show);if(show)navPush("invite")};
 window.addEventListener("popstate",e=>{const p=e.state&&e.state.page;if(p==="board")_sB(true);else if(p==="diag")_sD(true);else if(p==="invite")_sI(true);else{_sB(false);_sD(false);_sI(false)}});
 try{history.replaceState({page:"home"},"",location.href)}catch(e){}
+
+(async()=>{try{const r=await fetch("/api/visit",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({deviceId,page:"ja"})});const d=await r.json();const el=$("visitCount");if(el&&d&&typeof d.total==="number")el.textContent=`今日の訪問者 ${d.today}人 ／ 累計 ${d.total}人`;}catch(e){}})();
 load().then(()=>{const sp=localStorage.getItem("yasai-page");if(sp==="board")showBoard(true);else if(sp==="diag")showDiag(true);else if(sp==="invite")showInvite(true)}).catch(()=>{$("seasonSummary").innerHTML="<p>読み込めませんでした。少し待って、ページを開き直してください。</p>"});
 </script>
 </body>
