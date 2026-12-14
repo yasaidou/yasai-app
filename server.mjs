@@ -311,13 +311,13 @@ async function recordVisit(input) {
   const deviceId = String(input.deviceId || '').slice(0, 80);
   const page = input.page === 'world' ? 'world' : 'ja';
   if (pool) {
-    await pool.query(`insert into site_visits (device_id, page) values ($1,$2) on conflict (device_id, page, day) do nothing`, [deviceId, page]);
-    const { rows } = await pool.query(`select count(*) filter (where day=(now() at time zone 'Asia/Tokyo')::date)::int as today, count(*)::int as total from site_visits`);
+    await pool.query(`insert into site_visits (device_id, page) select $1,$2 where not exists (select 1 from site_visits where device_id=$1 and day=(now() at time zone 'Asia/Tokyo')::date) on conflict (device_id, page, day) do nothing`, [deviceId, page]);
+    const { rows } = await pool.query(`select count(distinct device_id) filter (where day=(now() at time zone 'Asia/Tokyo')::date)::int as today, count(distinct (device_id, day))::int as total from site_visits`);
     return rows[0];
   }
   const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Tokyo' });
-  if (!memory.visits.some(v => v.deviceId === deviceId && v.page === page && v.day === day)) memory.visits.push({ deviceId, page, day });
-  return { today: memory.visits.filter(v => v.day === day).length, total: memory.visits.length };
+  if (!memory.visits.some(v => v.deviceId === deviceId && v.day === day)) memory.visits.push({ deviceId, page, day });
+  return { today: new Set(memory.visits.filter(v => v.day === day).map(v => v.deviceId)).size, total: new Set(memory.visits.map(v => v.deviceId + '|' + v.day)).size };
 }
 
 const server = http.createServer(async (req, res) => {
