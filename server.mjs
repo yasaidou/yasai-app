@@ -12,7 +12,7 @@ const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const bucket = process.env.SUPABASE_STORAGE_BUCKET || 'board-photos';
 
 let pool = null;
-const memory = { harvest: [], posts: [], comments: [], plantings: [] };
+const memory = { harvest: [], posts: [], comments: [], plantings: [], visits: [] };
 
 async function initDb() {
   if (!databaseUrl) {
@@ -76,6 +76,14 @@ async function initDb() {
       crop text not null,
       planted_on date not null default current_date,
       created_at timestamptz not null default now()
+    );
+    create table if not exists site_visits (
+      id bigserial primary key,
+      device_id text not null default '',
+      page text not null default '',
+      day date not null default (now() at time zone 'Asia/Tokyo')::date,
+      created_at timestamptz not null default now(),
+      unique(device_id, page, day)
     );
     create index if not exists harvest_reports_geo_idx on harvest_reports(lat,lng);
     create index if not exists board_posts_geo_idx on board_posts(lat,lng,created_at desc);
@@ -299,11 +307,25 @@ async function createComment(postId, input) {
 
 const mime = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp', '.svg':'image/svg+xml' };
 
+async function recordVisit(input) {
+  const deviceId = String(input.deviceId || '').slice(0, 80);
+  const page = input.page === 'world' ? 'world' : 'ja';
+  if (pool) {
+    await pool.query(`insert into site_visits (device_id, page) values ($1,$2) on conflict (device_id, page, day) do nothing`, [deviceId, page]);
+    const { rows } = await pool.query(`select count(*) filter (where day=(now() at time zone 'Asia/Tokyo')::date)::int as today, count(*)::int as total from site_visits`);
+    return rows[0];
+  }
+  const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Tokyo' });
+  if (!memory.visits.some(v => v.deviceId === deviceId && v.page === page && v.day === day)) memory.visits.push({ deviceId, page, day });
+  return { today: memory.visits.filter(v => v.day === day).length, total: memory.visits.length };
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host}`);
     if (url.pathname === '/healthz') return sendJson(res, 200, { ok: true });
     if (url.pathname === '/api/state' && req.method === 'GET') return sendJson(res, 200, await getState(url.searchParams));
+    if (url.pathname === '/api/visit' && req.method === 'POST') return sendJson(res, 200, await recordVisit(await readJson(req)));
     if (url.pathname === '/api/harvest' && req.method === 'POST') return sendJson(res, 201, await createHarvest(await readJson(req)));
     if (url.pathname === '/api/harvest/replace' && req.method === 'POST') return sendJson(res, 201, await replaceHarvest(await readJson(req)));
     if (url.pathname === '/api/planting' && req.method === 'POST') return sendJson(res, 201, await createPlanting(await readJson(req)));
