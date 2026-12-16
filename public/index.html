@@ -65,21 +65,17 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <div style="text-align:right">
       <a href="world.html" style="display:inline-block;background:#2563eb;color:#fff;text-decoration:none;font-weight:700;font-size:16px;padding:9px 14px;border-radius:999px">English</a>
     </div>
-    <h1 style="margin:6px 0 10px">今年の野菜はどうだった？</h1>
-    <div style="display:flex;gap:14px;align-items:center">
+    <h1 style="margin:6px 0 10px;font-size:36px">今年の野菜はどうだった？</h1>
+    <button type="button" style="width:100%;margin:0" onclick="document.getElementById('areaSection').scrollIntoView({behavior:'smooth'})">豊作・不作の情報をマップで見る</button>
+    <button type="button" style="width:100%;margin:10px 0 0" onclick="document.getElementById('postHarvest').scrollIntoView({behavior:'smooth'})">豊作・不作の情報を投稿する</button>
+    <div style="display:flex;gap:14px;align-items:center;margin-top:12px">
       <img src="/hero.jpg" alt="畑で野菜を持つ親子">
-      <div><button type="button" style="width:100%;margin:0" onclick="document.getElementById('areaSection').scrollIntoView({behavior:'smooth'})">豊作・不作の情報をマップで見る</button><button type="button" style="width:100%;margin:10px 0 0" onclick="document.getElementById('postHarvest').scrollIntoView({behavior:'smooth'})">豊作・不作の情報を投稿する</button><p style="margin:12px 0 0">ご近所から世界まで豊作・不作の情報を確認できます。あなたの投稿を日本だけではなく世界中の人々が必要としています。</p></div>
+      <p style="margin:0">ご近所から世界まで豊作・不作の情報を確認できます。あなたの投稿を日本だけではなく世界中の人々が必要としています。</p>
     </div>
   </div>
 
   <section class="card" id="areaSection" aria-labelledby="areaTitle">
-    <h2 id="areaTitle">ご近所の豊作・不作の情報<br><span style="font-size:17px">（下記のスライダーでエリアを選択可能）</span></h2>
-    <div id="map" aria-label="選んだ地域の地図"></div>
-    <p class="map-note">地図：© OpenStreetMap contributors</p>
-    <p class="small">選んだ野菜の報告がピンで表示されます。<span style="color:#4c9a3f">●</span>豊作 <span style="color:#c9a227">●</span>平年並 <span style="color:#d84f35">●</span>不作<br>（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）</p>
-    <p class="map-note hidden" id="mapNote"></p>
-    <label for="cropSelect2">見たい野菜を選んでください</label>
-    <select id="cropSelect2"></select>
+    <h2 id="areaTitle">近所の豊作・不作の情報<br><span style="font-size:17px">（下記の青いスライダーでエリアを選択できます）</span></h2>
     <label style="margin-bottom:2px">あなたの地域</label>
     <div class="row" style="align-items:end">
       <div><label for="placePref" style="margin:0 0 4px;font-size:16px">都道府県</label><select id="placePref"></select></div>
@@ -91,6 +87,12 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     </div>
     <p id="radiusText" style="text-align:center;font-weight:700;font-size:19px;margin:4px 0 0"></p>
     <input id="radius" type="range" min="0" max="12" step="1" value="4" aria-label="広さ" style="margin:4px 0 0">
+    <label for="cropSelect2">見たい野菜を選んでください</label>
+    <select id="cropSelect2"></select>
+    <div id="map" aria-label="選んだ地域の地図"></div>
+    <p class="map-note">地図：© OpenStreetMap contributors</p>
+    <p class="small">選んだ野菜の報告がピンで表示されます。<span style="color:#4c9a3f">●</span>豊作 <span style="color:#c9a227">●</span>平年並 <span style="color:#d84f35">●</span>不作<br>（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）</p>
+    <p class="map-note hidden" id="mapNote"></p>
   </section>
 
   <section class="card">
