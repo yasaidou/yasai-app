@@ -170,9 +170,7 @@ async function getState(params) {
     plantings = [...memory.plantings].reverse();
   }
   harvest = harvest.filter(r => inRadius(r, lat, lng, radius));
-  const isDeletion = r => String(r.body||'').startsWith('【削除依頼】') || String(r.body||'').startsWith('[Deletion request]');
-  const nearZama = distanceKm(lat, lng, 35.48861, 139.4075) <= 5;
-  posts = posts.filter(r => isDeletion(r) ? nearZama : inRadius(r, lat, lng, radius)).slice(0, 100);
+  posts = posts.filter(r => inRadius(r, lat, lng, radius)).slice(0, 100);
   plantings = plantings.filter(r => inRadius(r, lat, lng, radius)).slice(0, 50);
   const postIds = new Set(posts.map(p => String(p.id)));
   comments = comments.filter(c => postIds.has(String(c.post_id)));
