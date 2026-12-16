@@ -204,7 +204,6 @@ button.secondary{background:#eee2c8;color:var(--ink)}.seasonpick{display:grid;gr
   <section class="card" id="board">
     <h2 id="boardTitle">畑のおしゃべり広場</h2>
     <p class="small" style="margin:2px 0 8px">*No commercial or promotional posts, please.</p>
-    <p class="small" id="deleteReqNote" style="margin:2px 0 8px">*To ask for a post to be deleted, tap "Post as a deletion request" below, write which post, and post it.</p>
     <p class="small" id="boardSummary"></p>
     <p id="boardRegionLine">投稿に表示される地域：<strong id="boardRegion"></strong>。住所や本当の名前は出ません。</p>
     <div id="boardMap" style="height:300px;border-radius:16px;border:2px solid var(--line);margin:10px 0"></div>
@@ -241,7 +240,6 @@ button.secondary{background:#eee2c8;color:var(--ink)}.seasonpick{display:grid;gr
       <label for="animalName" id="animalNameLabel">動物の名前（10文字まで）</label>
       <input id="animalName" maxlength="10" placeholder="例：タヌキ">
     </div>
-    <button type="button" id="deleteReqBtn" class="secondary" style="width:100%;margin-top:14px">Post as a deletion request</button>
     <button type="button" id="submitPost" style="margin-top:28px;margin-bottom:84px">つぶやきを投稿する</button>
     <p id="boardMessage" role="status"></p>
     <h3 id="postsTitle">近所のつぶやき（新しい順）</h3>
@@ -2475,14 +2473,12 @@ async function photoDataUrl(input){
  return canvas.toDataURL("image/jpeg",0.82);
 }
 $("postPhoto").addEventListener("change",()=>{const f=$("postPhoto").files[0];$("photoName").textContent=f?f.name:bt().photoNone});
-let deleteReq=false;
-$("deleteReqBtn").onclick=()=>{deleteReq=!deleteReq;$("deleteReqBtn").classList.toggle("selected",deleteReq);$("deleteReqBtn").classList.toggle("secondary",!deleteReq)};
 $("submitPost").onclick=async()=>{
  const p=place(),nickname=$("nickname").value.trim().slice(0,10);localStorage.setItem("yasai-nickname",nickname);
  const animalName=animal==="other"?$("animalName").value.trim().slice(0,10):"";
  if(animal==="other"&&!animalName){$("boardMessage").textContent=bt().needName;return}
- try{await api("/api/board",{method:"POST",body:JSON.stringify({deviceId,nickname,...p,body:(deleteReq?(boardLang==="en"?"[Deletion request] ":"【削除依頼】"):"")+$("postBody").value,animal:animal||null,animalName:animalName||null,photoDataUrl:await photoDataUrl($("postPhoto"))})});
- deleteReq=false;$("deleteReqBtn").classList.remove("selected");$("deleteReqBtn").classList.add("secondary");$("postBody").value="";$("postPhoto").value="";$("photoName").textContent=bt().photoNone;$("animalName").value="";$("boardMessage").textContent=bt().posted;await load();}
+ try{await api("/api/board",{method:"POST",body:JSON.stringify({deviceId,nickname,...p,body:$("postBody").value,animal:animal||null,animalName:animalName||null,photoDataUrl:await photoDataUrl($("postPhoto"))})});
+ $("postBody").value="";$("postPhoto").value="";$("photoName").textContent=bt().photoNone;$("animalName").value="";$("boardMessage").textContent=bt().posted;await load();}
  catch(e){$("boardMessage").textContent=bt().postErr}
 };
 async function postComment(postId){
