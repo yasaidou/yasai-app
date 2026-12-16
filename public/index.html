@@ -18,7 +18,7 @@ label{font-weight:700;display:block;margin-top:12px}select,input,textarea{width:
 .filebtn{display:inline-block;margin:0;background:#f3ead3;border:2px solid #cbb98f;border-radius:10px;padding:8px 14px;cursor:pointer;font-size:16px;white-space:nowrap}
 #photoName{font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:13px 16px;background:var(--green);color:white;cursor:pointer;min-height:52px}
-button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55}.seasonpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.seasonpick button{padding:13px 6px}.seasonpick button.selected{background:#4a3826;color:#fff;border-color:#4a3826}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
 .small{font-size:15px;color:var(--muted)}.alert{border-radius:16px;padding:14px;margin:12px 0;font-weight:700}.bear{background:#ffe1dd;border:3px solid var(--red)}.boar{background:#ffead6;border:3px solid var(--orange)}
 .pie{width:220px;height:220px;border-radius:50%;margin:16px auto;border:4px solid white;box-shadow:0 2px 10px #0002;display:grid;place-items:center}
 .pie span{background:#fffaf0;border-radius:50%;width:104px;height:104px;display:grid;place-items:center;text-align:center;font-weight:800;padding:8px}
@@ -87,6 +87,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <input id="radius" type="range" min="0" max="12" step="1" value="4" aria-label="広さ" style="margin:4px 0 0">
     <label for="cropSelect2">見たい野菜を選んでください</label>
     <select id="cropSelect2"></select>
+    <div class="seasonpick"><button type="button" class="secondary" data-disp-season="spring">春に植えた</button><button type="button" class="secondary" data-disp-season="autumn">秋に植えた</button></div>
     <div id="map" aria-label="選んだ地域の地図"></div>
     <p class="map-note">地図：© OpenStreetMap contributors</p>
     <p class="small">選んだ野菜の報告がピンで表示されます。<br><span style="color:#4c9a3f">●</span>豊作 <span style="color:#c9a227">●</span>平年並 <span style="color:#d84f35">●</span>不作（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）</p>
@@ -103,6 +104,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     </div>
     <label for="cropSelect">見たい野菜を選んでください</label>
     <select id="cropSelect"></select>
+    <div class="seasonpick"><button type="button" class="secondary" data-disp-season="spring">春に植えた</button><button type="button" class="secondary" data-disp-season="autumn">秋に植えた</button></div>
     <div id="seasonSummary"></div>
     <div id="recentReports"></div>
   </section>
@@ -2022,7 +2024,7 @@ const WARDS={"札幌市":[{name:"中央区",lat:43.05539,lng:141.34097},{name:"�
 const RADII=[1,2,3,5,10,20,30,50,100,500,1000,10000,20000];
 const $=id=>document.getElementById(id);
 const year=new Date().getFullYear();
-let season="spring", animal="", state={harvest:[],posts:[],comments:[],plantings:[]};
+let season="spring", dispSeason="spring", animal="", state={harvest:[],posts:[],comments:[],plantings:[]};
 let viewYear=year, customPlace=null;
 try{const cp=JSON.parse(localStorage.getItem("yasai-custom-place")||"null");if(cp&&typeof cp.lat==="number"&&typeof cp.lng==="number")customPlace=cp}catch(e){}
 let deviceId=localStorage.getItem("yasai-device-id");
@@ -2054,10 +2056,11 @@ function syncWards(keepWard){
  if(!found)found=PLACES.find(x=>x.city==="座間市")||PLACES[0];
  $("placePref").value=found.prefecture; syncCities(found.city,ward);
 })();
-for(const c of CROPS){for(const y of [year-1,year]){for(const [sv,sl] of [["spring","春植え"],["autumn","秋植え"]]){for(const id of ["cropSelect","cropSelect2"]){const o=document.createElement("option");o.value=y+"|"+sv+"|"+c;o.textContent=`${c} ${y}年 ${sl}`;$(id).append(o)}}}}
-function selCombo(){const v=($("cropSelect").value||year+"|spring|"+CROPS[0]).split("|");return{y:Number(v[0]),season:v[1],crop:v[2]}}
-setCombo(year+"|spring|"+CROPS[0]);
-function setCombo(v){$("cropSelect").value=v;$("cropSelect2").value=v}
+for(const c of CROPS){for(const y of [year-1,year]){for(const id of ["cropSelect","cropSelect2"]){const o=document.createElement("option");o.value=y+"|"+c;o.textContent=`${c} ${y}年`;$(id).append(o)}}}
+function selCombo(){const v=($("cropSelect").value||year+"|"+CROPS[0]).split("|");return{y:Number(v[0]),season:dispSeason,crop:v[1]}}
+function syncDispSeasonBtns(){document.querySelectorAll("[data-disp-season]").forEach(b=>{const on=b.dataset.dispSeason===dispSeason;b.classList.toggle("selected",on);b.classList.toggle("secondary",!on)})}
+function setCombo(v){const p=String(v).split("|");if(p.length===3){dispSeason=p[1];v=p[0]+"|"+p[2]}$("cropSelect").value=v;$("cropSelect2").value=v;syncDispSeasonBtns()}
+setCombo(year+"|"+CROPS[0]);
 function place(){
  if(customPlace)return customPlace;
  const city=$("placeCity").value,ward=$("placeWard")?$("placeWard").value:"";
@@ -2645,6 +2648,7 @@ localizeCustomPlaceJa();
 let cropTouched=false;
 $("cropSelect").onchange=()=>{cropTouched=true;$("cropSelect2").value=$("cropSelect").value;comboYearSync()};
 $("cropSelect2").onchange=()=>{cropTouched=true;$("cropSelect").value=$("cropSelect2").value;comboYearSync()};
+document.querySelectorAll("[data-disp-season]").forEach(b=>b.onclick=()=>{dispSeason=b.dataset.dispSeason;cropTouched=true;syncDispSeasonBtns();render()});
 function comboYearSync(){const c=selCombo();if(c.y&&c.y!==viewYear){viewYear=c.y;pendingSeason=null;syncYearBtns();load()}else render()}
 $("inviteUrl").textContent=location.href;
 $("copyLink").onclick=async()=>{await navigator.clipboard.writeText(dt().iText+"\n"+location.href);$("copyMessage").textContent=dt().copied};
