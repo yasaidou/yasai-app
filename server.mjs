@@ -192,12 +192,14 @@ async function getState(params) {
   const lat = num(params.get('lat')), lng = num(params.get('lng'));
   const radius = num(params.get('radius')) || 10;
   const year = num(params.get('year')) || new Date().getFullYear();
-  let harvest, posts, comments, plantings;
+  let harvest, posts, comments, plantings, pins = [];
   if (pool) {
     harvest = (await pool.query('select h.*, coalesce(p.pin_no,0) as pin_no, p.message as pin_message from harvest_reports h left join pin_numbers p on p.device_id=h.device_id where h.year=$1 order by h.updated_at desc', [year])).rows;
     posts = (await pool.query('select * from board_posts order by created_at desc limit 200')).rows;
     comments = (await pool.query('select * from board_comments order by created_at asc limit 1000')).rows;
     plantings = (await pool.query('select * from planting_reports order by planted_on desc limit 200')).rows;
+    pins = (await pool.query('select distinct on (p.device_id) p.pin_no, h.* from pin_numbers p join harvest_reports h on h.device_id=p.device_id order by p.device_id, h.updated_at desc, h.id desc')).rows
+      .sort((a,b)=>(Number(a.pin_no)||0)-(Number(b.pin_no)||0));
   } else {
     harvest = memory.harvest.filter(r => r.year === year);
     posts = [...memory.posts].reverse();
@@ -210,7 +212,10 @@ async function getState(params) {
   plantings = plantings.filter(r => inRadius(r, lat, lng, radius)).slice(0, 50);
   const postIds = new Set(posts.map(p => String(p.id)));
   comments = comments.filter(c => postIds.has(String(c.post_id)));
-  return { harvest, posts, comments, plantings, serverTime: new Date().toISOString() };
+  if (!pool) { const seen=new Map(); for (const r of [...memory.harvest].sort((a,b)=>(Number(a.id)||0)-(Number(b.id)||0))) if(!seen.has(r.device_id)) seen.set(r.device_id, seen.size+1);
+    const latest=new Map(); for (const r of memory.harvest) latest.set(r.device_id, {...r, pin_no: seen.get(r.device_id)||0});
+    pins=[...latest.values()].sort((a,b)=>a.pin_no-b.pin_no); }
+  return { harvest, posts, comments, plantings, pins, serverTime: new Date().toISOString() };
 }
 
 async function createHarvest(input) {
