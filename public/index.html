@@ -173,7 +173,6 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <p style="margin-top:14px">投稿される地域：<strong id="postRegion"></strong></p>
     <p class="small">地域は上の「ご近所の豊作・不作の情報」で、都道府県と市区町村を選べます。</p>
     <label>ニックネーム（任意）<input id="harvestNick" maxlength="10" placeholder="例：座間こまめ"></label>
-    <label>平和への一言（任意）<input id="harvestMsg" maxlength="30" placeholder="例：世界中の畑が豊かになりますように"></label>
     <p><strong>野菜ごとに、できばえを選んでください</strong></p>
     <div id="cropList"></div>
     <button type="button" id="bulkBtn">野菜を選んでください</button>
@@ -2027,7 +2026,7 @@ try{const cp=JSON.parse(localStorage.getItem("yasai-custom-place")||"null");if(c
 let deviceId=localStorage.getItem("yasai-device-id");
 if(!deviceId){deviceId=crypto.randomUUID();localStorage.setItem("yasai-device-id",deviceId)}
 $("nickname").value=localStorage.getItem("yasai-nickname")||"";
-{const hn=$("harvestNick"); if(hn)hn.value=localStorage.getItem("yasai-nickname")||""; const hm=$("harvestMsg"); if(hm)hm.value=localStorage.getItem("yasai-pin-message")||"";}
+{const hn=$("harvestNick"); if(hn)hn.value=localStorage.getItem("yasai-nickname")||"";}
 const PREFS=[...new Set(PLACES.map(p=>p.prefecture))];
 for(const pr of PREFS){const o=document.createElement("option");o.value=pr;o.textContent=pr;$("placePref").append(o)}
 function syncCities(keepCity,keepWard){
@@ -2227,15 +2226,16 @@ function renderHarvestPins(crop){
   harvestLayer=L.layerGroup().addTo(areaMap);
   const colors={good:"#4c9a3f",normal:"#e6c65c",bad:"#d84f35"};
   const labels={good:"豊作",normal:"平年並",bad:"不作・不良"};
-  const rows=state.harvest.filter(x=>x.crop===crop&&x.season===selCombo().season&&x.lat!=null&&x.lng!=null)
+  const selMap=new Map(state.harvest.filter(x=>x.crop===crop&&x.season===selCombo().season).map(x=>[x.device_id,x]));
+  const rows=(state.pins&&state.pins.length?state.pins:state.harvest).filter(x=>x.lat!=null&&x.lng!=null)
    .slice().sort((a,b)=>((Number(a.pin_no)||999999)-(Number(b.pin_no)||999999))||((Number(a.id)||0)-(Number(b.id)||0)));
-  const pts=rows.map(x=>{const n=Number(x.id)||0;return [x.lat+((n*37)%11-5)*0.004,x.lng+((n*53)%11-5)*0.004]});
+  const pts=rows.map(x=>{const n=Number(x.pin_no)||Number(x.id)||0;return [x.lat+((n*37)%11-5)*0.004,x.lng+((n*53)%11-5)*0.004]});
   if(pts.length>1)L.polyline(pts,{color:"#e07b2a",weight:3,opacity:.9,dashArray:"7 7"}).addTo(harvestLayer);
   rows.forEach((x,i)=>{
-   const num=Number(x.pin_no)||i+1,sz=num<10?26:num<100?30:36;
-   const icon=L.divIcon({className:"",html:`<div class="pinnum" style="background:${colors[x.result]||"#999999"}">${num}</div>`,iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]});
+   const sel=selMap.get(x.device_id),disp=sel||x,num=Number(x.pin_no)||i+1,sz=sel?(num<10?26:num<100?30:36):(num<10?20:num<100?24:28);
+   const icon=L.divIcon({className:"",html:`<div class="pinnum" style="background:${sel?colors[disp.result]||"#999999":"#b9c4b2"}">${num}</div>`,iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]});
    L.marker(pts[i],{icon})
-    .bindPopup(`<div style="font-size:22px;font-weight:800;color:#47703a">${thanksFor(x)}</div><strong>投稿順 ${num}番目</strong><br>${x.pin_message?`「${esc(x.pin_message)}」<br>`:""}${x.nickname?`<strong>${esc(x.nickname)}さん</strong><br>`:""}${esc(x.crop)}・${x.season==="spring"?"春植え":"秋植え"}<br><strong>${labels[x.result]||""}</strong><br>${esc(x.city||"")}・${fmtDate(x.updated_at||x.created_at)}`)
+    .bindPopup(`<div style="font-size:22px;font-weight:800;color:#47703a">${thanksFor(x)}</div><strong>投稿順 ${num}番目</strong><br>${disp.nickname?`<strong>${esc(disp.nickname)}さん</strong><br>`:""}${esc(disp.crop)}・${disp.season==="spring"?"春植え":"秋植え"}<br><strong>${labels[disp.result]||""}</strong><br>${esc(disp.city||"")}・${fmtDate(disp.updated_at||disp.created_at)}`)
     .addTo(harvestLayer);
   });
  }catch(e){/* pins are optional */}
@@ -2391,8 +2391,8 @@ $("bulkBtn").onclick=async()=>{
  btn.disabled=true; btn.textContent="投稿しています…";
  $("harvestMessage").innerHTML=`<div class="notice" style="margin-top:12px;padding:14px;text-align:center"><strong>投稿中です</strong><br>そのままお待ちください。</div>`;
  try{
-  const hNick=(($("harvestNick")||{}).value||"").trim().slice(0,10); const hMsg=(($("harvestMsg")||{}).value||"").trim().slice(0,30); try{localStorage.setItem("yasai-pin-message",hMsg)}catch(e){} try{localStorage.setItem("yasai-nickname",hNick); const nf=$("nickname"); if(nf)nf.value=hNick;}catch(e){}
-  await api("/api/harvest/replace",{method:"POST",body:JSON.stringify({deviceId,...p,year:viewYear,season,entries:Object.fromEntries(entries),nickname:hNick,message:hMsg})});
+  const hNick=(($("harvestNick")||{}).value||"").trim().slice(0,10); try{localStorage.setItem("yasai-nickname",hNick); const nf=$("nickname"); if(nf)nf.value=hNick;}catch(e){}
+  await api("/api/harvest/replace",{method:"POST",body:JSON.stringify({deviceId,...p,year:viewYear,season,entries:Object.fromEntries(entries),nickname:hNick})});
   $("harvestMessage").innerHTML=`<div class="notice" style="margin-top:12px;padding:16px;text-align:center"><div style="font-size:24px;font-weight:800">✓ 投稿が完了しました</div><div style="font-size:30px;font-weight:800;color:#47703a">${thanksFor(p)}</div><div style="margin-top:6px">${total?`ありがとうございます。${total}件の結果を、近所の様子に反映しました${overwrites?`（うち${overwrites}件は、前の投稿を新しい内容に直しました）`:""}${removed?`（選ばなかった${removed}件は、前の投稿を消しました）`:""}`:"前の投稿をすべて消しました"}</div></div>`;
   pendingSeason=null; await load();
   $("harvestMessage").scrollIntoView({behavior:"smooth",block:"center"});
