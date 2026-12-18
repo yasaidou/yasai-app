@@ -89,10 +89,23 @@ async function initDb() {
     create table if not exists pin_numbers (
       device_id text primary key,
       pin_no bigserial unique not null,
+      message text not null default '',
       created_at timestamptz not null default now()
     );
-    insert into pin_numbers(device_id)
-      select device_id from harvest_reports group by device_id order by min(id)
+    alter table pin_numbers add column if not exists message text not null default '';
+    delete from pin_numbers p
+      where not exists (select 1 from harvest_reports h where h.device_id = p.device_id);
+    with missing as (
+      select device_id, row_number() over (order by min_id) as rn
+      from (select device_id, min(id) as min_id from harvest_reports group by device_id) s
+      where not exists (select 1 from pin_numbers p where p.device_id = s.device_id)
+    ), unused as (
+      select n, row_number() over (order by n) as rn
+      from generate_series(1, (select count(*) from pin_numbers) + (select count(*) from missing)) n
+      where not exists (select 1 from pin_numbers p where p.pin_no = n)
+    )
+    insert into pin_numbers(device_id, pin_no)
+      select m.device_id, u.n from missing m join unused u on u.rn = m.rn
       on conflict(device_id) do nothing;
     create index if not exists board_posts_geo_idx on board_posts(lat,lng,created_at desc);
   `);
@@ -132,6 +145,20 @@ function inRadius(row, lat, lng, radius) {
   return distanceKm(lat, lng, row.lat, row.lng) <= radius;
 }
 
+// Pin numbers belong to a person (device), not to a crop or area.
+// A number is freed when that person no longer has any harvest post,
+// so deleting a test post lets the next real poster take that number.
+async function ensurePinNumber(db, deviceId) {
+  await db.query(`delete from pin_numbers p
+    where not exists (select 1 from harvest_reports h where h.device_id = p.device_id)`);
+  await db.query(`insert into pin_numbers(device_id, pin_no)
+    select $1, n
+    from generate_series(1, (select coalesce(max(pin_no), 0) + 1 from pin_numbers)) n
+    where not exists (select 1 from pin_numbers p where p.pin_no = n)
+    order by n limit 1
+    on conflict(device_id) do nothing`, [deviceId]);
+}
+
 async function uploadPhoto(dataUrl) {
   if (!dataUrl) return null;
   const match = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
@@ -167,7 +194,7 @@ async function getState(params) {
   const year = num(params.get('year')) || new Date().getFullYear();
   let harvest, posts, comments, plantings;
   if (pool) {
-    harvest = (await pool.query('select h.*, coalesce(p.pin_no,0) as pin_no from harvest_reports h left join pin_numbers p on p.device_id=h.device_id where h.year=$1 order by h.updated_at desc', [year])).rows;
+    harvest = (await pool.query('select h.*, coalesce(p.pin_no,0) as pin_no, p.message as pin_message from harvest_reports h left join pin_numbers p on p.device_id=h.device_id where h.year=$1 order by h.updated_at desc', [year])).rows;
     posts = (await pool.query('select * from board_posts order by created_at desc limit 200')).rows;
     comments = (await pool.query('select * from board_comments order by created_at asc limit 1000')).rows;
     plantings = (await pool.query('select * from planting_reports order by planted_on desc limit 200')).rows;
@@ -200,15 +227,21 @@ async function createHarvest(input) {
   };
   if (!row.device_id || !row.crop || !row.result) throw new Error('missing harvest fields');
   if (pool) {
-    await pool.query('insert into pin_numbers(device_id) values($1) on conflict(device_id) do nothing', [row.device_id]);
-    const { rows } = await pool.query(`
-      insert into harvest_reports(device_id,prefecture,city,lat,lng,crop,year,season,result,nickname)
-      values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
-      on conflict(device_id,crop,year,season) do update set
-        prefecture=excluded.prefecture, city=excluded.city, lat=excluded.lat, lng=excluded.lng,
-        result=excluded.result, nickname=excluded.nickname, updated_at=now()
-      returning *`, [row.device_id,row.prefecture,row.city,row.lat,row.lng,row.crop,row.year,row.season,row.result,row.nickname]);
-    return rows[0];
+    const client = await pool.connect();
+    try {
+      await client.query('begin');
+      await client.query('select pg_advisory_xact_lock(918273)');
+      await ensurePinNumber(client, row.device_id);
+      const { rows } = await client.query(`
+        insert into harvest_reports(device_id,prefecture,city,lat,lng,crop,year,season,result,nickname)
+        values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+        on conflict(device_id,crop,year,season) do update set
+          prefecture=excluded.prefecture, city=excluded.city, lat=excluded.lat, lng=excluded.lng,
+          result=excluded.result, nickname=excluded.nickname, updated_at=now()
+        returning *`, [row.device_id,row.prefecture,row.city,row.lat,row.lng,row.crop,row.year,row.season,row.result,row.nickname]);
+      await client.query('commit');
+      return rows[0];
+    } catch (err) { await client.query('rollback'); throw err; } finally { client.release(); }
   }
   const i = memory.harvest.findIndex(r => r.device_id===row.device_id && r.crop===row.crop && r.year===row.year && r.season===row.season);
   const saved = { ...row, id: i >= 0 ? memory.harvest[i].id : Date.now(), updated_at: new Date().toISOString() };
@@ -222,6 +255,7 @@ async function replaceHarvest(input) {
   const season = input.season === 'autumn' ? 'autumn' : 'spring';
   const base = { prefecture: clean(input.prefecture, 40), city: clean(input.city, 60), lat: num(input.lat), lng: num(input.lng) };
   const nickname = clean(input.nickname, 10);
+  const message = clean(input.message, 30);
   const entries = [];
   for (const [crop, result] of Object.entries(input.entries || {})) {
     if (['good','normal','bad'].includes(result)) entries.push({ crop: clean(crop, 40), result });
@@ -231,11 +265,17 @@ async function replaceHarvest(input) {
     const client = await pool.connect();
     try {
       await client.query('begin');
-      if (entries.length) await client.query('insert into pin_numbers(device_id) values($1) on conflict(device_id) do nothing', [device_id]);
+      await client.query('select pg_advisory_xact_lock(918273)');
+      if (entries.length) { await ensurePinNumber(client, device_id); await client.query('update pin_numbers set message=$2 where device_id=$1', [device_id, message]); }
       await client.query('delete from harvest_reports where device_id=$1 and year=$2 and season=$3', [device_id, year, season]);
       for (const e of entries) {
         await client.query('insert into harvest_reports(device_id,prefecture,city,lat,lng,crop,year,season,result,nickname) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',
           [device_id, base.prefecture, base.city, base.lat, base.lng, e.crop, year, season, e.result, nickname]);
+      }
+      if (!entries.length) {
+        // Deleting every post frees the pin number for the next poster.
+        await client.query(`delete from pin_numbers p where p.device_id=$1
+          and not exists (select 1 from harvest_reports h where h.device_id = p.device_id)`, [device_id]);
       }
       await client.query('commit');
     } catch (err) { await client.query('rollback'); throw err; } finally { client.release(); }
