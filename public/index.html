@@ -179,6 +179,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <p><strong>野菜ごとに、できばえを選んでください</strong></p>
     <div id="cropList"></div>
     <button type="button" id="bulkBtn">野菜を選んでください</button>
+    <button type="button" id="deleteAllBtn" class="secondary hidden" style="width:100%;margin-top:10px">前の投稿をすべて消す</button>
     <p id="harvestMessage" role="status"></p>
     <p class="small">投稿されるのは選択した地域・野菜の結果・任意のニックネームです。住所や本名は公開されません。ニックネームを書くと、地図のピンに表示されます。同じボタンをもう一度押すと、取り消せます。同じ野菜・同じ季節の投稿は、この端末からは1件だけです。あとから投稿し直すと、前の投稿が新しい内容に変わります。選ばなかった野菜は、前の投稿が消えます。</p>
   </section>
@@ -2378,11 +2379,12 @@ function renderCropList(){
    $("harvestMessage").innerHTML="";
    renderCropList();
  });
- const n=Object.keys(pending).length;
- const hasOwn=state.harvest.some(x=>x.device_id===deviceId&&x.season===season);
+ const n=CROPS.filter(c=>pending[c]).length;
+ const hasOwn=state.harvest.some(x=>x.device_id===deviceId&&x.season===season)||(state.pins||[]).some(x=>x.device_id===deviceId);
  $("bulkBtn").textContent=n?`選んだ${n}件をまとめて投稿する`:hasOwn?"前の投稿をすべて消す":"野菜を選んでください";
- $("bulkBtn").disabled=!n&&!hasOwn;
+ $("bulkBtn").disabled=!n&&!hasOwn; const dab=$("deleteAllBtn"); if(dab)dab.classList.toggle("hidden",!(hasOwn&&n));
 }
+$("deleteAllBtn").onclick=()=>{pending={};renderCropList();$("bulkBtn").scrollIntoView({behavior:"smooth",block:"center"})};
 $("bulkBtn").onclick=async()=>{
  const entries=Object.entries(pending);
  if(!entries.length&&!state.harvest.some(x=>x.device_id===deviceId&&x.season===season)){$("harvestMessage").textContent="まず野菜のできばえを選んでください。";return}
