@@ -173,6 +173,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <p style="margin-top:14px">投稿される地域：<strong id="postRegion"></strong></p>
     <p class="small">地域は上の「ご近所の豊作・不作の情報」で、都道府県と市区町村を選べます。</p>
     <label>ニックネーム（任意）<input id="harvestNick" maxlength="10" placeholder="例：座間こまめ"></label>
+    <label>平和への一言（任意）<input id="harvestMsg" maxlength="30" placeholder="例：世界中の畑が豊かになりますように"></label>
     <p><strong>野菜ごとに、できばえを選んでください</strong></p>
     <div id="cropList"></div>
     <button type="button" id="bulkBtn">野菜を選んでください</button>
@@ -2026,7 +2027,7 @@ try{const cp=JSON.parse(localStorage.getItem("yasai-custom-place")||"null");if(c
 let deviceId=localStorage.getItem("yasai-device-id");
 if(!deviceId){deviceId=crypto.randomUUID();localStorage.setItem("yasai-device-id",deviceId)}
 $("nickname").value=localStorage.getItem("yasai-nickname")||"";
-{const hn=$("harvestNick"); if(hn)hn.value=localStorage.getItem("yasai-nickname")||"";}
+{const hn=$("harvestNick"); if(hn)hn.value=localStorage.getItem("yasai-nickname")||""; const hm=$("harvestMsg"); if(hm)hm.value=localStorage.getItem("yasai-pin-message")||"";}
 const PREFS=[...new Set(PLACES.map(p=>p.prefecture))];
 for(const pr of PREFS){const o=document.createElement("option");o.value=pr;o.textContent=pr;$("placePref").append(o)}
 function syncCities(keepCity,keepWard){
@@ -2079,10 +2080,10 @@ function updateMap(){
   areaMarker.setLatLng([p.lat,p.lng]).bindPopup(`${p.prefecture}${p.city}`);
   if(r>=20000){
    if(areaMap.hasLayer(areaCircle))areaMap.removeLayer(areaCircle);
-   areaMap.setView([20,0],2);
+   areaMap.setView([p.lat,p.lng],2);
   }else if(r>=10000){
    if(areaMap.hasLayer(areaCircle))areaMap.removeLayer(areaCircle);
-   areaMap.setView([36.2,138.25],5);
+   areaMap.setView([p.lat,p.lng],5);
   }else{
    if(!areaMap.hasLayer(areaCircle))areaCircle.addTo(areaMap);
    areaCircle.setLatLng([p.lat,p.lng]);areaCircle.setRadius(r*1000);
@@ -2179,10 +2180,10 @@ function initMiniMaps(){
     miniMaps[s]={m,marker:L.circleMarker([p.lat,p.lng],{radius:5,color:"#c22f1d",fillColor:"#c22f1d",fillOpacity:1}).addTo(m),circle:L.circle([p.lat,p.lng],{radius:Math.min(r,100)*1000,color:"#47703a",weight:2,fillColor:"#6f9e57",fillOpacity:.18}).addTo(m)};
    }
    const mm=miniMaps[s];
-   mm.m.setView(r>=20000?[20,0]:[p.lat,p.lng],r>=20000?1:r>=10000?5:zoomFor(r));
+   mm.m.setView([p.lat,p.lng],r>=20000?1:r>=10000?5:zoomFor(r));
    mm.marker.setLatLng([p.lat,p.lng]);
    mm.circle.setLatLng([p.lat,p.lng]); mm.circle.setRadius(Math.min(r,100)*1000);
-   setTimeout(()=>{try{mm.m.invalidateSize();mm.m.setView(r>=20000?[20,0]:[p.lat,p.lng],r>=20000?1:r>=10000?5:zoomFor(r))}catch(e){}},350);
+   setTimeout(()=>{try{mm.m.invalidateSize();mm.m.setView([p.lat,p.lng],r>=20000?1:r>=10000?5:zoomFor(r))}catch(e){}},350);
    setTimeout(()=>{try{mm.m.invalidateSize()}catch(e){}},1200);
   }catch(e){/* mini maps are optional */}
  }
@@ -2234,7 +2235,7 @@ function renderHarvestPins(crop){
    const num=Number(x.pin_no)||i+1,sz=num<10?26:num<100?30:36;
    const icon=L.divIcon({className:"",html:`<div class="pinnum" style="background:${colors[x.result]||"#999999"}">${num}</div>`,iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]});
    L.marker(pts[i],{icon})
-    .bindPopup(`<div style="font-size:22px;font-weight:800;color:#47703a">${thanksFor(x)}</div><strong>投稿順 ${num}番目</strong><br>${x.nickname?`<strong>${esc(x.nickname)}さん</strong><br>`:""}${esc(x.crop)}・${x.season==="spring"?"春植え":"秋植え"}<br><strong>${labels[x.result]||""}</strong><br>${esc(x.city||"")}・${fmtDate(x.updated_at||x.created_at)}`)
+    .bindPopup(`<div style="font-size:22px;font-weight:800;color:#47703a">${thanksFor(x)}</div><strong>投稿順 ${num}番目</strong><br>${x.pin_message?`「${esc(x.pin_message)}」<br>`:""}${x.nickname?`<strong>${esc(x.nickname)}さん</strong><br>`:""}${esc(x.crop)}・${x.season==="spring"?"春植え":"秋植え"}<br><strong>${labels[x.result]||""}</strong><br>${esc(x.city||"")}・${fmtDate(x.updated_at||x.created_at)}`)
     .addTo(harvestLayer);
   });
  }catch(e){/* pins are optional */}
@@ -2390,8 +2391,8 @@ $("bulkBtn").onclick=async()=>{
  btn.disabled=true; btn.textContent="投稿しています…";
  $("harvestMessage").innerHTML=`<div class="notice" style="margin-top:12px;padding:14px;text-align:center"><strong>投稿中です</strong><br>そのままお待ちください。</div>`;
  try{
-  const hNick=(($("harvestNick")||{}).value||"").trim().slice(0,10); try{localStorage.setItem("yasai-nickname",hNick); const nf=$("nickname"); if(nf)nf.value=hNick;}catch(e){}
-  await api("/api/harvest/replace",{method:"POST",body:JSON.stringify({deviceId,...p,year:viewYear,season,entries:Object.fromEntries(entries),nickname:hNick})});
+  const hNick=(($("harvestNick")||{}).value||"").trim().slice(0,10); const hMsg=(($("harvestMsg")||{}).value||"").trim().slice(0,30); try{localStorage.setItem("yasai-pin-message",hMsg)}catch(e){} try{localStorage.setItem("yasai-nickname",hNick); const nf=$("nickname"); if(nf)nf.value=hNick;}catch(e){}
+  await api("/api/harvest/replace",{method:"POST",body:JSON.stringify({deviceId,...p,year:viewYear,season,entries:Object.fromEntries(entries),nickname:hNick,message:hMsg})});
   $("harvestMessage").innerHTML=`<div class="notice" style="margin-top:12px;padding:16px;text-align:center"><div style="font-size:24px;font-weight:800">✓ 投稿が完了しました</div><div style="font-size:30px;font-weight:800;color:#47703a">${thanksFor(p)}</div><div style="margin-top:6px">${total?`ありがとうございます。${total}件の結果を、近所の様子に反映しました${overwrites?`（うち${overwrites}件は、前の投稿を新しい内容に直しました）`:""}${removed?`（選ばなかった${removed}件は、前の投稿を消しました）`:""}`:"前の投稿をすべて消しました"}</div></div>`;
   pendingSeason=null; await load();
   $("harvestMessage").scrollIntoView({behavior:"smooth",block:"center"});
@@ -2588,8 +2589,8 @@ function updateBoardMap(){
    const animal=post.animal?`<strong>${esc(bt().animalTitle(animalLabel(post)))}</strong><br>`:"";
    mk.bindPopup(`<div style="font-size:15px;min-width:150px"><strong>${esc(post.nickname||bt().noName)}${bt().san}</strong>・${esc(post.city||"")}<br>${animal}${esc(post.body)}${photo}<br><button type="button" onclick="gotoPost('${post.id}')" style="margin-top:8px">${bt().popupBtn}</button></div>`,{maxWidth:240});
   }
-  if(r>=20000){if(customPlace)boardMap.setView([customPlace.lat,customPlace.lng],3); else boardMap.setView([20,0],2)}
-  else if(r>=10000)boardMap.setView([36.2,138.25],5);
+  if(r>=20000){if(customPlace)boardMap.setView([customPlace.lat,customPlace.lng],3); else boardMap.setView([p.lat,p.lng],2)}
+  else if(r>=10000)boardMap.setView([p.lat,p.lng],5);
   else boardMap.setView([p.lat,p.lng],zoomFor(r));
   setTimeout(()=>{try{boardMap.invalidateSize()}catch(e){}},120);
  }catch(e){}
