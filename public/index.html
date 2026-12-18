@@ -2375,8 +2375,9 @@ function renderCropList(){
    renderCropList();
  });
  const n=Object.keys(pending).length;
- $("bulkBtn").textContent=n?`選んだ${n}件をまとめて投稿する`:"野菜を選んでください";
- $("bulkBtn").disabled=!n;
+ const hasOwn=state.harvest.some(x=>x.device_id===deviceId&&x.season===season);
+ $("bulkBtn").textContent=n?`選んだ${n}件をまとめて投稿する`:hasOwn?"前の投稿をすべて消す":"野菜を選んでください";
+ $("bulkBtn").disabled=!n&&!hasOwn;
 }
 $("bulkBtn").onclick=async()=>{
  const entries=Object.entries(pending);
