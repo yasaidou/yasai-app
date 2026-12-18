@@ -29,7 +29,8 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
 .post img,.comment img{max-width:100%;border-radius:12px;margin-top:10px}.meta{color:var(--muted);font-size:15px}.comment{border-top:1px solid #eadfc8;padding:10px 0 0;margin-top:10px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{background:white;color:var(--ink);border:2px solid #cbb98f}.chips button.selected{background:#ffe1dd;border-color:var(--red)}
 .notice{background:#eef6e8;border:2px solid #b9d3a8;border-radius:14px;padding:12px}.hidden{display:none!important}
-.hero h1{background:linear-gradient(180deg,#c40000,#e65c00 28%,#d9a400 45%,#1e7d12 62%,#007a6e 78%,#0047b3);-webkit-background-clip:text;background-clip:text;color:transparent}
+.leaflet-popup-close-button{font-size:22px!important;width:34px!important;height:34px!important;line-height:32px!important;z-index:10}
+.hero h1{background:linear-gradient(180deg,#8f0000,#b34700 28%,#9c7300 45%,#145c0a 62%,#00574e 78%,#002f7a);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.6px rgba(60,40,0,.35)}
 .hero{display:flex;gap:14px;align-items:center}.hero img{width:200px;max-width:46%;height:auto;border-radius:16px;border:2px solid var(--line)}
 .cropbox{background:#f3ead3;border-radius:16px;padding:8px 10px;margin:8px 0;display:flex;align-items:center;gap:8px}
 .cropbox-head{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:17px;font-weight:800;flex:0 0 auto;text-align:center;line-height:1.2}
@@ -91,6 +92,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <select id="cropSelect2"></select>
     <div class="seasonpick"><button type="button" class="secondary" data-disp-season="spring">春に植えた</button><button type="button" class="secondary" data-disp-season="autumn">秋に植えた</button></div>
     <div id="map" aria-label="選んだ地域の地図"></div>
+    <div id="pinDetail" class="notice hidden" style="margin-top:10px;position:relative"></div>
     <p class="map-note">地図：© OpenStreetMap contributors</p>
     <p class="small">選んだ野菜の報告がピンで表示されます。<br><span style="color:#4c9a3f">●</span>豊作 <span style="color:#c9a227">●</span>平年並 <span style="color:#d84f35">●</span>不作（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）<br>ピンの番号と点線は、投稿した順番です。ピンを押すと、その国の言葉で「ありがとう」が見られます。</p>
     <p class="map-note hidden" id="mapNote"></p>
@@ -2072,7 +2074,7 @@ function updateMap(){
  if(typeof L==="undefined")return;
  try{
   if(!areaMap){
-   areaMap=L.map("map",{scrollWheelZoom:false}).setView([p.lat,p.lng],zoomFor(r));
+   areaMap=L.map("map",{scrollWheelZoom:false,zoomControl:false}).setView([p.lat,p.lng],zoomFor(r)); L.control.zoom({position:"bottomright"}).addTo(areaMap);
    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxZoom:18,attribution:"© OpenStreetMap contributors"}).addTo(areaMap);
    areaMarker=L.marker([p.lat,p.lng]).addTo(areaMap);
    areaCircle=L.circle([p.lat,p.lng],{radius:Math.min(r,100)*1000,color:"#47703a",weight:3,fillColor:"#6f9e57",fillOpacity:.18}).addTo(areaMap);
@@ -2236,7 +2238,7 @@ function renderHarvestPins(crop){
    const sel=selMap.get(x.device_id),disp=sel||x,num=Number(x.pin_no)||i+1,sz=sel?(num<10?26:num<100?30:36):(num<10?20:num<100?24:28);
    const icon=L.divIcon({className:"",html:`<div class="pinnum" style="background:${sel?colors[disp.result]||"#999999":"#b9c4b2"}">${num}</div>`,iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]});
    L.marker(pts[i],{icon})
-    .bindPopup(`<div style="font-size:22px;font-weight:800;color:#47703a">${thanksFor(x)}</div><strong>投稿順 ${num}番目</strong><br>${disp.nickname?`<strong>${esc(disp.nickname)}さん</strong><br>`:""}${sel?`${esc(disp.crop)}・${disp.season==="spring"?"春植え":"秋植え"}<br><strong>${labels[disp.result]||""}</strong>`:`選択した野菜は栽培していません<br><strong>この人の投稿</strong><div style="max-height:110px;overflow-y:auto">${(x.posts||[]).slice().sort((a,b)=>CROPS.indexOf(a.crop)-CROPS.indexOf(b.crop)).map(q=>`${esc(q.crop)}・${q.year}年・${q.season==="spring"?"春植え":"秋植え"}・${labels[q.result]||""}`).join("<br>")}</div>`}<br>${esc(disp.city||"")}・${fmtDate(disp.updated_at||disp.created_at)}`)
+    .on("click",()=>{const d=$("pinDetail");d.innerHTML=`<button type="button" aria-label="閉じる" onclick="document.getElementById('pinDetail').classList.add('hidden')" style="position:absolute;top:4px;right:8px;background:none;border:none;font-size:24px;padding:4px 10px">×</button><div style="font-size:22px;font-weight:800;color:#47703a">${thanksFor(x)}</div><strong>投稿順 ${num}番目</strong><br>${disp.nickname?`<strong>${esc(disp.nickname)}さん</strong><br>`:""}${sel?`${esc(disp.crop)}・${disp.season==="spring"?"春植え":"秋植え"}<br><strong>${labels[disp.result]||""}</strong>`:`選択した野菜は栽培していません<br><strong>この人の投稿</strong><div style="max-height:110px;overflow-y:auto">${(x.posts||[]).slice().sort((a,b)=>CROPS.indexOf(a.crop)-CROPS.indexOf(b.crop)).map(q=>`${esc(q.crop)}・${q.year}年・${q.season==="spring"?"春植え":"秋植え"}・${labels[q.result]||""}`).join("<br>")}</div>`}<br>${esc(disp.city||"")}・${fmtDate(disp.updated_at||disp.created_at)}`;d.classList.remove("hidden");d.scrollIntoView({behavior:"smooth",block:"nearest"})})
     .addTo(harvestLayer);
   });
  }catch(e){/* pins are optional */}
@@ -2566,7 +2568,7 @@ function updateBoardMap(){
  try{
   if(typeof L==="undefined")return;
   if(!boardMap){
-   boardMap=L.map("boardMap",{scrollWheelZoom:false}).setView([p.lat,p.lng],zoomFor(r));
+   boardMap=L.map("boardMap",{scrollWheelZoom:false,zoomControl:false}).setView([p.lat,p.lng],zoomFor(r)); L.control.zoom({position:"bottomright"}).addTo(boardMap);
    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxZoom:18,attribution:"© OpenStreetMap contributors"}).addTo(boardMap);
    boardPinLayer=L.layerGroup().addTo(boardMap);
    boardMap.on("click",e=>{setBoardPlace(e.latlng.lat,e.latlng.lng)});
