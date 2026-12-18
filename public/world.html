@@ -2079,8 +2079,8 @@ function updateMap(){
  if(typeof L==="undefined")return;
  try{
   if(!areaMap){
-   areaMap=L.map("map",{scrollWheelZoom:false,zoomControl:false}).setView([p.lat,p.lng],zoomFor(r)); L.control.zoom({position:"bottomright"}).addTo(areaMap);
-   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxZoom:18,attribution:"© OpenStreetMap contributors"}).addTo(areaMap);
+   areaMap=L.map("map",{scrollWheelZoom:false,zoomControl:false,worldCopyJump:true,maxBounds:[[-85,-180],[85,180]],maxBoundsViscosity:1}).setView([p.lat,p.lng],zoomFor(r)); L.control.zoom({position:"bottomright"}).addTo(areaMap);
+   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxZoom:18,noWrap:true,bounds:[[-85,-180],[85,180]],attribution:"© OpenStreetMap contributors"}).addTo(areaMap);
    areaMap.on("click",e=>{setCustomPlace(e.latlng.lat,e.latlng.lng)});
    areaMarker=L.marker([p.lat,p.lng]).addTo(areaMap);
    areaCircle=L.circle([p.lat,p.lng],{radius:Math.min(r,100)*1000,color:"#47703a",weight:3,fillColor:"#6f9e57",fillOpacity:.18}).addTo(areaMap);
@@ -2204,7 +2204,7 @@ function initMiniMaps(){
    if(miniMaps[s]&&miniMaps[s].m.getContainer()!==el){try{miniMaps[s].m.remove()}catch(e){} delete miniMaps[s];}
    if(!miniMaps[s]){
     const m=L.map(el,{zoomControl:false,attributionControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,tap:false});
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxZoom:18}).addTo(m);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxZoom:18,noWrap:true,bounds:[[-85,-180],[85,180]]}).addTo(m);
     miniMaps[s]={m,marker:L.circleMarker([p.lat,p.lng],{radius:5,color:"#c22f1d",fillColor:"#c22f1d",fillOpacity:1}).addTo(m),circle:L.circle([p.lat,p.lng],{radius:Math.min(r,100)*1000,color:"#47703a",weight:2,fillColor:"#6f9e57",fillOpacity:.18}).addTo(m)};
    }
    const mm=miniMaps[s];
@@ -2405,8 +2405,8 @@ function updateBoardMap(){
  const p=place(),r=radius();
  try{
   if(!boardMap){
-   boardMap=L.map("boardMap",{scrollWheelZoom:false,zoomControl:false}); L.control.zoom({position:"bottomright"}).addTo(boardMap);
-   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxZoom:18,attribution:"© OpenStreetMap contributors"}).addTo(boardMap);
+   boardMap=L.map("boardMap",{scrollWheelZoom:false,zoomControl:false,worldCopyJump:true,maxBounds:[[-85,-180],[85,180]],maxBoundsViscosity:1}); L.control.zoom({position:"bottomright"}).addTo(boardMap);
+   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxZoom:18,noWrap:true,bounds:[[-85,-180],[85,180]],attribution:"© OpenStreetMap contributors"}).addTo(boardMap);
    boardPinLayer=L.layerGroup().addTo(boardMap);
    boardMap.on("click",e=>{setCustomPlace(e.latlng.lat,e.latlng.lng)});
   }
