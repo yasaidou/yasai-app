@@ -154,6 +154,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <button type="button" id="diagnoseBtn">診断する</button>
     <div id="diagnosisResult"></div>
   </section>
+  <p style="text-align:center;margin:2px 0 14px"><button type="button" class="secondary openAboutBtn" style="font-size:15px;padding:8px 18px">このサイトについて</button></p>
   </div>
 
   <section class="card" id="postHarvest">
@@ -236,6 +237,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <h3 id="postsTitle">近所のつぶやき（新しい順）</h3>
     <div id="posts"></div>
   </section>
+  <p style="text-align:center;margin:2px 0 14px"><button type="button" class="secondary openAboutBtn" style="font-size:15px;padding:8px 18px">このサイトについて</button></p>
   </div>
 
   <button type="button" id="openDiag" style="width:100%;margin:0 0 14px;text-align:left"><span style="font-size:22px">天気と育て方の診断</span><br><span style="font-weight:400;font-size:16px">その時期の天気と、あなたの育て方を比べて調べます</span><br>診断を開く →</button>
@@ -265,6 +267,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <img src="/qr.png" alt="このサイトのQRコード" style="width:230px;max-width:75%;height:auto;display:block">
     <p class="small" id="invQrCap">スマホで読み取ると、このサイトが開きます。印刷してチラシにも使えます。</p>
   </section>
+  <p style="text-align:center;margin:2px 0 14px"><button type="button" class="secondary openAboutBtn" style="font-size:15px;padding:8px 18px">このサイトについて</button></p>
   </div>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -2539,7 +2542,7 @@ function showInvite(show){
  window.scrollTo(0,show?0:homeScrollY);
 }
 $("openInvite").onclick=()=>showInvite(true);
-$("openAbout").onclick=()=>{$("aboutPage").classList.toggle("hidden")};
+document.querySelectorAll("#openAbout,.openAboutBtn").forEach(b=>b.onclick=()=>{const a=$("aboutPage");a.classList.toggle("hidden");if(!a.classList.contains("hidden"))a.scrollIntoView({behavior:"smooth"})});
 $("backHome3").onclick=()=>showInvite(false);
 $("placePref").onchange=()=>{customPlace=null;syncBoardPlaceUI();syncCities();localStorage.setItem("yasai-place",place().city);load()};
 $("placeCity").onchange=()=>{customPlace=null;syncBoardPlaceUI();syncWards("");localStorage.setItem("yasai-place",place().city);load()};

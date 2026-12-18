@@ -167,6 +167,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}.seasonpick{display:grid;gr
     <button type="button" id="diagnoseBtn">診断する</button>
     <div id="diagnosisResult"></div>
   </section>
+  <p style="text-align:center;margin:2px 0 14px"><button type="button" class="secondary openAboutBtn" style="font-size:15px;padding:8px 18px">About this site</button></p>
   </div>
 
   <section class="card" id="postHarvest">
@@ -238,6 +239,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}.seasonpick{display:grid;gr
     <h3 id="postsTitle">近所のつぶやき（新しい順）</h3>
     <div id="posts"></div>
   </section>
+  <p style="text-align:center;margin:2px 0 14px"><button type="button" class="secondary openAboutBtn" style="font-size:15px;padding:8px 18px">About this site</button></p>
   </div>
 
   <button type="button" id="openDiag" style="width:100%;margin:0 0 14px;text-align:left"><span style="font-size:22px" id="openDiagT">天気と育て方の診断</span><br><span style="font-weight:400;font-size:16px" id="openDiagSub">その時期の天気と、あなたの育て方を比べて調べます</span><br><span id="openDiagOpen">診断を開く →</span></button>
@@ -267,6 +269,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}.seasonpick{display:grid;gr
     <img src="/qr.png" alt="このサイトのQRコード" style="width:230px;max-width:75%;height:auto;display:block">
     <p class="small" id="invQrCap">スマホで読み取ると、このサイトが開きます。印刷してチラシにも使えます。</p>
   </section>
+  <p style="text-align:center;margin:2px 0 14px"><button type="button" class="secondary openAboutBtn" style="font-size:15px;padding:8px 18px">About this site</button></p>
   </div>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -2543,7 +2546,7 @@ function applyTopLang(){
  document.title=t.docTitle;
  const set=(id,v)=>{const e=$(id);if(e)e.textContent=v};
  const setH=(id,v)=>{const e=$(id);if(e)e.innerHTML=v};
- set("openAbout",t.aboutBtn); set("aboutTitle",t.aboutTitle); setH("aboutBody",t.aboutBody); set("heroTitle",t.heroTitle); set("heroTag1",t.heroTag1); set("heroTag2",t.heroTag2); set("toJapan",t.toJapan);
+ set("openAbout",t.aboutBtn); document.querySelectorAll(".openAboutBtn").forEach(b=>b.textContent=t.aboutBtn); set("aboutTitle",t.aboutTitle); setH("aboutBody",t.aboutBody); set("heroTitle",t.heroTitle); set("heroTag1",t.heroTag1); set("heroTag2",t.heroTag2); set("toJapan",t.toJapan);
  setH("areaTitle",t.areaTitle); setH("mapLegend",t.mapLegend); set("mapTapHintW",t.mapTapHintW); set("geoBtn",t.geoBtn);
  set("comboL1",t.comboL); set("comboL2",t.comboL); document.querySelectorAll("[data-disp-season]").forEach(b=>b.textContent=b.dataset.dispSeason==="spring"?t.springBtn:t.autumnBtn); document.querySelectorAll(".dispSeasonNote").forEach(e=>e.textContent=t.dispSeasonNote);
  set("yourAreaL",t.yourArea); set("placePrefL",t.prefL); set("placeCityL",t.cityL); set("placeWardL",t.wardL);
@@ -2699,7 +2702,7 @@ function showInvite(show){
  window.scrollTo(0,show?0:homeScrollY);
 }
 $("openInvite").onclick=()=>showInvite(true);
-$("openAbout").onclick=()=>{$("aboutPage").classList.toggle("hidden")};
+document.querySelectorAll("#openAbout,.openAboutBtn").forEach(b=>b.onclick=()=>{const a=$("aboutPage");a.classList.toggle("hidden");if(!a.classList.contains("hidden"))a.scrollIntoView({behavior:"smooth"})});
 $("backHome3").onclick=()=>showInvite(false);
 $("placePref").onchange=()=>{customPlace=null;syncPlaceMode();syncCities();localStorage.setItem("yasai-place",place().city);load()};
 $("placeCity").onchange=()=>{customPlace=null;syncPlaceMode();syncWards("");localStorage.setItem("yasai-place",place().city);load()};
