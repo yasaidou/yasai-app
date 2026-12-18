@@ -51,6 +51,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
 .piesvg text{font-size:13px;fill:#3c332a;font-weight:700}
 .piesvg .inlabel{fill:#ffffff;font-size:14px}
 .piesvg .insub{fill:#ffffff;font-size:12px}
+.pinnum{border:2px solid #ffffff;border-radius:50%;color:#ffffff;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px #0006;font-size:13px;width:100%;height:100%;line-height:1}
 #map{height:210px;border:2px solid #cbb98f;border-radius:14px;margin:10px 0;background:#e8e2d2;z-index:0}
 .map-note{font-size:15px;color:var(--muted);margin:4px 0 0}
 @media(max-width:520px){h1{font-size:28px}.result button{padding:10px 4px}.pie{width:190px;height:190px}}
@@ -90,7 +91,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <div class="seasonpick"><button type="button" class="secondary" data-disp-season="spring">春に植えた</button><button type="button" class="secondary" data-disp-season="autumn">秋に植えた</button></div>
     <div id="map" aria-label="選んだ地域の地図"></div>
     <p class="map-note">地図：© OpenStreetMap contributors</p>
-    <p class="small">選んだ野菜の報告がピンで表示されます。<br><span style="color:#4c9a3f">●</span>豊作 <span style="color:#c9a227">●</span>平年並 <span style="color:#d84f35">●</span>不作（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）</p>
+    <p class="small">選んだ野菜の報告がピンで表示されます。<br><span style="color:#4c9a3f">●</span>豊作 <span style="color:#c9a227">●</span>平年並 <span style="color:#d84f35">●</span>不作（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）<br>ピンの番号と点線は、投稿した順番です。ピンを押すと、その国の言葉で「ありがとう」が見られます。</p>
     <p class="map-note hidden" id="mapNote"></p>
   </section>
 
@@ -2215,6 +2216,16 @@ function render(){
  renderExtras(crop);
  renderHarvestPins(crop);
 }
+
+const THANKS={"Japan":"ありがとう","日本":"ありがとう","Israel":"תודה","イスラエル":"תודה","Palestine":"شكراً","State of Palestine":"شكراً","パレスチナ":"شكراً","Ukraine":"Дякую","ウクライナ":"Дякую","Russia":"Спасибо","Iran":"ممنون","Iraq":"شكراً","Syria":"شكراً","Lebanon":"شكراً","Jordan":"شكراً","Egypt":"شكراً","Saudi Arabia":"شكراً","Turkey":"Teşekkürler","Türkiye":"Teşekkürler","United States":"Thank you","United States of America":"Thank you","United Kingdom":"Thank you","Canada":"Thank you","Australia":"Thank you","New Zealand":"Thank you","Ireland":"Go raibh maith agat","France":"Merci","Germany":"Danke","Italy":"Grazie","Spain":"Gracias","Portugal":"Obrigado","Netherlands":"Dank je","Belgium":"Merci","Switzerland":"Danke","Austria":"Danke","Poland":"Dziękuję","Czechia":"Děkuji","Czech Republic":"Děkuji","Slovakia":"Ďakujem","Hungary":"Köszönöm","Romania":"Mulțumesc","Bulgaria":"Благодаря","Greece":"Ευχαριστώ","Croatia":"Hvala","Serbia":"Хвала","Bosnia and Herzegovina":"Hvala","Slovenia":"Hvala","North Macedonia":"Благодарам","Albania":"Faleminderit","Lithuania":"Ačiū","Latvia":"Paldies","Estonia":"Aitäh","Finland":"Kiitos","Sweden":"Tack","Norway":"Takk","Denmark":"Tak","Iceland":"Takk fyrir","China":"谢谢","Taiwan":"謝謝","Hong Kong":"謝謝","South Korea":"감사합니다","Korea":"감사합니다","Mongolia":"Баярлалаа","Vietnam":"Cảm ơn","Thailand":"ขอบคุณ","Philippines":"Salamat","Indonesia":"Terima kasih","Malaysia":"Terima kasih","Singapore":"Thank you","Myanmar":"ကျေးဇူးတင်ပါတယ်","Cambodia":"អរគុណ","Laos":"ຂອບໃຈ","India":"धन्यवाद","Pakistan":"شکریہ","Bangladesh":"ধন্যবাদ","Nepal":"धन्यवाद","Sri Lanka":"ස්තූතියි","Afghanistan":"مننه","Kazakhstan":"Рақмет","Uzbekistan":"Rahmat","Georgia":"მადლობა","Armenia":"Շնորհակալություն","Azerbaijan":"Təşəkkür edirəm","Mexico":"Gracias","Brazil":"Obrigado","Argentina":"Gracias","Chile":"Gracias","Peru":"Gracias","Colombia":"Gracias","Venezuela":"Gracias","Ecuador":"Gracias","Bolivia":"Gracias","Paraguay":"Gracias","Uruguay":"Gracias","Guatemala":"Gracias","Cuba":"Gracias","Dominican Republic":"Gracias","Haiti":"Mèsi","Nigeria":"Thank you","Kenya":"Asante","Tanzania":"Asante","Uganda":"Webale","Ethiopia":"አመሰግናለሁ","South Africa":"Thank you","Ghana":"Medaase","Morocco":"شكراً","Algeria":"شكراً","Tunisia":"شكراً","Libya":"شكراً","Sudan":"شكراً","Yemen":"شكراً","Oman":"شكراً","Qatar":"شكراً","Kuwait":"شكراً","Bahrain":"شكراً","United Arab Emirates":"شكراً"};
+function thanksFor(x){
+ const c=String((x&&x.prefecture)||"").trim();
+ if(THANKS[c])return THANKS[c];
+ if(/[都道府県]$/.test(c))return "ありがとう";
+ const la=Number(x&&x.lat),lo=Number(x&&x.lng);
+ if(la>=30&&la<=46&&lo>=129&&lo<=146)return "ありがとう";
+ return "Thank you";
+}
 function renderHarvestPins(crop){
  if(typeof L==="undefined"||!areaMap)return;
  try{
@@ -2222,14 +2233,17 @@ function renderHarvestPins(crop){
   harvestLayer=L.layerGroup().addTo(areaMap);
   const colors={good:"#4c9a3f",normal:"#e6c65c",bad:"#d84f35"};
   const labels={good:"豊作",normal:"平年並",bad:"不作・不良"};
-  for(const x of state.harvest){
-   if(x.crop!==crop||x.season!==selCombo().season||x.lat==null||x.lng==null)continue;
-   const n=Number(x.id)||0;
-   const jLat=((n*37)%11-5)*0.004, jLng=((n*53)%11-5)*0.004;
-   L.circleMarker([x.lat+jLat,x.lng+jLng],{radius:10,color:"#ffffff",weight:2,fillColor:colors[x.result]||"#999999",fillOpacity:.95})
-    .bindPopup(`${x.nickname?`<strong>${esc(x.nickname)}さん</strong><br>`:""}${esc(x.crop)}・${x.season==="spring"?"春植え":"秋植え"}<br><strong>${labels[x.result]||""}</strong><br>${esc(x.city||"")}・${fmtDate(x.updated_at||x.created_at)}`)
+  const rows=state.harvest.filter(x=>x.crop===crop&&x.season===selCombo().season&&x.lat!=null&&x.lng!=null)
+   .slice().sort((a,b)=>((new Date(a.created_at||a.updated_at||0))-(new Date(b.created_at||b.updated_at||0)))||((Number(a.id)||0)-(Number(b.id)||0)));
+  const pts=rows.map(x=>{const n=Number(x.id)||0;return [x.lat+((n*37)%11-5)*0.004,x.lng+((n*53)%11-5)*0.004]});
+  if(pts.length>1)L.polyline(pts,{color:"#e07b2a",weight:3,opacity:.9,dashArray:"7 7"}).addTo(harvestLayer);
+  rows.forEach((x,i)=>{
+   const num=i+1,sz=num<10?26:num<100?30:36;
+   const icon=L.divIcon({className:"",html:`<div class="pinnum" style="background:${colors[x.result]||"#999999"}">${num}</div>`,iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]});
+   L.marker(pts[i],{icon})
+    .bindPopup(`<div style="font-size:22px;font-weight:800;color:#47703a">${thanksFor(x)}</div><strong>投稿順 ${num}番目</strong><br>${x.nickname?`<strong>${esc(x.nickname)}さん</strong><br>`:""}${esc(x.crop)}・${x.season==="spring"?"春植え":"秋植え"}<br><strong>${labels[x.result]||""}</strong><br>${esc(x.city||"")}・${fmtDate(x.updated_at||x.created_at)}`)
     .addTo(harvestLayer);
-  }
+  });
  }catch(e){/* pins are optional */}
 }
 function renderExtras(crop){
@@ -2384,7 +2398,7 @@ $("bulkBtn").onclick=async()=>{
  try{
   const hNick=(($("harvestNick")||{}).value||"").trim().slice(0,10); try{localStorage.setItem("yasai-nickname",hNick); const nf=$("nickname"); if(nf)nf.value=hNick;}catch(e){}
   await api("/api/harvest/replace",{method:"POST",body:JSON.stringify({deviceId,...p,year:viewYear,season,entries:Object.fromEntries(entries),nickname:hNick})});
-  $("harvestMessage").innerHTML=`<div class="notice" style="margin-top:12px;padding:16px;text-align:center"><div style="font-size:24px;font-weight:800">✓ 投稿が完了しました</div><div style="margin-top:6px">${total?`ありがとうございます。${total}件の結果を、近所の様子に反映しました${overwrites?`（うち${overwrites}件は、前の投稿を新しい内容に直しました）`:""}${removed?`（選ばなかった${removed}件は、前の投稿を消しました）`:""}`:"前の投稿をすべて消しました"}</div></div>`;
+  $("harvestMessage").innerHTML=`<div class="notice" style="margin-top:12px;padding:16px;text-align:center"><div style="font-size:24px;font-weight:800">✓ 投稿が完了しました</div><div style="font-size:30px;font-weight:800;color:#47703a">${thanksFor(p)}</div><div style="margin-top:6px">${total?`ありがとうございます。${total}件の結果を、近所の様子に反映しました${overwrites?`（うち${overwrites}件は、前の投稿を新しい内容に直しました）`:""}${removed?`（選ばなかった${removed}件は、前の投稿を消しました）`:""}`:"前の投稿をすべて消しました"}</div></div>`;
   pendingSeason=null; await load();
   $("harvestMessage").scrollIntoView({behavior:"smooth",block:"center"});
  }catch(e){$("harvestMessage").textContent="投稿できませんでした。少し待って、もう一度押してください。";renderCropList()}
