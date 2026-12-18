@@ -198,8 +198,13 @@ async function getState(params) {
     posts = (await pool.query('select * from board_posts order by created_at desc limit 200')).rows;
     comments = (await pool.query('select * from board_comments order by created_at asc limit 1000')).rows;
     plantings = (await pool.query('select * from planting_reports order by planted_on desc limit 200')).rows;
-    pins = (await pool.query('select distinct on (p.device_id) p.pin_no, h.* from pin_numbers p join harvest_reports h on h.device_id=p.device_id order by p.device_id, h.updated_at desc, h.id desc')).rows
-      .sort((a,b)=>(Number(a.pin_no)||0)-(Number(b.pin_no)||0));
+    const pinRows = (await pool.query('select p.pin_no, h.* from pin_numbers p join harvest_reports h on h.device_id=p.device_id order by p.pin_no, h.updated_at desc, h.id desc')).rows;
+    const pinMap = new Map();
+    for (const r of pinRows) {
+      if (!pinMap.has(r.device_id)) pinMap.set(r.device_id, { ...r, posts: [] });
+      pinMap.get(r.device_id).posts.push({ crop: r.crop, year: r.year, season: r.season, result: r.result });
+    }
+    pins = [...pinMap.values()];
   } else {
     harvest = memory.harvest.filter(r => r.year === year);
     posts = [...memory.posts].reverse();
@@ -213,7 +218,7 @@ async function getState(params) {
   const postIds = new Set(posts.map(p => String(p.id)));
   comments = comments.filter(c => postIds.has(String(c.post_id)));
   if (!pool) { const seen=new Map(); for (const r of [...memory.harvest].sort((a,b)=>(Number(a.id)||0)-(Number(b.id)||0))) if(!seen.has(r.device_id)) seen.set(r.device_id, seen.size+1);
-    const latest=new Map(); for (const r of memory.harvest) latest.set(r.device_id, {...r, pin_no: seen.get(r.device_id)||0});
+    const latest=new Map(); for (const r of memory.harvest) { if(!latest.has(r.device_id)) latest.set(r.device_id, {...r, pin_no: seen.get(r.device_id)||0, posts: []}); latest.get(r.device_id).posts.push({crop:r.crop,year:r.year,season:r.season,result:r.result}); }
     pins=[...latest.values()].sort((a,b)=>a.pin_no-b.pin_no); }
   return { harvest, posts, comments, plantings, pins, serverTime: new Date().toISOString() };
 }
