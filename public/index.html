@@ -59,7 +59,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
 </head>
 <body>
 <main>
-  <div style="text-align:right;margin-bottom:8px"><a href="world.html" style="display:inline-block;background:#2563eb;color:#fff;text-decoration:none;font-weight:700;font-size:16px;padding:9px 14px;border-radius:999px">English</a></div>
+  <div style="text-align:right;margin-bottom:8px"><a href="world.html">English →</a></div>
   <div id="commentNotice"></div>
   <div id="whatsNew"></div>
   <div id="alerts"></div>
@@ -84,8 +84,8 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
       <label for="placeWard">区（大きな市だけ）</label>
       <select id="placeWard"></select>
     </div>
-    <p id="radiusText" style="text-align:center;font-weight:700;font-size:19px;margin:4px 0 0"></p>
-    <input id="radius" type="range" min="0" max="12" step="1" value="4" aria-label="広さ" style="margin:4px 0 0">
+    <p id="radiusText" style="text-align:center;font-weight:700;font-size:19px;margin:2px 0 0;line-height:1.2"></p>
+    <input id="radius" type="range" min="0" max="12" step="1" value="4" aria-label="広さ" style="margin:0;padding:0;height:24px">
     <label for="cropSelect2">見たい野菜を選んでください</label>
     <select id="cropSelect2"></select>
     <div class="seasonpick"><button type="button" class="secondary" data-disp-season="spring">春に植えた</button><button type="button" class="secondary" data-disp-season="autumn">秋に植えた</button></div>
@@ -206,7 +206,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
       <select id="boardWard"></select>
     </div>
     <p id="boardRadiusText" style="text-align:center;font-weight:700;font-size:19px;margin:4px 0 0"></p>
-    <input id="boardRadius" type="range" min="0" max="12" step="1" value="4" aria-label="広さ" style="margin:4px 0 0">
+    <input id="boardRadius" type="range" min="0" max="12" step="1" value="4" aria-label="広さ" style="margin:0;padding:0;height:24px">
     <p class="small" id="boardNotice" style="background:#fdeceb;border:2px solid #d84f35;border-radius:12px;padding:10px">お願い：住所・電話番号・本当の名前など、人が分かることは書かないでください。ニックネームは、作った名前を使ってください。写真にも、住所や人が分かるものを写さないでください。</p>
     <label for="nickname" id="nicknameLabel">ニックネーム（なくても大丈夫です）</label>
     <input id="nickname" maxlength="10" autocomplete="nickname" placeholder="例：畑のたろう">
