@@ -401,7 +401,7 @@ const server = http.createServer(async (req, res) => {
     const file = join(root, safe);
     if (!file.startsWith(root)) return sendJson(res, 403, { error: 'forbidden' });
     const data = await readFile(file);
-    res.writeHead(200, { 'content-type': mime[extname(file)] || 'application/octet-stream', 'cache-control': 'public, max-age=300' });
+    res.writeHead(200, { 'content-type': mime[extname(file)] || 'application/octet-stream', 'cache-control': extname(file)==='.html' ? 'no-cache' : 'public, max-age=300' });
     res.end(data);
   } catch (error) {
     console.error(error);
