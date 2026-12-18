@@ -106,19 +106,11 @@ button.secondary{background:#eee2c8;color:var(--ink)}.seasonpick{display:grid;gr
     <p class="map-note">Map: © OpenStreetMap contributors</p>
     <p class="small" id="mapLegend">作況マップ：選んだ野菜の報告がピンで表示されます。<span style="color:#4c9a3f">●</span>豊作 <span style="color:#c9a227">●</span>平年並 <span style="color:#d84f35">●</span>不作<br>（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）</p>
     <p class="map-note hidden" id="mapNote"></p>
-  </section>
-
-  <section class="card">
-    <h2 id="seasonInfoTitle"><span id="yearLabel"></span>年<br>豊作・不作の情報の詳細</h2>
-    <p class="small" id="areaSummary"></p>
     <div id="emptyNotice" class="notice hidden">
       <strong id="emptyTitle">この地域は、まだ情報が少ないです</strong><br>
       <span id="emptyBody">あなたの畑はどうでしたか？ ボタンを押すだけで投稿できます。登録はいりません。あなたの1件が、近所の人の目安になります。</span>
       <button type="button" id="gotoPost" style="margin-top:10px">自分の野菜のできばえを投稿する</button>
     </div>
-    <label for="cropSelect" id="comboL1">Choose a vegetable to see</label>
-    <select id="cropSelect"></select>
-    <div class="seasonpick"><button type="button" class="secondary" data-disp-season="spring">Planted in spring</button><button type="button" class="secondary" data-disp-season="autumn">Planted in autumn</button></div><p class="small dispSeasonNote" style="margin:4px 0 0">Spring / Autumn in your area.</p>
     <div id="seasonSummary"></div>
     <div id="recentReports"></div>
   </section>
@@ -2035,7 +2027,6 @@ let deviceId=localStorage.getItem("yasai-device-id");
 if(!deviceId){deviceId=crypto.randomUUID();localStorage.setItem("yasai-device-id",deviceId)}
 $("nickname").value=localStorage.getItem("yasai-nickname")||"";
 {const hn=$("harvestNick"); if(hn)hn.value=localStorage.getItem("yasai-nickname")||"";}
-$("yearLabel").textContent=year;
 const PREFS=[...new Set(PLACES.map(p=>p.prefecture))];
 for(const pr of PREFS){const o=document.createElement("option");o.value=pr;o.textContent=pr;$("placePref").append(o)}
 function syncCities(keepCity,keepWard){
@@ -2060,11 +2051,11 @@ function syncWards(keepWard){
  if(!found)found=PLACES.find(x=>x.city==="座間市")||PLACES[0];
  $("placePref").value=found.prefecture; syncCities(found.city,ward);
 })();
-function buildCombos(){for(const id of ["cropSelect","cropSelect2"]){const sel=$(id),cur=sel.value;sel.innerHTML="";for(const c of CROPS){for(const y of [year-1,year]){const o=document.createElement("option");o.value=y+"|"+c;o.textContent=boardLang==="en"?`${cropName(c)} ${y}`:`${c} ${y}年`;sel.append(o)}}if(cur)sel.value=cur}}
+function buildCombos(){for(const id of ["cropSelect2"]){const sel=$(id),cur=sel.value;sel.innerHTML="";for(const c of CROPS){for(const y of [year-1,year]){const o=document.createElement("option");o.value=y+"|"+c;o.textContent=boardLang==="en"?`${cropName(c)} ${y}`:`${c} ${y}年`;sel.append(o)}}if(cur)sel.value=cur}}
 buildCombos();
-function selCombo(){const v=($("cropSelect").value||year+"|"+CROPS[0]).split("|");return{y:Number(v[0]),season:dispSeason,crop:v[1]}}
+function selCombo(){const v=($("cropSelect2").value||year+"|"+CROPS[0]).split("|");return{y:Number(v[0]),season:dispSeason,crop:v[1]}}
 function syncDispSeasonBtns(){document.querySelectorAll("[data-disp-season]").forEach(b=>{const on=b.dataset.dispSeason===dispSeason;b.classList.toggle("selected",on);b.classList.toggle("secondary",!on)})}
-function setCombo(v){const p=String(v).split("|");if(p.length===3){dispSeason=p[1];v=p[0]+"|"+p[2]}$("cropSelect").value=v;$("cropSelect2").value=v;syncDispSeasonBtns()}
+function setCombo(v){const p=String(v).split("|");if(p.length===3){dispSeason=p[1];v=p[0]+"|"+p[2]}$("cropSelect2").value=v;$("cropSelect2").value=v;syncDispSeasonBtns()}
 setCombo(year+"|"+CROPS[0]);
 function place(){
  if(customPlace)return customPlace;
@@ -2127,7 +2118,7 @@ async function api(path,options={}){const r=await fetch(path,{headers:{"content-
 async function load(){
  const p=place(),r=radius();
  $("radiusText").innerHTML=wt().radiusInfo(r,esc(p.city));
- $("areaSummary").textContent=wt().areaSum(r,p);
+
  $("boardSummary").textContent=bt().summary(p.city,r);
  if(!$("boardPage").classList.contains("hidden"))updateBoardMap();
  $("openBoardSub").textContent=wt().boardSub(r,p.city);
@@ -2715,8 +2706,7 @@ $("placeCity").onchange=()=>{customPlace=null;syncPlaceMode();syncWards("");loca
 $("placeWard").onchange=()=>{customPlace=null;syncPlaceMode();localStorage.setItem("yasai-place",place().city);load()};
 $("radius").oninput=load;
 let cropTouched=false;
-$("cropSelect").onchange=()=>{cropTouched=true;$("cropSelect2").value=$("cropSelect").value;comboYearSync()};
-$("cropSelect2").onchange=()=>{cropTouched=true;$("cropSelect").value=$("cropSelect2").value;comboYearSync()};
+$("cropSelect2").onchange=()=>{cropTouched=true;comboYearSync()};
 document.querySelectorAll("[data-disp-season]").forEach(b=>b.onclick=()=>{dispSeason=b.dataset.dispSeason;cropTouched=true;syncDispSeasonBtns();render()});
 function comboYearSync(){const c=selCombo();if(c.y&&c.y!==viewYear){viewYear=c.y;pendingSeason=null;syncYearBtns();load()}else render()}
 $("inviteUrl").textContent=location.href;
