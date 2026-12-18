@@ -2386,7 +2386,7 @@ function renderCropList(){
 }
 $("deleteAllBtn").onclick=()=>{pending={};renderCropList();$("bulkBtn").scrollIntoView({behavior:"smooth",block:"center"})};
 $("bulkBtn").onclick=async()=>{
- const entries=Object.entries(pending);
+ const entries=CROPS.filter(c=>pending[c]).length?Object.entries(pending):[];
  if(!entries.length&&!state.harvest.some(x=>x.device_id===deviceId&&x.season===season)){$("harvestMessage").textContent="まず野菜のできばえを選んでください。";return}
  const p=place();
  const before=new Map(state.harvest.filter(x=>x.device_id===deviceId&&x.season===season).map(x=>[x.crop,x.result]));
