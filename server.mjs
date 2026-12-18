@@ -277,7 +277,8 @@ async function replaceHarvest(input) {
       await client.query('begin');
       await client.query('select pg_advisory_xact_lock(918273)');
       if (entries.length) { await ensurePinNumber(client, device_id); await client.query('update pin_numbers set message=$2 where device_id=$1', [device_id, message]); }
-      await client.query('delete from harvest_reports where device_id=$1 and year=$2 and season=$3', [device_id, year, season]);
+      if (entries.length) await client.query('delete from harvest_reports where device_id=$1 and year=$2 and season=$3', [device_id, year, season]);
+      else await client.query('delete from harvest_reports where device_id=$1', [device_id]);
       for (const e of entries) {
         await client.query('insert into harvest_reports(device_id,prefecture,city,lat,lng,crop,year,season,result,nickname) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',
           [device_id, base.prefecture, base.city, base.lat, base.lng, e.crop, year, season, e.result, nickname]);
@@ -291,7 +292,7 @@ async function replaceHarvest(input) {
     } catch (err) { await client.query('rollback'); throw err; } finally { client.release(); }
     return { ok: true, count: entries.length };
   }
-  memory.harvest = memory.harvest.filter(r => !(r.device_id===device_id && r.year===year && r.season===season));
+  memory.harvest = entries.length ? memory.harvest.filter(r => !(r.device_id===device_id && r.year===year && r.season===season)) : memory.harvest.filter(r => r.device_id!==device_id);
   for (const e of entries) memory.harvest.push({ device_id, ...base, crop: e.crop, year, season, result: e.result, nickname, id: Date.now()+Math.random(), updated_at: new Date().toISOString() });
   return { ok: true, count: entries.length };
 }
