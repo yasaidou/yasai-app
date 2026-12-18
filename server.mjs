@@ -86,6 +86,14 @@ async function initDb() {
       unique(device_id, page, day)
     );
     create index if not exists harvest_reports_geo_idx on harvest_reports(lat,lng);
+    create table if not exists pin_numbers (
+      device_id text primary key,
+      pin_no bigserial unique not null,
+      created_at timestamptz not null default now()
+    );
+    insert into pin_numbers(device_id)
+      select device_id from harvest_reports group by device_id order by min(id)
+      on conflict(device_id) do nothing;
     create index if not exists board_posts_geo_idx on board_posts(lat,lng,created_at desc);
   `);
 }
@@ -159,7 +167,7 @@ async function getState(params) {
   const year = num(params.get('year')) || new Date().getFullYear();
   let harvest, posts, comments, plantings;
   if (pool) {
-    harvest = (await pool.query('select * from harvest_reports where year=$1 order by updated_at desc', [year])).rows;
+    harvest = (await pool.query('select h.*, coalesce(p.pin_no,0) as pin_no from harvest_reports h left join pin_numbers p on p.device_id=h.device_id where h.year=$1 order by h.updated_at desc', [year])).rows;
     posts = (await pool.query('select * from board_posts order by created_at desc limit 200')).rows;
     comments = (await pool.query('select * from board_comments order by created_at asc limit 1000')).rows;
     plantings = (await pool.query('select * from planting_reports order by planted_on desc limit 200')).rows;
@@ -169,6 +177,7 @@ async function getState(params) {
     comments = memory.comments;
     plantings = [...memory.plantings].reverse();
   }
+  if (!pool) { const seen=new Map(); for (const r of [...memory.harvest].sort((a,b)=>(Number(a.id)||0)-(Number(b.id)||0))) if(!seen.has(r.device_id)) seen.set(r.device_id, seen.size+1); harvest = harvest.map(r=>({...r, pin_no: seen.get(r.device_id)||0})); }
   harvest = harvest.filter(r => inRadius(r, lat, lng, radius));
   posts = posts.filter(r => inRadius(r, lat, lng, radius)).slice(0, 100);
   plantings = plantings.filter(r => inRadius(r, lat, lng, radius)).slice(0, 50);
@@ -191,6 +200,7 @@ async function createHarvest(input) {
   };
   if (!row.device_id || !row.crop || !row.result) throw new Error('missing harvest fields');
   if (pool) {
+    await pool.query('insert into pin_numbers(device_id) values($1) on conflict(device_id) do nothing', [row.device_id]);
     const { rows } = await pool.query(`
       insert into harvest_reports(device_id,prefecture,city,lat,lng,crop,year,season,result,nickname)
       values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
@@ -221,6 +231,7 @@ async function replaceHarvest(input) {
     const client = await pool.connect();
     try {
       await client.query('begin');
+      if (entries.length) await client.query('insert into pin_numbers(device_id) values($1) on conflict(device_id) do nothing', [device_id]);
       await client.query('delete from harvest_reports where device_id=$1 and year=$2 and season=$3', [device_id, year, season]);
       for (const e of entries) {
         await client.query('insert into harvest_reports(device_id,prefecture,city,lat,lng,crop,year,season,result,nickname) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',
