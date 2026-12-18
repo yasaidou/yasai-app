@@ -2259,11 +2259,11 @@ function renderHarvestPins(crop){
   const colors={good:"#4c9a3f",normal:"#e6c65c",bad:"#d84f35"};
   const labels={good:resName("good"),normal:resName("normal"),bad:resName("bad")};
   const rows=state.harvest.filter(x=>x.crop===crop&&x.season===selCombo().season&&x.lat!=null&&x.lng!=null)
-   .slice().sort((a,b)=>((new Date(a.created_at||a.updated_at||0))-(new Date(b.created_at||b.updated_at||0)))||((Number(a.id)||0)-(Number(b.id)||0)));
+   .slice().sort((a,b)=>((Number(a.pin_no)||999999)-(Number(b.pin_no)||999999))||((Number(a.id)||0)-(Number(b.id)||0)));
   const pts=rows.map(x=>{const n=Number(x.id)||0;return [x.lat+((n*37)%11-5)*0.004,x.lng+((n*53)%11-5)*0.004]});
   if(pts.length>1)L.polyline(pts,{color:"#e07b2a",weight:3,opacity:.9,dashArray:"7 7"}).addTo(harvestLayer);
   rows.forEach((x,i)=>{
-   const num=i+1,sz=num<10?26:num<100?30:36;
+   const num=Number(x.pin_no)||i+1,sz=num<10?26:num<100?30:36;
    const icon=L.divIcon({className:"",html:`<div class="pinnum" style="background:${colors[x.result]||"#999999"}">${num}</div>`,iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]});
    L.marker(pts[i],{icon})
     .bindPopup(`<div style="font-size:22px;font-weight:800;color:#47703a">${thanksFor(x)}</div><strong>${boardLang==="en"?"Pin No. "+num:"投稿順 "+num+"番目"}</strong><br>${x.nickname?`<strong>${esc(x.nickname)}</strong><br>`:""}${esc(x.crop)}・${seasonWord(x.season)}<br><strong>${labels[x.result]||""}</strong><br>${esc(x.city||"")}・${fmtDate(x.updated_at||x.created_at)}`)
