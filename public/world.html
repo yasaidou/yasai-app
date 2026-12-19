@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>今年の野菜はどうだった？（世界版）</title>
+<title>How Was This Year's Harvest? | Global Gardening Community</title>
+<meta name="description" content="Was your vegetable garden harvest a success or a failure? Explore and share home gardening harvest results from around the world on an interactive map. Free to use, no registration required.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--bg:#f7f1e3;--card:#fffaf0;--ink:#3d2f1d;--muted:#7a6a55;--green:#6f9e57;--dark:#47703a;--orange:#e07b2a;--red:#c93a2e;--line:#e2d3b8}
@@ -2034,12 +2035,69 @@ let deviceId=localStorage.getItem("yasai-device-id");
 if(!deviceId){deviceId=crypto.randomUUID();localStorage.setItem("yasai-device-id",deviceId)}
 $("nickname").value=localStorage.getItem("yasai-nickname")||"";
 {const hn=$("harvestNick"); if(hn)hn.value=localStorage.getItem("yasai-nickname")||"";}
+
+/* English display names for Japanese places (world version).
+   Stored values and option values stay Japanese so shared data with the
+   Japanese version is unchanged; only what is shown is re-resolved. */
+const PREF_EN={"北海道":"Hokkaido","青森県":"Aomori","岩手県":"Iwate","宮城県":"Miyagi","秋田県":"Akita","山形県":"Yamagata","福島県":"Fukushima","茨城県":"Ibaraki","栃木県":"Tochigi","群馬県":"Gunma","埼玉県":"Saitama","千葉県":"Chiba","東京都":"Tokyo","神奈川県":"Kanagawa","新潟県":"Niigata","富山県":"Toyama","石川県":"Ishikawa","福井県":"Fukui","山梨県":"Yamanashi","長野県":"Nagano","岐阜県":"Gifu","静岡県":"Shizuoka","愛知県":"Aichi","三重県":"Mie","滋賀県":"Shiga","京都府":"Kyoto","大阪府":"Osaka","兵庫県":"Hyogo","奈良県":"Nara","和歌山県":"Wakayama","鳥取県":"Tottori","島根県":"Shimane","岡山県":"Okayama","広島県":"Hiroshima","山口県":"Yamaguchi","徳島県":"Tokushima","香川県":"Kagawa","愛媛県":"Ehime","高知県":"Kochi","福岡県":"Fukuoka","佐賀県":"Saga","長崎県":"Nagasaki","熊本県":"Kumamoto","大分県":"Oita","宮崎県":"Miyazaki","鹿児島県":"Kagoshima","沖縄県":"Okinawa","日本":"Japan"};
+const CITY_EN={"札幌市":"Sapporo","函館市":"Hakodate","旭川市":"Asahikawa","青森市":"Aomori","盛岡市":"Morioka","仙台市":"Sendai","秋田市":"Akita","山形市":"Yamagata","福島市":"Fukushima","水戸市":"Mito","宇都宮市":"Utsunomiya","前橋市":"Maebashi","さいたま市":"Saitama","川口市":"Kawaguchi","千葉市":"Chiba","船橋市":"Funabashi","松戸市":"Matsudo","市川市":"Ichikawa","八王子市":"Hachioji","立川市":"Tachikawa","武蔵野市":"Musashino","三鷹市":"Mitaka","府中市":"Fuchu","調布市":"Chofu","町田市":"Machida","小金井市":"Koganei","小平市":"Kodaira","日野市":"Hino","東村山市":"Higashimurayama","国分寺市":"Kokubunji","国立市":"Kunitachi","福生市":"Fussa","狛江市":"Komae","東大和市":"Higashiyamato","清瀬市":"Kiyose","東久留米市":"Higashikurume","武蔵村山市":"Musashimurayama","多摩市":"Tama","稲城市":"Inagi","羽村市":"Hamura","あきる野市":"Akiruno","西東京市":"Nishitokyo","横浜市":"Yokohama","川崎市":"Kawasaki","相模原市":"Sagamihara","横須賀市":"Yokosuka","平塚市":"Hiratsuka","鎌倉市":"Kamakura","藤沢市":"Fujisawa","小田原市":"Odawara","茅ヶ崎市":"Chigasaki","逗子市":"Zushi","三浦市":"Miura","秦野市":"Hadano","厚木市":"Atsugi","大和市":"Yamato","伊勢原市":"Isehara","海老名市":"Ebina","座間市":"Zama City","南足柄市":"Minamiashigara","綾瀬市":"Ayase","葉山町":"Hayama","寒川町":"Samukawa","大磯町":"Oiso","二宮町":"Ninomiya","中井町":"Nakai","大井町":"Oi","松田町":"Matsuda","山北町":"Yamakita","開成町":"Kaisei","箱根町":"Hakone","真鶴町":"Manazuru","湯河原町":"Yugawara","愛川町":"Aikawa","清川村":"Kiyokawa","新潟市":"Niigata","富山市":"Toyama","金沢市":"Kanazawa","福井市":"Fukui","甲府市":"Kofu","長野市":"Nagano","岐阜市":"Gifu","静岡市":"Shizuoka","浜松市":"Hamamatsu","名古屋市":"Nagoya","豊橋市":"Toyohashi","岡崎市":"Okazaki","一宮市":"Ichinomiya","豊田市":"Toyota","津市":"Tsu","大津市":"Otsu","京都市":"Kyoto","大阪市":"Osaka","堺市":"Sakai","東大阪市":"Higashiosaka","神戸市":"Kobe","姫路市":"Himeji","尼崎市":"Amagasaki","西宮市":"Nishinomiya","奈良市":"Nara","和歌山市":"Wakayama","鳥取市":"Tottori","松江市":"Matsue","岡山市":"Okayama","倉敷市":"Kurashiki","広島市":"Hiroshima","福山市":"Fukuyama","山口市":"Yamaguchi","徳島市":"Tokushima","高松市":"Takamatsu","松山市":"Matsuyama","高知市":"Kochi","福岡市":"Fukuoka","北九州市":"Kitakyushu","佐賀市":"Saga","長崎市":"Nagasaki","熊本市":"Kumamoto","大分市":"Oita","宮崎市":"Miyazaki","鹿児島市":"Kagoshima","那覇市":"Naha","選んだ場所":"Chosen place","世界":"World"};
+const WARD_EN={"中央区":"Chuo Ward","北区":"Kita Ward","東区":"Higashi Ward","西区":"Nishi Ward","南区":"Minami Ward","緑区":"Midori Ward","青葉区":"Aoba Ward","泉区":"Izumi Ward","桜区":"Sakura Ward","浦和区":"Urawa Ward","大宮区":"Omiya Ward","見沼区":"Minuma Ward","岩槻区":"Iwatsuki Ward","花見川区":"Hanamigawa Ward","稲毛区":"Inage Ward","若葉区":"Wakaba Ward","美浜区":"Mihama Ward","鶴見区":"Tsurumi Ward","神奈川区":"Kanagawa Ward","保土ケ谷区":"Hodogaya Ward","磯子区":"Isogo Ward","金沢区":"Kanazawa Ward","港北区":"Kohoku Ward","戸塚区":"Totsuka Ward","港南区":"Konan Ward","旭区":"Asahi Ward","瀬谷区":"Seya Ward","栄区":"Sakae Ward","都筑区":"Tsuzuki Ward","川崎区":"Kawasaki Ward","幸区":"Saiwai Ward","中原区":"Nakahara Ward","高津区":"Takatsu Ward","多摩区":"Tama Ward","宮前区":"Miyamae Ward","麻生区":"Asao Ward","千代田区":"Chiyoda Ward","港区":"Minato Ward","新宿区":"Shinjuku Ward","文京区":"Bunkyo Ward","台東区":"Taito Ward","墨田区":"Sumida Ward","江東区":"Koto Ward","品川区":"Shinagawa Ward","目黒区":"Meguro Ward","大田区":"Ota Ward","世田谷区":"Setagaya Ward","渋谷区":"Shibuya Ward","中野区":"Nakano Ward","杉並区":"Suginami Ward","豊島区":"Toshima Ward","荒川区":"Arakawa Ward","板橋区":"Itabashi Ward","練馬区":"Nerima Ward","足立区":"Adachi Ward","葛飾区":"Katsushika Ward","江戸川区":"Edogawa Ward"};
+const hasJa=s=>/[\u3040-\u30ff\u3400-\u9fff]/.test(String(s||""));
+let enPlaceCache={}; try{enPlaceCache=JSON.parse(localStorage.getItem("yasai-place-en-v1")||"{}")}catch(e){}
+const enPlaceFailed=new Set(); let enPlaceBusy=false;
+function dispPref(pref){pref=String(pref||""); if(boardLang!=="en"||!hasJa(pref))return pref; return PREF_EN[pref]||""}
+function dispWard(w){w=String(w||""); if(boardLang!=="en"||!hasJa(w))return w; return WARD_EN[w]||"Ward"}
+function dispCity(city,pref){
+ city=String(city||""); pref=String(pref||"");
+ if(boardLang!=="en"||!city||!hasJa(city))return city;
+ if(CITY_EN[city])return CITY_EN[city];
+ const cached=enPlaceCache[pref+"|"+city]; if(cached)return cached;
+ for(const base of Object.keys(WARDS)){if(city.startsWith(base)&&city.length>base.length){const ward=city.slice(base.length); const be=CITY_EN[base]||dispPref(pref); return WARD_EN[ward]?`${WARD_EN[ward]}, ${be}`:be}}
+ if(WARD_EN[city])return WARD_EN[city];
+ const pe=dispPref(pref); return pe?pe+" area":"Japan";
+}
+function dispPlace(p){
+ if(!p)return "";
+ const city=String(p.city||""),pref=String(p.prefecture||"");
+ if(boardLang!=="en")return (pref+" "+city).trim();
+ const ce=dispCity(city,pref),pe=dispPref(pref)||(!hasJa(pref)?pref:"");
+ if(!ce)return pe; if(!pe||pe===ce)return ce;
+ return ce+", "+pe;
+}
+function needsEnPlace(x){return boardLang==="en"&&x&&hasJa(x.city)&&!CITY_EN[x.city]&&!enPlaceCache[String(x.prefecture||"")+"|"+x.city]&&!enPlaceFailed.has(String(x.prefecture||"")+"|"+x.city)&&typeof x.lat==="number"&&typeof x.lng==="number"}
+async function resolveEnPlaces(rows){
+ if(enPlaceBusy||boardLang!=="en")return;
+ const todo=[]; const seen=new Set();
+ for(const x of rows||[]){if(!needsEnPlace(x))continue; const k=String(x.prefecture||"")+"|"+x.city; if(seen.has(k))continue; seen.add(k); todo.push(x)}
+ if(!todo.length)return;
+ enPlaceBusy=true; let changed=false;
+ for(const x of todo.slice(0,10)){
+  const k=String(x.prefecture||"")+"|"+x.city;
+  try{
+   const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${x.lat}&lon=${x.lng}&zoom=10&accept-language=en`);
+   if(!r.ok)throw new Error("geo");
+   const j=await r.json(); const a=j.address||{};
+   const name=a.city||a.town||a.village||a.municipality||a.county||a.state_district||"";
+   if(name&&!hasJa(name)){enPlaceCache[k]=name; changed=true}else enPlaceFailed.add(k);
+  }catch(e){enPlaceFailed.add(k)}
+  await new Promise(res=>setTimeout(res,1100));
+ }
+ enPlaceBusy=false;
+ if(changed){try{localStorage.setItem("yasai-place-en-v1",JSON.stringify(enPlaceCache))}catch(e){} refreshPlaceOptions(); load()}
+}
+function refreshPlaceOptions(){
+ const pref=$("placePref").value,city=$("placeCity").value,ward=$("placeWard")?$("placeWard").value:"";
+ $("placePref").innerHTML="";
+ for(const pr of PREFS){const o=document.createElement("option");o.value=pr;o.textContent=dispPref(pr)||pr;$("placePref").append(o)}
+ if(pref)$("placePref").value=pref;
+ syncCities(city,ward);
+}
 const PREFS=[...new Set(PLACES.map(p=>p.prefecture))];
-for(const pr of PREFS){const o=document.createElement("option");o.value=pr;o.textContent=pr;$("placePref").append(o)}
+for(const pr of PREFS){const o=document.createElement("option");o.value=pr;o.textContent=dispPref(pr)||pr;$("placePref").append(o)}
 function syncCities(keepCity,keepWard){
  const pref=$("placePref").value;
  $("placeCity").innerHTML="";
- for(const p of PLACES.filter(x=>x.prefecture===pref)){const o=document.createElement("option");o.value=p.city;o.textContent=p.city;$("placeCity").append(o)}
+ for(const p of PLACES.filter(x=>x.prefecture===pref)){const o=document.createElement("option");o.value=p.city;o.textContent=boardLang==="en"&&!CITY_EN[p.city]&&!enPlaceCache[p.prefecture+"|"+p.city]?dispCity(p.city,p.prefecture)+" ("+p.city+")":dispCity(p.city,p.prefecture);$("placeCity").append(o)}
  if(keepCity&&PLACES.some(x=>x.prefecture===pref&&x.city===keepCity))$("placeCity").value=keepCity;
  syncWards(keepWard||"");
 }
@@ -2048,7 +2106,7 @@ function syncWards(keepWard){
  $("wardRow").classList.toggle("hidden",!wards.length);
  const sel=$("placeWard"); sel.innerHTML="";
  const o0=document.createElement("option");o0.value="";o0.textContent=boardLang==="en"?"(Whole city)":"（市全体）";sel.append(o0);
- for(const w of wards){const o=document.createElement("option");o.value=w.name;o.textContent=w.name;sel.append(o)}
+ for(const w of wards){const o=document.createElement("option");o.value=w.name;o.textContent=dispWard(w.name);sel.append(o)}
  if(keepWard&&wards.some(w=>w.name===keepWard))sel.value=keepWard;
 }
 (function initPlace(){
@@ -2075,7 +2133,7 @@ let areaMap=null,areaMarker=null,areaCircle=null,harvestLayer=null;
 function zoomFor(r){return r<=1?13:r<=3?12:r<=5?11:r<=10?10:r<=20?9:r<=50?8:r<=100?7:r<=500?5:r<=1000?4:3}
 function updateMap(){
  const p=place(),r=radius();
- $("mapNote").textContent=wt().mapNote(r,p.city);
+ $("mapNote").textContent=wt().mapNote(r,dispCity(p.city,p.prefecture));
  if(typeof L==="undefined")return;
  try{
   if(!areaMap){
@@ -2090,12 +2148,12 @@ function updateMap(){
     if(areaMap.hasLayer(areaCircle))areaMap.removeLayer(areaCircle);
     if(customPlace){
      if(!areaMap.hasLayer(areaMarker))areaMarker.addTo(areaMap);
-     areaMarker.setLatLng([customPlace.lat,customPlace.lng]).bindPopup(customPlace.city);
+     areaMarker.setLatLng([customPlace.lat,customPlace.lng]).bindPopup(dispCity(customPlace.city,customPlace.prefecture));
     }else if(areaMap.hasLayer(areaMarker))areaMap.removeLayer(areaMarker);
     if(customPlace)areaMap.setView([customPlace.lat,customPlace.lng],3); else areaMap.setView([p.lat,p.lng],2);
    }else if(customPlace){
     if(!areaMap.hasLayer(areaMarker))areaMarker.addTo(areaMap);
-    areaMarker.setLatLng([customPlace.lat,customPlace.lng]).bindPopup(customPlace.city);
+    areaMarker.setLatLng([customPlace.lat,customPlace.lng]).bindPopup(dispCity(customPlace.city,customPlace.prefecture));
     if(!areaMap.hasLayer(areaCircle))areaCircle.addTo(areaMap);
     areaCircle.setLatLng([customPlace.lat,customPlace.lng]); areaCircle.setRadius(r*1000);
     areaMap.setView([customPlace.lat,customPlace.lng],zoomFor(r));
@@ -2106,7 +2164,7 @@ function updateMap(){
    }
   }else{
    if(!areaMap.hasLayer(areaMarker))areaMarker.addTo(areaMap);
-   areaMarker.setLatLng([p.lat,p.lng]).bindPopup(`${p.prefecture}${p.city}`);
+   areaMarker.setLatLng([p.lat,p.lng]).bindPopup(dispPlace(p));
    if(r>=10000){
     if(areaMap.hasLayer(areaCircle))areaMap.removeLayer(areaCircle);
     areaMap.setView([p.lat,p.lng],5);
@@ -2124,12 +2182,12 @@ function fmtDate(s){const d=new Date(s);const hh=String(d.getHours()).padStart(2
 async function api(path,options={}){const r=await fetch(path,{headers:{"content-type":"application/json"},...options});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||"通信に失敗しました");return data}
 async function load(){
  const p=place(),r=radius();
- $("radiusText").innerHTML=wt().radiusInfo(r,esc(p.city));
+ $("radiusText").innerHTML=wt().radiusInfo(r,esc(dispCity(p.city,p.prefecture)));
 
- $("boardSummary").textContent=bt().summary(p.city,r);
+ $("boardSummary").textContent=bt().summary(dispCity(p.city,p.prefecture),r);
  if(!$("boardPage").classList.contains("hidden"))updateBoardMap();
- $("openBoardSub").textContent=wt().boardSub(r,p.city);
- $("boardRegion").textContent=customPlace?(p.prefecture?p.prefecture+" "+p.city:p.city):worldMode?(boardLang==="en"?"World":"世界"):`${p.prefecture} ${p.city}`;
+ $("openBoardSub").textContent=wt().boardSub(r,dispCity(p.city,p.prefecture));
+ $("boardRegion").textContent=customPlace?dispPlace(p):worldMode?(boardLang==="en"?"World":"世界"):dispPlace(p);
  updateMap();
  state=await api(`/api/state?lat=${p.lat}&lng=${p.lng}&radius=${r}&year=${viewYear}`);
  const yl=$("yearLabel"); if(yl)yl.textContent=viewYear;
@@ -2139,6 +2197,7 @@ async function load(){
    if(top&&CROPS.includes(top.split("|")[2]))setCombo(top);
  }
  render();
+ resolveEnPlaces([p,...(state.harvest||[]),...(state.posts||[]),...(state.pins||[])]);
 }
 function counts(crop,seasonName){
  const rows=state.harvest.filter(x=>x.crop===crop&&x.season===seasonName);
@@ -2228,7 +2287,7 @@ function render(){
  $("seasonSummary").innerHTML=pieHtml(crop,selSeason,seasonLong(selSeason));
  initMiniMaps();
  $("emptyNotice").classList.toggle("hidden",state.harvest.length>=5);
- const pp=place(); $("postRegion").textContent=`${pp.prefecture} ${pp.city}`;
+ const pp=place(); $("postRegion").textContent=dispPlace(pp);
  ensurePending();
  renderCropList();
  const recent=state.posts.filter(p=>p.animal&&(Date.now()-new Date(p.created_at))<30*864e5);
@@ -2271,7 +2330,7 @@ function renderHarvestPins(crop){
    const sel=selMap.get(x.device_id),disp=sel||x,num=Number(x.pin_no)||i+1,sz=sel?(num<10?26:num<100?30:36):(num<10?20:num<100?24:28);
    const icon=L.divIcon({className:"",html:`<div class="pinnum" style="background:${sel?colors[disp.result]||"#999999":"#b9c4b2"}">${num}</div>`,iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]});
    L.marker(pts[i],{icon})
-    .on("click",()=>{const d=$("pinDetail");d.innerHTML=`<button type="button" aria-label="閉じる" onclick="document.getElementById('pinDetail').classList.add('hidden')" style="position:absolute;top:2px;right:6px;background:none;border:none;color:#222;font-size:34px;font-weight:800;line-height:1;padding:4px 12px">×</button><div style="font-size:22px;font-weight:800;color:#47703a">${thanksFor(x)}</div><strong>${boardLang==="en"?"Pin No. "+num:"投稿順 "+num+"番目"}</strong><br>${disp.nickname?`<strong>${esc(disp.nickname)}</strong><br>`:""}${sel?`${esc(disp.crop)}・${seasonWord(disp.season)}<br><strong>${labels[disp.result]||""}</strong>`:boardLang==="en"?`Not growing the selected vegetable<br><strong>Their posts</strong><div style="max-height:110px;overflow-y:auto">${(x.posts||[]).slice().sort((a,b)=>boardLang==="en"?cropName(a.crop).localeCompare(cropName(b.crop)):CROPS.indexOf(a.crop)-CROPS.indexOf(b.crop)).map(q=>`${esc(cropName(q.crop))}・${q.year}・${seasonWord(q.season)}・${labels[q.result]||""}`).join("<br>")}`:`選択した野菜は栽培していません<br><strong>この人の投稿</strong><div style="max-height:110px;overflow-y:auto">${(x.posts||[]).slice().sort((a,b)=>boardLang==="en"?cropName(a.crop).localeCompare(cropName(b.crop)):CROPS.indexOf(a.crop)-CROPS.indexOf(b.crop)).map(q=>`${esc(cropName(q.crop))}・${q.year}年・${seasonWord(q.season)}・${labels[q.result]||""}`).join("<br>")}</div>`}<br>${esc(disp.city||"")}・${fmtDate(disp.updated_at||disp.created_at)}`;d.classList.remove("hidden");d.scrollIntoView({behavior:"smooth",block:"nearest"})})
+    .on("click",()=>{const d=$("pinDetail");d.innerHTML=`<button type="button" aria-label="閉じる" onclick="document.getElementById('pinDetail').classList.add('hidden')" style="position:absolute;top:2px;right:6px;background:none;border:none;color:#222;font-size:34px;font-weight:800;line-height:1;padding:4px 12px">×</button><div style="font-size:22px;font-weight:800;color:#47703a">${thanksFor(x)}</div><strong>${boardLang==="en"?"Pin No. "+num:"投稿順 "+num+"番目"}</strong><br>${disp.nickname?`<strong>${esc(disp.nickname)}</strong><br>`:""}${sel?`${esc(cropName(disp.crop))}・${seasonWord(disp.season)}<br><strong>${labels[disp.result]||""}</strong>`:boardLang==="en"?`Not growing the selected vegetable<br><strong>Their posts</strong><div style="max-height:110px;overflow-y:auto">${(x.posts||[]).slice().sort((a,b)=>boardLang==="en"?cropName(a.crop).localeCompare(cropName(b.crop)):CROPS.indexOf(a.crop)-CROPS.indexOf(b.crop)).map(q=>`${esc(cropName(q.crop))}・${q.year}・${seasonWord(q.season)}・${labels[q.result]||""}`).join("<br>")}`:`選択した野菜は栽培していません<br><strong>この人の投稿</strong><div style="max-height:110px;overflow-y:auto">${(x.posts||[]).slice().sort((a,b)=>boardLang==="en"?cropName(a.crop).localeCompare(cropName(b.crop)):CROPS.indexOf(a.crop)-CROPS.indexOf(b.crop)).map(q=>`${esc(cropName(q.crop))}・${q.year}年・${seasonWord(q.season)}・${labels[q.result]||""}`).join("<br>")}</div>`}<br>${esc(dispCity(disp.city,disp.prefecture))}・${fmtDate(disp.updated_at||disp.created_at)}`;d.classList.remove("hidden");d.scrollIntoView({behavior:"smooth",block:"nearest"})})
     .addTo(harvestLayer);
   });
  }catch(e){/* pins are optional */}
@@ -2279,7 +2338,7 @@ function renderHarvestPins(crop){
 function renderExtras(crop){
  const rows=state.harvest.filter(x=>x.crop===crop&&x.season===selCombo().season).slice(0,10);
  const rn={good:resName("good"),normal:resName("normal"),bad:resName("bad")};
- $("recentReports").innerHTML=rows.length?`<h3>${wt().recentTitle}</h3>`+rows.map(x=>`<p class="small">${esc(x.city||"")}・${seasonWord(x.season)}・${rn[x.result]||""}・${fmtDate(x.updated_at||x.created_at)}</p>`).join(""):"";
+ $("recentReports").innerHTML=rows.length?`<h3>${wt().recentTitle}</h3>`+rows.map(x=>`<p class="small">${esc(dispCity(x.city,x.prefecture))}・${seasonWord(x.season)}・${rn[x.result]||""}・${fmtDate(x.updated_at||x.created_at)}</p>`).join(""):"";
  const seen=Number(localStorage.getItem("yasai-comments-seen")||0);
  const myPostIds=new Set(state.posts.filter(p=>p.device_id===deviceId).map(p=>String(p.id)));
  const fresh=state.comments.filter(c=>myPostIds.has(String(c.post_id))&&c.device_id!==deviceId&&new Date(c.created_at).getTime()>seen);
@@ -2385,10 +2444,10 @@ function postHtml(p){
  const comments=state.comments.filter(c=>String(c.post_id)===String(p.id));
  const title=p.animal?`<strong>${esc(bt().animalTitle(animalLabel(p)))}</strong><br>`:"";
  return `<article class="post ${p.animal?p.animal+"post":""}" id="post-${p.id}">
-  <div class="meta">${esc(p.nickname||bt().noName)}${bt().san}・${esc(p.city||"")}・${fmtDate(p.created_at)}</div>
+  <div class="meta">${esc(p.nickname||bt().noName)}${bt().san}・${esc(dispCity(p.city,p.prefecture))}・${fmtDate(p.created_at)}</div>
   <p style="font-size:22px;font-weight:700;line-height:1.5">${title}${esc(p.body).replace(/\n/g,"<br>")}</p>
   ${p.photo_url?`<img src="${esc(p.photo_url)}" alt="投稿写真">`:""}
-  <div>${comments.map(c=>`<div class="comment"><div class="meta">${esc(c.nickname||bt().noName)}${bt().san}・${esc(c.city||"")}・${fmtDate(c.created_at)}</div><p>${esc(c.body).replace(/\n/g,"<br>")}</p>${c.photo_url?`<img src="${esc(c.photo_url)}" alt="コメント写真">`:""}</div>`).join("")}</div>
+  <div>${comments.map(c=>`<div class="comment"><div class="meta">${esc(c.nickname||bt().noName)}${bt().san}・${esc(dispCity(c.city,c.prefecture))}・${fmtDate(c.created_at)}</div><p>${esc(c.body).replace(/\n/g,"<br>")}</p>${c.photo_url?`<img src="${esc(c.photo_url)}" alt="コメント写真">`:""}</div>`).join("")}</div>
   <label>${bt().nick}<input id="comment-nick-${p.id}" maxlength="10" value="${esc(localStorage.getItem("yasai-nickname")||"")}" placeholder="${bt().nickPh}"></label>
   <label>${bt().comments(comments.length)}<textarea id="comment-${p.id}" rows="2" maxlength="60" placeholder="${bt().commentPh}"></textarea></label>
   <button type="button" data-comment-submit="${p.id}">${bt().commentBtn}</button>
@@ -2396,7 +2455,7 @@ function postHtml(p){
 }
 function pinIcon(color){return L.divIcon({className:"",html:`<div style="width:22px;height:22px;border-radius:50% 50% 50% 0;background:${color};border:2px solid #fff;box-shadow:0 1px 4px #0006;transform:rotate(-45deg)"></div>`,iconSize:[22,22],iconAnchor:[11,20]})}
 let boardMap=null, boardPinLayer=null, boardMeMarker=null, boardCircle=null;
-function syncBoardControls(){const br=$("boardRadius"); if(br){br.value=$("radius").value; const bt2=$("boardRadiusText"); if(bt2)bt2.innerHTML=bt().radius(place().city,radius())}}
+function syncBoardControls(){const br=$("boardRadius"); if(br){br.value=$("radius").value; const bt2=$("boardRadiusText"); if(bt2)bt2.innerHTML=bt().radius(dispCity(place().city,place().prefecture),radius())}}
 $("boardRadius").oninput=()=>{$("radius").value=$("boardRadius").value;syncBoardControls();load()};
 $("boardGeoBtn").onclick=()=>{const bl=$("boardCustomLabel"); if(!navigator.geolocation){if(bl)bl.textContent=wt().geoNo;return} if(bl)bl.textContent=wt().geoLocating; navigator.geolocation.getCurrentPosition(pos=>{setCustomPlace(pos.coords.latitude,pos.coords.longitude)},err=>{if(bl)bl.textContent=(err&&err.code===1)?wt().geoDenied:wt().geoErr},{timeout:15000,maximumAge:60000})};
 function updateBoardMap(){
@@ -2411,13 +2470,13 @@ function updateBoardMap(){
    boardMap.on("click",e=>{setCustomPlace(e.latlng.lat,e.latlng.lng)});
   }
   if(r>=20000){if(customPlace)boardMap.setView([customPlace.lat,customPlace.lng],3); else boardMap.setView([p.lat,p.lng],2)} else boardMap.setView([p.lat,p.lng],zoomFor(r));
-  const bl=$("boardCustomLabel"); if(bl)bl.textContent=customPlace?wt().placeNow((customPlace.prefecture?customPlace.prefecture+" ":"")+customPlace.city):"";
+  const bl=$("boardCustomLabel"); if(bl)bl.textContent=customPlace?wt().placeNow(dispPlace(customPlace)):"";
   setTimeout(()=>{try{boardMap.invalidateSize()}catch(e){}},100);
   boardPinLayer.clearLayers();
   if(boardCircle){boardMap.removeLayer(boardCircle);boardCircle=null}
   if(r<10000)boardCircle=L.circle([p.lat,p.lng],{radius:r*1000,color:"#47703a",weight:3,fillColor:"#6f9e57",fillOpacity:.18}).addTo(boardMap);
   if(boardMeMarker){boardMap.removeLayer(boardMeMarker);boardMeMarker=null}
-  if(customPlace){boardMeMarker=L.marker([customPlace.lat,customPlace.lng]).addTo(boardMap).bindPopup(esc(customPlace.city))}
+  if(customPlace){boardMeMarker=L.marker([customPlace.lat,customPlace.lng]).addTo(boardMap).bindPopup(esc(dispCity(customPlace.city,customPlace.prefecture)))}
   const spots={};
   for(const post of state.posts){
    if(post.lat==null||post.lng==null)continue;
@@ -2427,7 +2486,7 @@ function updateBoardMap(){
    const animal=animalNameOf(post);
    const title=animal?`<strong>${esc(bt().animalTitle(animal))}</strong><br>`:"";
    const photo=post.photo_url?`<img src="${esc(post.photo_url)}" style="max-width:180px;border-radius:8px;margin-top:6px">`:"";
-   const html=`<div style="font-size:15px;max-width:200px"><strong>${esc(post.nickname||bt().noName)}</strong>${bt().san}・${esc(post.city||"")}<br>${title}${esc(post.body)}${photo}<br><button type="button" data-pin-comment="${post.id}" style="font:inherit;font-weight:700;border:0;border-radius:10px;padding:8px 12px;background:#47703a;color:#fff;cursor:pointer;margin-top:6px">${esc(bt().popupBtn)}</button></div>`;
+   const html=`<div style="font-size:15px;max-width:200px"><strong>${esc(post.nickname||bt().noName)}</strong>${bt().san}・${esc(dispCity(post.city,post.prefecture))}<br>${title}${esc(post.body)}${photo}<br><button type="button" data-pin-comment="${post.id}" style="font:inherit;font-weight:700;border:0;border-radius:10px;padding:8px 12px;background:#47703a;color:#fff;cursor:pointer;margin-top:6px">${esc(bt().popupBtn)}</button></div>`;
    L.marker([la,ln],{icon:pinIcon(post.animal?"#d84f35":"#3d7a33")}).addTo(boardPinLayer).bindPopup(html);
   }
   setTimeout(()=>{try{boardMap.invalidateSize()}catch(e){}},80);
@@ -2545,7 +2604,7 @@ function seasonWord(s){return boardLang==="en"?(s==="spring"?"Spring planting":"
 function seasonLong(s){return boardLang==="en"?(s==="spring"?"Spring planting":"Autumn planting"):(s==="spring"?"春植え":"秋植え")}
 const WT={
 ja:{docTitle:"今年の野菜はどうだった？（世界版）",heroTitle:"今年の野菜はどうだった？",heroTag1:"じゃがいもの栽培に失敗した！ご近所はどうだったの？天気のせい？育て方？",heroTag2:"ご近所から世界まで豊作・不作の情報を確認できます。あなたの投稿を日本だけではなく世界中の人々が必要としています。",aboutBtn:"このサイトについて",aboutTitle:"このサイトについて",aboutBody:"<p>運営：座間こまめ（神奈川県座間市で家庭菜園をしています）</p><p>2026年、じゃがいもの栽培に失敗しました。「天気のせい？育て方？ご近所はどうだったの？」と思ったのが、このサイトを作ったきっかけです。</p><p>会社ではなく、個人が趣味で運営しています。登録はいりません。投稿されるのは地域と結果だけで、住所や本名は出ません。ピンの位置も、地域のおおよその場所です。</p><p>ご近所から世界まで、豊作や不作の情報を分かち合うことで、心身のみならず収穫も豊かになり、世界が平和へと近づく一歩と信じています。</p><p>ご意見や投稿の削除のご相談は、畑のおしゃべり広場へどうぞ。</p>",toJapan:"日本版はこちら →",areaTitle:"ご近所の豊作・不作の情報<br><span style='font-size:17px'>（下記のスライダーでエリアを選択可能）</span>",mapLegend:"作況マップ：選んだ野菜の報告がピンで表示されます。<span style=\"color:#4c9a3f\">●</span>豊作 <span style=\"color:#c9a227\">●</span>平年並 <span style=\"color:#d84f35\">●</span>不作<br>（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）<br>ピンの番号と点線は、投稿した順番です。",mapTapHintW:"地図をクリック（タップ）して、あなたの地域を決めるか又は下記の「現在地を使う」をクリックしてください。",geoBtn:"現在地を使う",comboL:"見たい野菜を選んでください",dispSeasonNote:"春・秋は、あなたの地域の季節です。",yourArea:"あなたの地域",prefL:"都道府県",cityL:"市区町村",wardL:"区（大きな市だけ）",seasonInfo:y=>`${y}年<br>豊作・不作の情報の詳細`,emptyTitle:"この地域は、まだ情報が少ないです",emptyBody:"あなたの畑はどうでしたか？ ボタンを押すだけで投稿できます。登録はいりません。あなたの1件が、近所の人の目安になります。",gotoPost:"自分の野菜のできばえを投稿する",mapNote:(r,city)=>r>=20000?"世界を表示しています。":r>=10000?"広い範囲を表示しています。":`${city}を中心に、半径${r}kmの丸を表示しています。`,radiusInfo:(r,city)=>r>=20000?"全世界の情報":r>=10000?"全国の情報":`${city}から${r}km以内の情報`,areaSum:(r,p)=>r>=20000?"（全世界）":r>=10000?"（全国）":`（${p.prefecture}${p.city}・半径${r}km）`,boardSub:(r,city)=>r>=20000?"世界のつぶやきが見られます":r>=10000?"全国のつぶやきが見られます":`${city}から半径${r}キロの近所のつぶやきが見られます`,pieNoData:"まだ情報がありません",verdictTie:"この地域では、豊作と不作が半々くらいです",verdictMany:w=>`この地域では、${w}の情報が多いです`,noInfo:"まだ情報がありません",scRadius:r=>r>=20000?"世界":r>=10000?"全国":"半径"+r+"km",cardTitle:(y,label)=>`${y}年・${label}`,recentTitle:"近所の報告（新しい順）",noPosts:"まだ投稿がありません。最初のつぶやきをどうぞ。",commentNotice:n=>`あなたの投稿に、新しいコメントが${n}件あります。`,seenBtn:"見た（お知らせを消す）",boarBtn:"動物の情報を見る",alertHtml:(a,rr,n)=>{const nm=a==="bear"?"クマ":"イノシシ";return `⚠ 近くで${nm}の${a==="bear"?"目撃":"出没・被害"}情報があります<br><span style="font-weight:400">${rr>=20000?"世界":rr>=10000?"全国":`半径${rr}キロ以内`}で、30日以内に${n}件の報告があります。畑に出る前に、クマ・イノシシの情報がないか確かめてください。</span>`},postFormTitle:"あなたの野菜はどうだった？",postFormIntro:"作った野菜は、<strong>全部まとめて</strong>選べます。作っていない野菜は、そのままで大丈夫です。",postYearL:"植えた年",postSeasonL:"植えた時期",springBtn:"春に植えた",autumnBtn:"秋に植えた",postRegionL:"投稿される地域：",postRegionNote:"地域は上の「ご近所の豊作・不作の情報」で、都道府県と市区町村を選べます。",nickL:"ニックネーム（任意）",nickPh:"例：座間こまめ",cropPickL:"野菜ごとに、できばえを選んでください",formNote:"投稿されるのは地域と結果だけです。住所や本名は出ません。ニックネームを書くと、地図のピンに表示されます。同じボタンをもう一度押すと、取り消せます。同じ野菜・同じ季節の投稿は、この端末からは1件だけです。あとから投稿し直すと、前の投稿が新しい内容に変わります。選ばなかった野菜は、前の投稿が消えます。",bulkBtn:n=>n?`選んだ${n}件をまとめて投稿する`:"野菜を選んでください",deleteAll:"前の投稿をすべて消す",needSelect:"まず野菜のできばえを選んでください。",postingBtn:"投稿しています…",postingTitle:"投稿中です",postingWait:"そのままお待ちください。",postedTitle:"✓ 投稿が完了しました",postedDetail:(total,overwrites,removed)=>total?`ありがとうございます。${total}件の結果を、近所の様子に反映しました${overwrites?`（うち${overwrites}件は、前の投稿を新しい内容に直しました）`:""}${removed?`（選ばなかった${removed}件は、前の投稿を消しました）`:""}`:"前の投稿をすべて消しました",postFail:"投稿できませんでした。少し待って、もう一度押してください。",openDiagT:"天気と育て方の診断",openDiagSub:"その時期の天気と、あなたの育て方を比べて調べます",openDiagOpen:"診断を開く →",openBoardT:"畑のおしゃべり広場",openBoardOpen:"掲示板を開く →",openInviteT:"近所の人を誘う",openInviteSub:"使う人が増えるほど、近所の豊作・不作の状況がわかります",openInviteOpen:"誘うページを開く →",yearBtn:y=>y+"年",placeNow:name=>`今の場所：${name}（地図で選んだ場所）`,geoNo:"この機械では現在地が使えません。地図をタップして選んでください。",geoErr:"現在地が取れませんでした。地図をタップして選んでください。",geoLocating:"現在地を探しています…",geoDenied:"位置情報が許可されていません。ブラウザの設定でこのサイトの位置情報を許可するか、地図をタップして選んでください。",bearCame:"クマがいた",boarCame:"イノシシが出た",postWord:"つぶやき",whatsNew:(n,city,label)=>`新しいお知らせが${n}件あります<br><span style="font-weight:400;font-size:16px">掲示板（${city}）：${label}<br>見てみる →</span>`},
-en:{docTitle:"How Did Your Vegetables Do This Year? (World Edition)",heroTitle:"How did your vegetables do this year?",heroTag1:"My potato crop failed! How did the neighbours do? Was it the weather? Or how I grew them?",heroTag2:"See good and poor harvests from your neighbourhood to the whole world. People not only in your neighbourhood, but all over the world, need your post.",aboutBtn:"About this site",aboutTitle:"About this site",aboutBody:"<p>Run by: Zama Komame, a home gardener in Zama City, Kanagawa, Japan.</p><p>In 2026, my potato crop failed. I wondered: was it the weather, or how I grew them? And how did the neighbours do? That is how this site began.</p><p>This is a personal hobby site, not a company. No registration is needed. Posts show only the area and the result — never your address or real name. Pin positions are approximate.</p><p>I believe that sharing good and poor harvests, from the neighbourhood to the whole world, enriches body, mind and harvest alike, and is one step toward a more peaceful world.</p><p>For comments or post-deletion requests, please use the Growers' Chat Board.</p>",toJapan:"Japanese →",areaTitle:"Good and poor harvests in your neighbourhood<br><span style='font-size:17px'>(Use the blue slider to choose the area)</span>",mapLegend:"Reports for the chosen vegetable appear as pins.<br><span style=\"color:#4c9a3f\">●</span>Good <span style=\"color:#c9a227\">●</span>Normal <span style=\"color:#d84f35\">●</span>Poor (Pin positions show the approximate area of the chosen region, not the actual place.)<br>Pin numbers and the dotted line show the order of posting. Tap a pin to see \"thank you\" in that country's language.",mapTapHintW:"Click (tap) the map to choose your area, or use the \"Use my location\" button below.",geoBtn:"Use my location",comboL:"Choose a vegetable to see",dispSeasonNote:"Spring / Autumn in your area.",yourArea:"Your area",prefL:"Prefecture",cityL:"City / Town",wardL:"Ward (big cities only)",seasonInfo:y=>`${y}<br>Details of good and poor harvests`,emptyTitle:"This area still has little information",emptyBody:"How was your field? You can post with just a tap. No sign-up needed. Your one post helps your neighbours.",gotoPost:"Post how my vegetables did",mapNote:(r,city)=>r>=20000?"Showing the whole world.":r>=10000?"Showing a wide area.":`Showing a circle of ${r} km around ${city}.`,radiusInfo:(r,city)=>r>=20000?"The whole world":r>=10000?"Whole country":`Within ${r} km of ${city}`,areaSum:(r,p)=>r>=20000?"(Whole world)":r>=10000?"(Whole country)":`(${p.city} area, ${r} km radius)`,boardSub:(r,city)=>r>=20000?"See posts from all over the world":r>=10000?"See posts from the whole country":`See posts from neighbours within ${r} km of ${city}`,pieNoData:"No data yet",verdictTie:"In this area, good and poor are about half and half",verdictMany:w=>`In this area, most reports are "${w}"`,noInfo:"No information yet",scRadius:r=>r>=20000?"World":r>=10000?"Country":r+" km radius",cardTitle:(y,label)=>`${y} - ${label}`,recentTitle:"Recent reports nearby",noPosts:"No posts yet. Be the first to post.",commentNotice:n=>`Your posts have ${n} new comment(s).`,seenBtn:"Seen (hide this)",boarBtn:"See animal reports",alertHtml:(a,rr,n)=>`⚠ A ${a==="bear"?"bear":"wild boar"} was reported nearby<br><span style="font-weight:400">${n} report(s) in the last 30 days, within ${rr>=20000?"the whole world":rr>=10000?"the whole country":rr+" km"}. Before going to your field, check the animal information.</span>`,postFormTitle:"How did your vegetables do?",postFormIntro:"You can choose <strong>all the vegetables you grew, together</strong>. Leave the ones you did not grow as they are.",postYearL:"Year planted",postSeasonL:"Season planted",springBtn:"Planted in spring",autumnBtn:"Planted in autumn",postRegionL:"Area for your post: ",postRegionNote:"Choose your area in \"Good and poor harvests in your neighbourhood\" above, or tap the map.",nickL:"Nickname (optional)",nickPh:"e.g. Zama gardener",cropPickL:"For each vegetable, choose how it did",formNote:"What is posted is your chosen area, your vegetable results, and an optional nickname. Your address and real name are never made public. If you write a nickname, it appears on the map pin. Tap the same button again to cancel. One post per vegetable per season from this device. Posting again replaces the old post. Vegetables you do not choose lose their old post.",bulkBtn:n=>n?`Post the ${n} selected`:"Choose your vegetables",deleteAll:"Remove all my earlier posts",needSelect:"First, choose how each vegetable did.",postingBtn:"Posting...",postingTitle:"Posting",postingWait:"Please wait a moment.",postedTitle:"✓ Posted",postedDetail:(total,overwrites,removed)=>total?`Thank you. ${total} result(s) are now reflected in your area${overwrites?` (${overwrites} replaced your earlier post)`:""}${removed?` (${removed} earlier post(s) for unchosen vegetables were removed)`:""}`:"All your earlier posts were removed",postFail:"Could not post. Please wait a bit and try again.",openDiagT:"Weather & Care Diagnosis",openDiagSub:"Compare the weather of that season with how you grew it",openDiagOpen:"Open the diagnosis →",openBoardT:"Growers' Chat Board",openBoardOpen:"Open the board →",openInviteT:"Invite your neighbours",openInviteSub:"The more people use it, the clearer the harvest picture nearby",openInviteOpen:"Open the invite page →",yearBtn:y=>String(y),placeNow:name=>`Your place: ${name} (chosen on the map)`,geoNo:"This device cannot use your location. Please tap the map to choose.",geoErr:"Could not get your location. Please tap the map to choose.",geoLocating:"Finding your location...",geoDenied:"Location is not allowed. Please allow location for this site in your browser settings, or tap the map to choose.",bearCame:"A bear was sighted",boarCame:"A wild boar appeared",postWord:"Post",whatsNew:(n,city,label)=>`${n} new update(s)<br><span style="font-weight:400;font-size:16px">Board (${city}): ${label}<br>Have a look →</span>`}
+en:{docTitle:"How Did Your Vegetables Do This Year? (World Edition)",heroTitle:"How did your vegetables do this year?",heroTag1:"My potato crop failed! How did the neighbours do? Was it the weather? Or how I grew them?",heroTag2:"See good and poor harvests from your neighbourhood to the whole world. People not only in your neighbourhood, but all over the world, need your post.",aboutBtn:"About this site",aboutTitle:"About this site",aboutBody:"<p>Run by: Zama Komame, a home gardener in Zama City, Kanagawa, Japan.</p><p>In 2026, my potato crop failed. I wondered: was it the weather, or how I grew them? And how did the neighbours do? That is how this site began.</p><p>This is a personal hobby site, not a company. No registration is needed. Posts show only the area and the result — never your address or real name. Pin positions are approximate.</p><p>I believe that sharing good and poor harvests, from the neighbourhood to the whole world, enriches body, mind and harvest alike, and is one step toward a more peaceful world.</p><p>For comments or post-deletion requests, please use the Growers' Chat Board.</p>",toJapan:"Japanese →",areaTitle:"Good and poor harvests in your neighbourhood<br><span style='font-size:17px'>(Use the blue slider to choose the area)</span>",mapLegend:"Reports for the chosen vegetable appear as pins.<br><span style=\"color:#4c9a3f\">●</span>Good <span style=\"color:#c9a227\">●</span>Normal <span style=\"color:#d84f35\">●</span>Poor (Pin positions show the approximate area of the chosen region, not the actual place.)<br>Pin numbers and the dotted line show the order of posting. Tap a pin to see \"thank you\" in that country's language.",mapTapHintW:"Click (tap) the map to choose your area, or use the \"Use my location\" button below.",geoBtn:"Use my location",comboL:"Choose a vegetable to see",dispSeasonNote:"Spring / Autumn in your area.",yourArea:"Your area",prefL:"Prefecture",cityL:"City / Town",wardL:"Ward (big cities only)",seasonInfo:y=>`${y}<br>Details of good and poor harvests`,emptyTitle:"This area still has little information",emptyBody:"How was your field? You can post with just a tap. No sign-up needed. Your one post helps your neighbours.",gotoPost:"Post how my vegetables did",mapNote:(r,city)=>r>=20000?"Showing the whole world.":r>=10000?"Showing a wide area.":`Showing a circle of ${r} km around ${city}.`,radiusInfo:(r,city)=>r>=20000?"The whole world":r>=10000?"Whole country":`Within ${r} km of ${city}`,areaSum:(r,p)=>r>=20000?"(Whole world)":r>=10000?"(Whole country)":`(${dispCity(p.city,p.prefecture)} area, ${r} km radius)`,boardSub:(r,city)=>r>=20000?"See posts from all over the world":r>=10000?"See posts from the whole country":`See posts from neighbours within ${r} km of ${city}`,pieNoData:"No data yet",verdictTie:"In this area, good and poor are about half and half",verdictMany:w=>`In this area, most reports are "${w}"`,noInfo:"No information yet",scRadius:r=>r>=20000?"World":r>=10000?"Country":r+" km radius",cardTitle:(y,label)=>`${y} - ${label}`,recentTitle:"Recent reports nearby",noPosts:"No posts yet. Be the first to post.",commentNotice:n=>`Your posts have ${n} new comment(s).`,seenBtn:"Seen (hide this)",boarBtn:"See animal reports",alertHtml:(a,rr,n)=>`⚠ A ${a==="bear"?"bear":"wild boar"} was reported nearby<br><span style="font-weight:400">${n} report(s) in the last 30 days, within ${rr>=20000?"the whole world":rr>=10000?"the whole country":rr+" km"}. Before going to your field, check the animal information.</span>`,postFormTitle:"How did your vegetables do?",postFormIntro:"You can choose <strong>all the vegetables you grew, together</strong>. Leave the ones you did not grow as they are.",postYearL:"Year planted",postSeasonL:"Season planted",springBtn:"Planted in spring",autumnBtn:"Planted in autumn",postRegionL:"Area for your post: ",postRegionNote:"Choose your area in \"Good and poor harvests in your neighbourhood\" above, or tap the map.",nickL:"Nickname (optional)",nickPh:"e.g. Zama gardener",cropPickL:"For each vegetable, choose how it did",formNote:"What is posted is your chosen area, your vegetable results, and an optional nickname. Your address and real name are never made public. If you write a nickname, it appears on the map pin. Tap the same button again to cancel. One post per vegetable per season from this device. Posting again replaces the old post. Vegetables you do not choose lose their old post.",bulkBtn:n=>n?`Post the ${n} selected`:"Choose your vegetables",deleteAll:"Remove all my earlier posts",needSelect:"First, choose how each vegetable did.",postingBtn:"Posting...",postingTitle:"Posting",postingWait:"Please wait a moment.",postedTitle:"✓ Posted",postedDetail:(total,overwrites,removed)=>total?`Thank you. ${total} result(s) are now reflected in your area${overwrites?` (${overwrites} replaced your earlier post)`:""}${removed?` (${removed} earlier post(s) for unchosen vegetables were removed)`:""}`:"All your earlier posts were removed",postFail:"Could not post. Please wait a bit and try again.",openDiagT:"Weather & Care Diagnosis",openDiagSub:"Compare the weather of that season with how you grew it",openDiagOpen:"Open the diagnosis →",openBoardT:"Growers' Chat Board",openBoardOpen:"Open the board →",openInviteT:"Invite your neighbours",openInviteSub:"The more people use it, the clearer the harvest picture nearby",openInviteOpen:"Open the invite page →",yearBtn:y=>String(y),placeNow:name=>`Your place: ${name} (chosen on the map)`,geoNo:"This device cannot use your location. Please tap the map to choose.",geoErr:"Could not get your location. Please tap the map to choose.",geoLocating:"Finding your location...",geoDenied:"Location is not allowed. Please allow location for this site in your browser settings, or tap the map to choose.",bearCame:"A bear was sighted",boarCame:"A wild boar appeared",postWord:"Post",whatsNew:(n,city,label)=>`${n} new update(s)<br><span style="font-weight:400;font-size:16px">Board (${city}): ${label}<br>Have a look →</span>`}
 };
 function wt(){return WT[boardLang]}
 function applyTopLang(){
@@ -2591,7 +2650,7 @@ function applyPageLang(){
  const im=$("inviteTextMain"); if(im)im.textContent=t.iText;
  set("copyLink",t.copy); set("invQr",t.qr); set("invQrCap",t.qrCap);
 }
-function setLang(l){if(boardLang===l)return;boardLang=l;localStorage.setItem("yasai-world-lang",l);applyBoardLang();applyPageLang();applyTopLang();load();if($("diagnosisResult").innerHTML)$("diagnoseBtn").click()}
+function setLang(l){if(boardLang===l)return;boardLang=l;localStorage.setItem("yasai-world-lang",l);applyBoardLang();applyPageLang();applyTopLang();refreshPlaceOptions();syncWorldBtns();syncPlaceMode();load();if($("diagnosisResult").innerHTML)$("diagnoseBtn").click()}
 for(const id of ["langJaBtn","langJaBtn0","langJaBtn2","langJaBtn3"]){const b=$(id);if(b)b.onclick=()=>setLang("ja")}
 for(const id of ["langEnBtn","langEnBtn0","langEnBtn2","langEnBtn3"]){const b=$(id);if(b)b.onclick=()=>setLang("en")}
 applyBoardLang();
@@ -2608,7 +2667,7 @@ function chooseYear(y){if(viewYear===y)return;viewYear=y;const c=selCombo();setC
 $("yearPrevBtn").onclick=()=>chooseYear(year-1);
 $("yearNowBtn").onclick=()=>chooseYear(year);
 syncYearBtns();
-function syncWorldBtns(){$("worldJapanBtn").classList.toggle("selected",!worldMode);$("worldWorldBtn").classList.toggle("selected",worldMode);$("worldJapanBtn").classList.toggle("secondary",worldMode);$("worldWorldBtn").classList.toggle("secondary",!worldMode);$("japanPicker").classList.toggle("hidden",worldMode)}
+function syncWorldBtns(){$("worldJapanBtn").textContent=boardLang==="en"?"Japan":"日本";$("worldWorldBtn").textContent=boardLang==="en"?"World":"世界";$("worldJapanBtn").classList.toggle("selected",!worldMode);$("worldWorldBtn").classList.toggle("selected",worldMode);$("worldJapanBtn").classList.toggle("secondary",worldMode);$("worldWorldBtn").classList.toggle("secondary",!worldMode);$("japanPicker").classList.toggle("hidden",worldMode)}
 function chooseWorld(w){if(worldMode===w)return;worldMode=w;syncWorldBtns();load()}
 $("worldJapanBtn").onclick=()=>chooseWorld(false);
 $("worldWorldBtn").onclick=()=>chooseWorld(true);
@@ -2616,7 +2675,7 @@ syncWorldBtns();
 function syncPlaceMode(){
  $("resetPlaceBtn").classList.add("hidden");
  if(customPlace)localStorage.setItem("yasai-custom-place",JSON.stringify(customPlace)); else localStorage.removeItem("yasai-custom-place");
- $("customPlaceLabel").textContent=customPlace?wt().placeNow((customPlace.prefecture?customPlace.prefecture+" ":"")+customPlace.city):"";
+ $("customPlaceLabel").textContent=customPlace?wt().placeNow(dispPlace(customPlace)):"";
 }
 let placeSeq=0;
 async function setCustomPlace(lat,lng){
@@ -2666,7 +2725,7 @@ function renderWhatsNew(){
  const fresh=items.filter(x=>x.t>seen);
  if(!fresh.length){$("whatsNew").innerHTML="";return}
  const p=place();
- $("whatsNew").innerHTML=`<button type="button" id="whatsNewBtn" style="width:100%;background:#e8873a;margin-bottom:14px;text-align:left">${wt().whatsNew(fresh.length,esc(p.city),esc(fresh[0].label))}</button>`;
+ $("whatsNew").innerHTML=`<button type="button" id="whatsNewBtn" style="width:100%;background:#e8873a;margin-bottom:14px;text-align:left">${wt().whatsNew(fresh.length,esc(dispCity(p.city,p.prefecture)),esc(fresh[0].label))}</button>`;
  $("whatsNewBtn").onclick=()=>{localStorage.setItem("yasai-seen-news",String(Date.now()));renderWhatsNew();showBoard(true)};
 }
 let homeScrollY=0;
