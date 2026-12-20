@@ -37,11 +37,14 @@ table{border-collapse:collapse;width:100%;font-size:18px}
 th,td{border:1px solid #cfe0c8;padding:8px;text-align:left;vertical-align:top}
 th{background:#eef6e8;width:42%}
 .buildingBtns{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
-.buildingBtn{flex:0 1 auto;min-height:38px;font-size:15px;padding:6px 10px;background:#fff;border:2px solid #7aa66a;color:#222;cursor:pointer;border-radius:8px}
+.buildingBtn{flex:0 1 auto;box-sizing:border-box;height:54px;min-height:54px;font-size:15px;padding:6px 10px;background:#fff;border:2px solid #7aa66a;color:#222;cursor:pointer;border-radius:8px}
 .buildingBtn.selected{background:#2e6b2e;border-color:#2e6b2e;color:#fff;font-weight:bold}
 .seasonBtns{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.seasonBtn{min-height:44px;font-size:18px;padding:8px 20px;background:#fff;border:2px solid #7aa66a;color:#222;cursor:pointer;border-radius:8px}
+.seasonBtn{box-sizing:border-box;height:54px;min-height:54px;font-size:18px;padding:6px 20px;background:#fff;border:2px solid #7aa66a;color:#222;cursor:pointer;border-radius:8px}
 .seasonBtn.selected{background:#2e6b2e;border-color:#2e6b2e;color:#fff;font-weight:bold}
+.mulchBtns{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;white-space:nowrap}
+.mulchBtn{box-sizing:border-box;height:54px;min-height:54px;font-size:18px;padding:6px 20px;background:#fff;border:2px solid #7aa66a;color:#222;cursor:pointer;border-radius:8px}
+.mulchBtn.selected{background:#2e6b2e;border-color:#2e6b2e;color:#fff;font-weight:bold}
 </style></head><body><main>
 <p><a href="index.html">← トップへもどる</a></p>
 <h1>🌱 種まき・植え付け最適日</h1>
@@ -51,7 +54,7 @@ th{background:#eef6e8;width:42%}
 <label for="crop">・野菜を選ぶ</label>
 <select id="crop"></select>
 <div class="control seasonBtns">・<button type="button" class="seasonBtn selected" data-season="春" aria-pressed="true">春植え</button><button type="button" class="seasonBtn" data-season="秋" aria-pressed="false">秋植え</button></div>
-<div class="control" style="white-space:nowrap">・黒マルチを使わない <input type="radio" name="mulch" id="mulchNo" value="no" checked style="width:26px;height:26px;vertical-align:middle"> 使う <input type="radio" name="mulch" id="mulchYes" value="yes" style="width:26px;height:26px;vertical-align:middle"></div>
+<div class="control mulchBtns">・黒マルチを<button type="button" class="mulchBtn selected" data-mulch="no" aria-pressed="true">使わない</button><button type="button" class="mulchBtn" data-mulch="yes" aria-pressed="false">使う</button></div>
 <div class="control"><label style="display:inline">・周りの建物の多さ</label> <button type="button" id="buildingHelpBtn" aria-expanded="false" aria-controls="buildingHelp" style="font-size:15px;padding:3px 10px;border-radius:999px;border:2px solid #7aa66a;background:#fff;color:#2e6b2e;cursor:pointer;vertical-align:middle">説明</button>
 <div id="buildingHelp" hidden style="font-size:16px;color:#444;background:#eef6e8;border-radius:10px;padding:10px 14px;margin:8px 0;line-height:1.7">
 🏘️ 建物が多いと夜も冷えにくいので、気温を少し補正します。自動で調べられない時は、手で選んでください。<br>
@@ -172,6 +175,7 @@ let building={status:"ok",count:null,level:1,adjMean:0.3,adjMin:0.6,source:"manu
 let buildingToken=0;
 let buildingChoice="1";
 let seasonChoice="春";
+let mulchChoice="no";
 function selectSeasonButton(v){
  document.querySelectorAll(".seasonBtn").forEach(function(b){const on=b.dataset.season===v;b.classList.toggle("selected",on);b.setAttribute("aria-pressed",on?"true":"false");});
 }
@@ -360,9 +364,9 @@ const NO_ALT_REASON={
 function seasonLine(c,ex,label,b){
  if(!viable(c,b))return label+"植えは難しい地域です";
  const d=datesFor(c,ex,b),parts=[];
- if(d.seed!=null)parts.push("種まき "+fmt(d.seed)+"ごろ");
- if(d.seedling!=null)parts.push("苗の植え付け "+fmt(d.seedling)+"ごろ");
- if(d.plant!=null)parts.push(c.act+" "+fmt(d.plant)+"ごろ");
+ if(d.seed!=null)parts.push("種まき 最適日は"+fmt(d.seed)+"ごろ");
+ if(d.seedling!=null)parts.push("苗の植え付け 最適日は"+fmt(d.seedling)+"ごろ");
+ if(d.plant!=null)parts.push(c.act+" 最適日は"+fmt(d.plant)+"ごろ");
  return label+"植え："+parts.join("／");
 }
 
@@ -455,7 +459,7 @@ function updateWeatherAdvice(c,ex,b){
 }
 function calc(){
  if(!clim)return;
- const name=sel.value,baseC=CROPS[name],ex=EXTRA[name],mulch=document.querySelector('input[name="mulch"]:checked').value==="yes";
+ const name=sel.value,baseC=CROPS[name],ex=EXTRA[name],mulch=mulchChoice==="yes";
  // 選んだ季節がその野菜にない場合は、ある季節へ自動で切り替える
  const seasons=ex.alt?[ex.season,ex.alt.season]:[ex.season];
  if(seasons.indexOf(seasonChoice)<0){seasonChoice=ex.season;selectSeasonButton(seasonChoice);}
@@ -569,7 +573,11 @@ async function setPlace(la,lo){
 }
 map.on("click",function(e){setPlace(e.latlng.lat,e.latlng.lng);});
 sel.addEventListener("change",calc);
-document.querySelectorAll('input[name="mulch"]').forEach(function(r){r.addEventListener("change",calc);});
+document.querySelectorAll(".mulchBtn").forEach(function(btn){btn.addEventListener("click",function(){
+ mulchChoice=btn.dataset.mulch;
+ document.querySelectorAll(".mulchBtn").forEach(function(b){const on=b===btn;b.classList.toggle("selected",on);b.setAttribute("aria-pressed",on?"true":"false");});
+ calc();
+});});
 document.querySelectorAll(".buildingBtn").forEach(function(btn){btn.addEventListener("click",function(){
  buildingChoice=btn.dataset.value;
  document.querySelectorAll(".buildingBtn").forEach(function(b){const on=b===btn;b.classList.toggle("selected",on);b.setAttribute("aria-pressed",on?"true":"false");});
