@@ -45,8 +45,8 @@ th{background:#eef6e8;width:42%}
 </style></head><body><main>
 <p><a href="index.html">← トップへもどる</a></p>
 <h1>🌱 種まき・植え付け最適日</h1>
-<p>野菜を選んで、地図をタップしてください。その場所の過去5年の気候から計算した目安の日が出ます。</p>
-<p class="note" style="font-size:14px">※目安です。天気・品種・土・日当たりで変わります。判断はご自身でお願いします。責任は負えません。種袋も確認してください。</p>
+<p>野菜を選んで、地図をタップしてください。その場所の過去5年の気候などから計算した種まき・植え付け最適日が表示されます。</p>
+<p class="note" style="font-size:14px">※当サイトを利用して算出した最適日はあくまでも目安であり、実際の栽培の成功を保障するものではありません。</p>
 <p class="note">🛰️ ひまわり衛星の日射量（空から雲を見て、観測所がない場所でも細かく分かります）と、地温・土の水分まで見て計算しています。</p>
 <label for="crop">・野菜を選ぶ</label>
 <select id="crop"></select>
@@ -54,6 +54,7 @@ th{background:#eef6e8;width:42%}
 <div class="control" style="white-space:nowrap">・黒マルチを使わない <input type="radio" name="mulch" id="mulchNo" value="no" checked style="width:26px;height:26px;vertical-align:middle"> 使う <input type="radio" name="mulch" id="mulchYes" value="yes" style="width:26px;height:26px;vertical-align:middle"></div>
 <div class="control"><label style="display:inline">・周りの建物の多さ</label> <button type="button" id="buildingHelpBtn" aria-expanded="false" aria-controls="buildingHelp" style="font-size:15px;padding:3px 10px;border-radius:999px;border:2px solid #7aa66a;background:#fff;color:#2e6b2e;cursor:pointer;vertical-align:middle">説明</button>
 <div id="buildingHelp" hidden style="font-size:16px;color:#444;background:#eef6e8;border-radius:10px;padding:10px 14px;margin:8px 0;line-height:1.7">
+🏘️ 建物が多いと夜も冷えにくいので、気温を少し補正します。自動で調べられない時は、手で選んでください。<br>
 少ない：田んぼ・山・畑が多い<br>
 ふつう：住宅がまばら<br>
 多い：住宅地<br>
@@ -68,7 +69,6 @@ th{background:#eef6e8;width:42%}
 <button type="button" class="buildingBtn" data-value="3" aria-pressed="false">とても多い</button>
 </div></div>
 <p class="note" id="buildingInfo">「ふつう」で計算しています。周りに合わせて上のボタンで変えられます。</p>
-<p class="note">🏘️ 建物が多いと夜も冷えにくいので、気温を少し補正します。自動で調べられない時は、手で選んでください。</p>
 <div id="map" role="application" aria-label="場所を選ぶ地図。タップするとその場所の種まき・植え付け最適日を計算します"></div>
 <p id="place">神奈川県座間市入谷西5丁目54（標高およそ27m）<br><span class="note">緯度 35.4794 / 経度 139.3910</span></p>
 <div class="card"><div id="result">過去5年の気候を調べています…</div><p id="weatherAdvice" style="font-size:20px"></p><p id="basis"></p>
@@ -474,17 +474,14 @@ function calc(){
  document.getElementById("cropDataTitle").textContent=name+"の計算に使ったデータ";
  const rows=[
   ["場所・標高",placeName+"／標高およそ"+Math.round(elev)+"m"+gridInfo],
-  ["種まき・苗",ex.kind==="both"?(ex.base==="seed"?"種まき日から育苗期間（約"+ex.nursery+"日）を足して、苗の植え付け日を出しています":"苗の植え付け日から育苗期間（約"+ex.nursery+"日）を引いて、種まき日を出しています（ポットで苗を育てる目安）"):ex.kind==="seed"?"種まきが基本で、苗の移植は普通しないため、苗の日は出しません":ex.kind==="seedling"?"苗で植えるのが基本で、種からは普通育てないため、種まき日は出しません":c.act+"のが基本のため、種まき・苗の日は出しません"],
-  ["春植え・秋植え",ex.alt?"上のボタンで春植え・秋植えを切り替えます":(ex.season==="春"?"秋":"春")+"植えはありません（"+(NO_ALT_REASON[name]||(ex.season+"植えが基本のため"))+"）"],
-  ["適した温度と最適日ごろ","適温 約"+c.t+"℃／この頃 平均"+r1(clim.mean[i])+"℃・最低"+r1(clim.min[i])+"℃"],
+  ["気温","適温 約"+c.t+"℃／この頃 平均"+r1(clim.mean[i])+"℃・最低"+r1(clim.min[i])+"℃"],
   ["霜","芽が出た後（約"+c.em+"日後〜2週間）に0℃未満になる割合 約"+Math.round(avg("frost",i+c.em,14)*100)+"％（傷む目安 約"+c.ft+"℃）"],
-  ["雨・湿度・風・日照","1週間の雨 約"+Math.round(avg("rain",i,7)*7)+"mm／湿度 約"+Math.round(clim.hum[i])+"％／風 約"+r1(clim.wind[i])+"m/s／日照 約"+r1(clim.sun[i])+"時間。"+c.humNote],
+  ["雨量・湿度・風速・日照時間","1週間の雨 約"+Math.round(avg("rain",i,7)*7)+"mm／湿度 約"+Math.round(clim.hum[i])+"％／風 約"+r1(clim.wind[i])+"m/s／日照 約"+r1(clim.sun[i])+"時間。"+c.humNote],
   ["地温・土の水分・日射","地温 深さ0〜7cm 約"+r1(avg("soil0",i,7))+"℃／7〜28cm 約"+r1(avg("soil7",i,7))+"℃（目安 約"+(c.t+1)+"℃。種は地温で芽が出ます）／土の水分 約"+Math.round(avg("moist0",i,7)*100)+"％（乾きすぎ・湿りすぎを回避）／"+radSource+" 約"+r1(avg("rad",i,7))+"MJ/m²・日"],
-  ["収穫","約"+c.days+"日後、"+fmt(hdoy)+"ごろ"],
-  ["収穫時の気温","平均 約"+r1(avg("mean",h,7))+"℃・最高 約"+r1(avg("max",h,7))+"℃（適した平均 "+c.hmin+"〜"+c.hmax+"℃、最高の上限 "+c.heat+"℃）。暑すぎると枯れ・収穫量減のため避けて計算"],
-  ["収穫時の雨","1週間で約"+Math.round(avg("rain",h,7)*7)+"mm"+(c.rhw>=1?"。腐りやすいので強く回避":"")],
+  ["収穫予定日","約"+c.days+"日後、"+fmt(hdoy)+"ごろ"],
+  ["種まき・植え付け最適日から収穫時までの気温","この期間の平均 約"+r1(avg("mean",i,c.days+1))+"℃・最高気温の平均 約"+r1(avg("max",i,c.days+1))+"℃。収穫ごろは平均 約"+r1(avg("mean",h,7))+"℃・最高 約"+r1(avg("max",h,7))+"℃（収穫に適した平均 "+c.hmin+"〜"+c.hmax+"℃、最高の上限 "+c.heat+"℃）で、暑すぎると枯れ・収穫量減のため避けて計算"],
   ["建物の多さ",buildingText()],
-  ["黒マルチ","土が約1.2℃暖かくなるものとして計算。あり "+fmt(withM.doy)+"ごろ／なし "+fmt(without.doy)+"ごろ"]
+  ["黒マルチの有無","黒マルチを使うと土が約1.2℃暖かくなるため、最適日が早まります。使う場合 "+fmt(withM.doy)+"ごろ／使わない場合 "+fmt(without.doy)+"ごろ"]
  ];
  document.getElementById("cropData").innerHTML="<table>"+rows.map(function(r){return "<tr><th>"+r[0]+"</th><td>"+r[1]+"</td></tr>";}).join("")+"</table>";
 }
