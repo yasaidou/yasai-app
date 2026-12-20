@@ -1,8 +1,21 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>種まき・植え付け最適日｜今年の野菜はどうだった？</title>
-<meta name="description" content="野菜と場所を選ぶと、過去5年の気候から種まき・植え付けの最適日の目安を地図で調べられます。登録不要です。">
+<title>種まき・植え付けの最適日｜地域別に野菜の種まき時期がわかる家庭菜園マップ</title>
+<meta name="description" content="家庭菜園の野菜33種類の種まき時期・植え付け時期を、地図をタップするだけで地域別に調べられます。過去5年の気温・霜・雨量・日照と標高、黒マルチ、収穫時の気温まで考慮して最適日の目安を計算。春植え・秋植え、種まきと苗の両方に対応。登録不要・無料です。">
+<meta name="keywords" content="種まき時期,植え付け時期,最適日,地域別,家庭菜園,野菜,種まき,苗,春植え,秋植え,黒マルチ">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://yasai-harvest-app.onrender.com/sowing.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="今年の野菜はどうだった？">
+<meta property="og:title" content="種まき・植え付けの最適日｜地域別に野菜の種まき時期がわかる家庭菜園マップ">
+<meta property="og:description" content="家庭菜園の野菜33種類の種まき時期・植え付け時期を、地図をタップするだけで地域別に調べられます。過去5年の気温・霜・雨量・日照と標高、黒マルチ、収穫時の気温まで考慮して最適日の目安を計算。春植え・秋植え、種まきと苗の両方に対応。登録不要・無料です。">
+<meta property="og:url" content="https://yasai-harvest-app.onrender.com/sowing.html">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="種まき・植え付けの最適日｜地域別に野菜の種まき時期がわかる家庭菜園マップ">
+<meta name="twitter:description" content="家庭菜園の野菜33種類の種まき時期・植え付け時期を、地図をタップするだけで地域別に調べられます。過去5年の気温・霜・雨量・日照と標高、黒マルチ、収穫時の気温まで考慮して最適日の目安を計算。春植え・秋植え、種まきと苗の両方に対応。登録不要・無料です。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"種まき・植え付けの最適日","url":"https://yasai-harvest-app.onrender.com/sowing.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ja","description":"家庭菜園の野菜33種類の種まき時期・植え付け時期を、地図をタップするだけで地域別に調べられます。過去5年の気温・霜・雨量・日照と標高、黒マルチ、収穫時の気温まで考慮して最適日の目安を計算。春植え・秋植え、種まきと苗の両方に対応。登録不要・無料です。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}</script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
@@ -15,6 +28,7 @@ select{width:100%;margin:8px 0}
 .card{background:#fff;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 2px 8px #0002}
 #result{font-size:24px;font-weight:bold}
 .big{font-size:34px;color:#2e6b2e}
+.seasonLine{font-size:26px;color:#2e6b2e;line-height:1.5}
 label{font-size:22px}
 .control{display:block;margin:16px 0}
 .control label{display:block;margin-bottom:6px}
@@ -32,18 +46,18 @@ th{background:#eef6e8;width:42%}
 <p class="note" style="font-size:14px">※この日は目安です。その年の天気、品種、土、日当たりで結果は変わります。栽培の判断はご自身でお願いします。うまく育たなかった場合でも、責任は負えません。種袋の表示も確認してください。</p>
 <label for="crop">・野菜を選ぶ</label>
 <select id="crop"></select>
-<div class="control" style="white-space:nowrap">・黒マルチを使う <input type="radio" name="mulch" id="mulchYes" value="yes" style="width:26px;height:26px;vertical-align:middle"> 使わない <input type="radio" name="mulch" id="mulchNo" value="no" checked style="width:26px;height:26px;vertical-align:middle"></div>
+<div class="control" style="white-space:nowrap">・黒マルチを使わない <input type="radio" name="mulch" id="mulchNo" value="no" checked style="width:26px;height:26px;vertical-align:middle"> 使う <input type="radio" name="mulch" id="mulchYes" value="yes" style="width:26px;height:26px;vertical-align:middle"></div>
 <div class="control"><label>・周りの建物の多さ</label>
 <div class="buildingBtns" id="buildingBtns">
-<button type="button" class="buildingBtn selected" data-value="auto" aria-pressed="true">自動で調べる</button>
+<button type="button" class="buildingBtn" data-value="auto" aria-pressed="false">自動で調べる</button>
 <button type="button" class="buildingBtn" data-value="0" aria-pressed="false">少ない</button>
-<button type="button" class="buildingBtn" data-value="1" aria-pressed="false">ふつう</button>
+<button type="button" class="buildingBtn selected" data-value="1" aria-pressed="true">ふつう</button>
 <button type="button" class="buildingBtn" data-value="2" aria-pressed="false">多い</button>
 <button type="button" class="buildingBtn" data-value="3" aria-pressed="false">とても多い</button>
 </div></div>
-<p class="note" id="buildingInfo">周りの建物の多さを調べています…</p>
-<p class="note">🏘️ 建物が多いと夜も冷えにくいので、気温を少し補正します。</p>
-<div id="map"></div>
+<p class="note" id="buildingInfo">「ふつう」で計算しています。周りに合わせて上のボタンで変えられます。</p>
+<p class="note">🏘️ 建物が多いと夜も冷えにくいので、気温を少し補正します。自動で調べられない時は、手で選んでください。</p>
+<div id="map" role="application" aria-label="場所を選ぶ地図。タップするとその場所の種まき・植え付け最適日を計算します"></div>
 <p id="place">神奈川県座間市入谷西5丁目54（標高およそ27m）<br><span class="note">緯度 35.4794 / 経度 139.3910</span></p>
 <div class="card"><div id="result">過去5年の気候を調べています…</div><p id="basis"></p>
 <h3 id="cropDataTitle">この野菜の計算に使ったデータ</h3>
@@ -92,6 +106,46 @@ const CROPS={
 "レタス":{act:"苗を植える",win:[2,4],t:12,ft:-2,em:7,days:55,hmin:14,hmax:23,heat:29,rhw:0.3,hum:85,note:"春に収穫できます",humNote:"湿度が高いと腐りやすくなります",windNote:"葉が風で傷みやすい野菜です"},
 "ワケギ":{act:"球根を植える",win:[8,10],t:22,ft:-5,em:10,days:90,hmin:8,hmax:20,heat:27,rhw:0.3,hum:85,note:"冬から春に収穫できます",humNote:"水はけが悪いと球根が腐りやすくなります",windNote:"寒さと風には強い野菜です"}
 };
+
+// 種まき／苗の別、育苗日数、春・秋の別
+// kind: both=種も苗も / seed=種のみ / seedling=苗のみ / plant=種いも・球根など
+// nursery: 育苗期間（日）。種まき日は苗の植え付け日からこれを引く（長ネギだけ種まきが基準）
+// alt: もう一方の季節（春植え／秋植え）の計算条件
+const EXTRA={
+"いちご":{kind:"seedling",season:"秋"},
+"いんげん":{kind:"seed",season:"春",alt:{season:"秋",win:[7,8],t:24,days:55,hmin:18,hmax:28,heat:32,note:"秋に収穫できます"}},
+"枝豆":{kind:"seed",season:"春",alt:{season:"秋",win:[7,8],t:25,days:75,hmin:18,hmax:28,heat:32,note:"秋に収穫できます"}},
+"えんどう":{kind:"seed",season:"秋",alt:{season:"春",win:[2,3],t:8,days:90,hmin:15,hmax:24,heat:29,note:"春まきは収穫が初夏になります"}},
+"オクラ":{kind:"both",nursery:30,season:"春"},
+"かぼちゃ":{kind:"both",nursery:30,season:"春"},
+"キャベツ":{kind:"both",nursery:35,season:"春",alt:{season:"秋",win:[8,10],t:21,days:90,hmin:5,hmax:20,heat:27,note:"冬に収穫できます"}},
+"きゅうり":{kind:"both",nursery:30,season:"春",alt:{season:"秋",win:[7,8],t:25,days:50,hmin:18,hmax:28,heat:32,note:"秋に収穫できます"}},
+"ケール":{kind:"both",nursery:30,season:"春",alt:{season:"秋",win:[8,10],t:21,days:70,hmin:5,hmax:20,heat:27,note:"冬から春に収穫できます"}},
+"さつまいも":{kind:"seedling",season:"春"},
+"さといも":{kind:"plant",season:"春"},
+"ししとう":{kind:"both",nursery:70,season:"春"},
+"じゃがいも":{kind:"plant",season:"春",alt:{season:"秋",win:[8,9],t:21,days:85,hmin:8,hmax:22,heat:28,rhw:0.5,note:"秋植えは冬に収穫できます。暑い時期に植えると腐りやすいので注意します"}},
+"しょうが":{kind:"plant",season:"春"},
+"ズッキーニ":{kind:"both",nursery:25,season:"春",alt:{season:"秋",win:[7,8],t:25,days:50,hmin:18,hmax:28,heat:32,note:"秋に収穫できます"}},
+"だいこん":{kind:"seed",season:"秋",alt:{season:"春",win:[3,4],t:13,days:65,hmin:15,hmax:25,heat:30,note:"春まきは初夏に収穫できます"}},
+"たまねぎ":{kind:"both",nursery:60,season:"秋"},
+"とうもろこし":{kind:"seed",season:"春",alt:{season:"秋",win:[7,8],t:25,days:80,hmin:18,hmax:28,heat:32,note:"秋に収穫できます"}},
+"トマト":{kind:"both",nursery:60,season:"春"},
+"長ネギ":{kind:"both",nursery:120,base:"seed",season:"春"},
+"なす":{kind:"both",nursery:70,season:"春"},
+"にんじん":{kind:"seed",season:"春",alt:{season:"秋",win:[7,9],t:24,days:100,hmin:8,hmax:20,heat:27,note:"秋から冬に収穫できます"}},
+"にんにく":{kind:"plant",season:"秋"},
+"白菜":{kind:"both",nursery:25,season:"秋",alt:{season:"春",win:[2,4],t:12,days:75,hmin:14,hmax:23,heat:29,note:"春白菜は初夏に収穫できます"}},
+"バジル":{kind:"both",nursery:35,season:"春"},
+"ピーマン":{kind:"both",nursery:70,season:"春"},
+"ビーツ":{kind:"seed",season:"春",alt:{season:"秋",win:[8,10],t:21,days:70,hmin:8,hmax:20,heat:27,note:"冬に収穫できます"}},
+"ブロッコリー":{kind:"both",nursery:35,season:"秋",alt:{season:"春",win:[2,4],t:11,days:80,hmin:15,hmax:24,heat:30,note:"春植えは初夏に収穫できます"}},
+"ほうれん草":{kind:"seed",season:"春",alt:{season:"秋",win:[9,11],t:18,days:50,hmin:5,hmax:18,heat:26,note:"秋から冬に収穫できます"}},
+"みょうが":{kind:"plant",season:"春"},
+"山芋":{kind:"plant",season:"春"},
+"レタス":{kind:"both",nursery:30,season:"春",alt:{season:"秋",win:[8,10],t:21,days:60,hmin:8,hmax:20,heat:27,note:"秋から冬に収穫できます"}},
+"ワケギ":{kind:"plant",season:"秋"}
+};
 const ML=[31,28,31,30,31,30,31,31,30,31,30,31];
 let lat=35.4794, lon=139.3910, elev=27, placeName="神奈川県座間市入谷西5丁目54";
 let clim=null, climRaw=null, dataSource="", gridInfo="";
@@ -102,9 +156,11 @@ const BLEVELS=[
  {name:"多い",adjMean:0.7,adjMin:1.2},
  {name:"とても多い",adjMean:1.2,adjMin:2.0}
 ];
-let building={status:"loading",count:null,level:null,adjMean:0,adjMin:0,source:""};
+let building={status:"ok",count:null,level:1,adjMean:0.3,adjMin:0.6,source:"manual"};
 let buildingToken=0;
-let buildingChoice="auto";
+let buildingChoice="1";
+let buildingCtrls=[];
+let buildingTick=null;
 function levelFromCount(c){return c<80?0:c<400?1:c<1000?2:3;}
 function applyBuilding(){
  if(!climRaw)return;
@@ -117,38 +173,85 @@ function applyBuilding(){
  clim.frost=climRaw.frost.map(function(v){return v*ff;});
 }
 function buildingText(){
- if(building.status==="loading")return "建物の多さを調べています…（終わるまでは補正なし）";
- if(building.status==="fail")return "建物数を調べられませんでした。補正なしです。上のボタンで自分でも選べます。";
- const cnt=building.count!=null?"半径500mに約"+building.count+"棟、":"";
- return cnt+"「"+BLEVELS[building.level].name+"」。平均+"+building.adjMean+"℃、最低+"+building.adjMin+"℃で補正（目安）。";
+ if(building.status==="loading")return "自動で調べています…（最大10秒くらい。終わるまでは「ふつう」で計算）";
+ if(building.status==="fail")return "自動で調べられませんでした。上のボタンで手で選んでください。今は「ふつう」で計算しています。";
+ if(building.source==="manual")return "「"+BLEVELS[building.level].name+"」を選んでいます。平均+"+building.adjMean+"℃、最低+"+building.adjMin+"℃で補正（目安）。周りに合わせて変えられます。";
+ const head=building.source==="cache"?"前に自動で調べた結果です：":"自動で調べました：";
+ return head+"半径500mに約"+building.count+"棟、「"+BLEVELS[building.level].name+"」です。平均+"+building.adjMean+"℃、最低+"+building.adjMin+"℃で補正（目安）。";
+}
+function selectBuildingButton(v){
+ document.querySelectorAll(".buildingBtn").forEach(function(b){const on=b.dataset.value===String(v);b.classList.toggle("selected",on);b.setAttribute("aria-pressed",on?"true":"false");});
+}
+function buildingCacheKey(){return "building:"+lat.toFixed(3)+","+lon.toFixed(3);}
+function readBuildingCache(){
+ try{
+  const j=JSON.parse(localStorage.getItem(buildingCacheKey())||"null");
+  if(j&&typeof j.count==="number"&&Date.now()-j.t<180*24*3600*1000)return j.count;
+ }catch(e){}
+ return null;
+}
+function saveBuildingCache(count){
+ try{localStorage.setItem(buildingCacheKey(),JSON.stringify({count:count,t:Date.now()}));}catch(e){}
 }
 function updateBuildingInfo(){document.getElementById("buildingInfo").textContent=buildingText();}
 async function loadBuilding(){
  const token=++buildingToken;
+ buildingCtrls.forEach(function(c){try{c.abort();}catch(e){}});buildingCtrls=[];
+ if(buildingTick){clearInterval(buildingTick);buildingTick=null;}
  const selB=buildingChoice;
  if(selB!=="auto"){
   const lv=parseInt(selB,10);
-  building={status:"ok",count:null,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:""};
+  building={status:"ok",count:null,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:"manual"};
   updateBuildingInfo();applyBuilding();calc();return;
  }
- building={status:"loading",count:null,level:null,adjMean:0,adjMin:0,source:""};
- updateBuildingInfo();applyBuilding();calc();
- try{
-  const q="[out:json][timeout:20];(way[\"building\"](around:500,"+lat+","+lon+");relation[\"building\"](around:500,"+lat+","+lon+"););out count;";
-  const ctrl=new AbortController();const timer=setTimeout(function(){ctrl.abort();},20000);
-  const r=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q),signal:ctrl.signal});
-  clearTimeout(timer);
-  if(!r.ok)throw new Error("overpass "+r.status);
-  const j=await r.json();
-  const total=j.elements&&j.elements[0]&&j.elements[0].tags?parseInt(j.elements[0].tags.total,10):NaN;
-  if(isNaN(total))throw new Error("no count");
-  if(token!==buildingToken)return;
-  const lv=levelFromCount(total);
-  building={status:"ok",count:total,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:""};
- }catch(e){
-  if(token!==buildingToken)return;
-  building={status:"fail",count:null,level:null,adjMean:0,adjMin:0,source:""};
+ const cached=readBuildingCache();
+ if(cached!=null){
+  const lv=levelFromCount(cached);
+  building={status:"ok",count:cached,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:"cache"};
+  updateBuildingInfo();applyBuilding();calc();return;
  }
+ // 自動は押した時だけ。終わるまでは「ふつう」で計算し、最大10秒で必ず終わる
+ building={status:"loading",count:null,level:1,adjMean:0.3,adjMin:0.6,source:"auto"};
+ const started=Date.now();
+ const showProgress=function(){
+  if(token!==buildingToken)return;
+  const sec=Math.floor((Date.now()-started)/1000);
+  document.getElementById("buildingInfo").textContent="自動で調べています… "+sec+"秒（最大10秒くらい。終わるまでは「ふつう」で計算）";
+ };
+ showProgress();buildingTick=setInterval(showProgress,500);
+ applyBuilding();calc();
+ const q="[out:json][timeout:8];way[\"building\"](around:500,"+lat+","+lon+");out count;";
+ const endpoints=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter"];
+ const ctrls=endpoints.map(function(){return new AbortController();});
+ buildingCtrls=ctrls;
+ const timer=setTimeout(function(){ctrls.forEach(function(c){try{c.abort();}catch(e){}});},10000);
+ try{
+  const total=await new Promise(function(resolve,reject){
+   let fails=0;
+   endpoints.forEach(function(url,i){
+    fetch(url,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q),signal:ctrls[i].signal})
+     .then(function(r){if(!r.ok)throw new Error("overpass "+r.status);return r.json();})
+     .then(function(j){
+      const n=j.elements&&j.elements[0]&&j.elements[0].tags?parseInt(j.elements[0].tags.total,10):NaN;
+      if(isNaN(n))throw new Error("no count");
+      resolve(n);
+     },function(){if(++fails===endpoints.length)reject(new Error("all failed"));});
+   });
+  });
+  clearTimeout(timer);
+  if(token!==buildingToken)return;
+  ctrls.forEach(function(c){try{c.abort();}catch(e){}});
+  saveBuildingCache(total);
+  const lv=levelFromCount(total);
+  building={status:"ok",count:total,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:"auto"};
+ }catch(e){
+  clearTimeout(timer);
+  if(token!==buildingToken)return;
+  // 失敗したら手選びの「ふつう」に戻す。次の地図タップで勝手に再試行しない
+  building={status:"fail",count:null,level:1,adjMean:0.3,adjMin:0.6,source:"manual"};
+  buildingChoice="1";selectBuildingButton("1");
+ }
+ if(buildingTick){clearInterval(buildingTick);buildingTick=null;}
  updateBuildingInfo();applyBuilding();calc();
 }
 const sel=document.getElementById("crop");
@@ -187,20 +290,80 @@ function bestDate(c,mulch){
  while(hi<end&&score(c,hi+1,mulch)>=bs-3)hi++;
  return {doy:best,score:bs,lo:lo,hi:hi};
 }
+function datesFor(c,ex,b){
+ // b=畑に入れる日の最適日。種まき日は育苗期間を引く（長ネギは種まきが基準）
+ if(ex.kind==="both"&&ex.base==="seed")return {seed:b.doy,seedling:b.doy+ex.nursery};
+ if(ex.kind==="both")return {seed:b.doy-ex.nursery,seedling:b.doy};
+ if(ex.kind==="seed")return {seed:b.doy};
+ if(ex.kind==="seedling")return {seedling:b.doy};
+ return {plant:b.doy};
+}
+function viable(c,b){
+ // 点数が低い、霜が多い、収穫時の気温が適した範囲から大きく外れる場合は「難しい地域」
+ const i=b.doy-1,h=i+c.days,hm=avg("mean",h,7),hx=avg("max",h,7),fp=avg("frost",i+c.em,14);
+ return !(b.score<70||(c.ft>=0&&fp>0.35)||hm<c.hmin-6||hm>c.hmax+6||hx>c.heat+6);
+}
+
+// 春植え・秋植えの片方しかない野菜の理由（結果に必ず両方を表示するため）
+const NO_ALT_REASON={
+"いちご":"秋に植えて冬を越すのが基本のため",
+"オクラ":"寒さに弱く、秋に植えても冬を越せないため",
+"かぼちゃ":"寒さに弱く、秋に植えても冬を越せないため",
+"さつまいも":"寒さに弱く、秋に植えても冬を越せないため",
+"さといも":"寒さに弱く、秋に植えても冬を越せないため",
+"ししとう":"寒さに弱く、秋に植えても冬を越せないため",
+"しょうが":"寒さに弱く、秋に植えても冬を越せないため",
+"たまねぎ":"秋に植えて冬を越すのが基本のため",
+"トマト":"寒さに弱く、秋に植えても冬を越せないため",
+"長ネギ":"春に種をまいて育てるのが基本のため",
+"なす":"寒さに弱く、秋に植えても冬を越せないため",
+"にんにく":"秋に植えて冬を越すのが基本のため",
+"バジル":"寒さに弱く、秋に植えても冬を越せないため",
+"ピーマン":"寒さに弱く、秋に植えても冬を越せないため",
+"みょうが":"春に植えて夏から秋に収穫するのが基本のため",
+"山芋":"春に植えて秋から冬に収穫するのが基本のため",
+"ワケギ":"秋に植えて冬から春に収穫するのが基本のため"
+};
+function seasonLine(c,ex,label,b){
+ if(!viable(c,b))return label+"植えは難しい地域です";
+ const d=datesFor(c,ex,b),parts=[];
+ if(d.seed!=null)parts.push("種まき "+fmt(d.seed)+"ごろ");
+ if(d.seedling!=null)parts.push("苗の植え付け "+fmt(d.seedling)+"ごろ");
+ if(d.plant!=null)parts.push(c.act+" "+fmt(d.plant)+"ごろ");
+ return label+"植え："+parts.join("／");
+}
+function noAltLine(name,ex){
+ const other=ex.season==="春"?"秋":"春";
+ return other+"植えはありません（"+(NO_ALT_REASON[name]||(ex.season+"植えが基本のため"))+"）";
+}
 function calc(){
  if(!clim)return;
- const name=sel.value,c=CROPS[name],mulch=document.querySelector('input[name="mulch"]:checked').value==="yes";
+ const name=sel.value,c=CROPS[name],ex=EXTRA[name],mulch=document.querySelector('input[name="mulch"]:checked').value==="yes";
  const b=bestDate(c,mulch), withM=bestDate(c,true), without=bestDate(c,false);
  const i=b.doy-1,h=i+c.days,hdoy=((h%365)+365)%365+1;
+ let lines;
+ if(ex.alt){
+  const altC=Object.assign({},c,ex.alt), altB=bestDate(altC,mulch);
+  const pair=[{label:ex.season,c:c,b:b},{label:ex.alt.season,c:altC,b:altB}];
+  pair.sort(function(x,y){return (x.label==="春"?0:1)-(y.label==="春"?0:1);});
+  lines=pair.map(function(s){return seasonLine(s.c,ex,s.label,s.b);}).join("<br>");
+ }else{
+  const pair2=[ex.season==="春"?seasonLine(c,ex,"春",b):noAltLine(name,ex),
+               ex.season==="秋"?seasonLine(c,ex,"秋",b):noAltLine(name,ex)];
+  lines=pair2.join("<br>");
+ }
  document.getElementById("result").innerHTML=
-  placeName+"（標高およそ"+Math.round(elev)+"m）の"+name+"は、<span class='big'>"+fmt(b.doy)+"ごろ</span>"+c.act+"のが最適です。"+
-  "目安の幅は"+fmt(b.lo)+"〜"+fmt(b.hi)+"です。"+
-  "黒マルチを使うと"+fmt(withM.doy)+"ごろ、使わないと"+fmt(without.doy)+"ごろです。"+c.note+"。";
+  placeName+"（標高およそ"+Math.round(elev)+"m）の"+name+"は、<br><span class='seasonLine'>"+lines+"</span><br>"+
+  (viable(c,b)?ex.season+"植えの目安の幅は"+fmt(b.lo)+"〜"+fmt(b.hi)+"です。"+
+  "黒マルチを使うと"+fmt(withM.doy)+"ごろ、使わないと"+fmt(without.doy)+"ごろです。"+c.note+"。"
+  :"この地域では"+ex.season+"植えは難しいため、その日付は出しません。");
  document.getElementById("basis").textContent=
   "過去5年の気温・霜・雨・日照・湿度・風、標高、建物の多さ、収穫時の気温から計算しました。";
  document.getElementById("cropDataTitle").textContent=name+"の計算に使ったデータ";
  const rows=[
   ["場所・標高",placeName+"／標高およそ"+Math.round(elev)+"m"+gridInfo],
+  ["種まき・苗",ex.kind==="both"?(ex.base==="seed"?"種まき日から育苗期間（約"+ex.nursery+"日）を足して、苗の植え付け日を出しています":"苗の植え付け日から育苗期間（約"+ex.nursery+"日）を引いて、種まき日を出しています（ポットで苗を育てる目安）"):ex.kind==="seed"?"種まきが基本で、苗の移植は普通しないため、苗の日は出しません":ex.kind==="seedling"?"苗で植えるのが基本で、種からは普通育てないため、種まき日は出しません":c.act+"のが基本のため、種まき・苗の日は出しません"],
+  ["春植え・秋植え",(ex.alt?"春植えと秋植え、両方の時期を計算しています":ex.season+"植えを計算し、"+(ex.season==="春"?"秋":"春")+"植えはありません（"+(NO_ALT_REASON[name]||(ex.season+"植えが基本のため"))+"）")+"。計算の点数が低く、霜や収穫時の気温が合わない場合は「難しい地域です」と表示します"],
   ["適した温度と最適日ごろ","適温 約"+c.t+"℃／この頃 平均"+r1(clim.mean[i])+"℃・最低"+r1(clim.min[i])+"℃"],
   ["霜","芽が出た後（約"+c.em+"日後〜2週間）に0℃未満になる割合 約"+Math.round(avg("frost",i+c.em,14)*100)+"％（傷む目安 約"+c.ft+"℃）"],
   ["雨・湿度・風・日照","1週間の雨 約"+Math.round(avg("rain",i,7)*7)+"mm／湿度 約"+Math.round(clim.hum[i])+"％／風 約"+r1(clim.wind[i])+"m/s／日照 約"+r1(clim.sun[i])+"時間。"+c.humNote],
