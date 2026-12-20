@@ -49,6 +49,8 @@ th{background:#eef6e8;width:42%}
 .mulchBtn.selected{background:#2e6b2e;border-color:#2e6b2e;color:#fff;font-weight:bold}
 .helpBtn{box-sizing:border-box;min-height:44px;font-size:18px;padding:6px 16px;border-radius:999px;border:2px solid #7aa66a;background:#fff;color:#2e6b2e;cursor:pointer;vertical-align:middle}
 @media (max-width:480px){main{padding:12px}.buildingBtn{flex:1 1 42%}.seasonBtn,.mulchBtn{padding:6px 12px}}
+.recalcBtn{display:block;width:100%;min-height:60px;margin:14px 0 6px;font-size:24px;font-weight:bold;padding:12px;background:#2e6b2e;border:2px solid #2e6b2e;color:#fff;cursor:pointer;border-radius:12px}
+.recalcBtn:active{background:#245724}
 .warn{display:none;background:#fff3cd;border:2px solid #e0a800;color:#664d03;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:18px;font-weight:bold;line-height:1.6}
 </style></head><body><main>
 <p><a href="index.html">← トップへもどる</a></p>
@@ -76,6 +78,8 @@ th{background:#eef6e8;width:42%}
 <button type="button" class="buildingBtn" data-value="3" aria-pressed="false">とても多い</button>
 </div></div>
 <p class="note" id="buildingInfo">「ふつう」で計算しています。周りに合わせて上のボタンで変えられます。</p>
+<button type="button" id="recalcBtn" class="recalcBtn">再計算する</button>
+<p class="note">野菜・植える時期・黒マルチ・建物の多さを変えたら、このボタンを押してください。同じ場所で計算し直して、結果へ移動します。</p>
 <div id="map" role="application" aria-label="場所を選ぶ地図。タップするとその場所の種まき・植え付けの最適日を計算します"></div>
 <p id="place">地図をタップして、畑のある場所を選んでください。</p>
 <div class="card"><p id="dataWarning" class="warn" role="alert"></p><div id="result">野菜を選んで、地図で畑のある場所をタップしてください。最適日が表示されます。</div><p id="weatherAdvice" style="font-size:20px;white-space:pre-line"></p><p id="basis"></p>
@@ -584,11 +588,28 @@ function calc(){
  const tempAct=(ex.kind==="seed"||(ex.kind==="both"&&ex.base==="seed"))?"種まき":(ex.kind==="seedling"||ex.kind==="both")?"苗の植え付け":c.act;
  const tempWhen=ok?optimalPhrase(tempAct)+"の頃":(tempAct.indexOf("を")>=0?tempAct+"日として":tempAct+"として")+"一番条件の良かった頃でも";
  // 種と苗の両方ある野菜（長ネギ以外）は、種まき日は苗の日から育苗期間を引いた日で、室内・育苗場所で温かく育てる前提。屋外の気温では計算していないことを明記する
- // 雨量・湿度・風速・日照時間は、最適日（種まき・苗の植え付け・種いも等）から7日間の平均。どの日からいつまでか日付で出す（難しい地域では日付を出さない）
- const rainWhen=ok?optimalPhrase(tempAct)+"（"+fmt(b.doy)+"ごろ）から1週間（"+fmt(b.doy)+"〜"+fmt(b.doy+6)+"ごろ、"+(usingFallback?"目安":"過去5年平均")+"）です。":(tempAct.indexOf("を")>=0?tempAct+"日として":tempAct+"として")+"一番条件の良かった頃でも、その日から1週間（"+(usingFallback?"目安":"過去5年平均")+"）です。";
+ // 雨量・湿度・風速・日照時間は最適日から7日間の平均。長くならないよう4文まで（難しい地域では日付を出さない）
+ // 雨が多い時は、それでもこの頃が最適な理由を一言添える（湿り気が好きな野菜と難しい地域では出さない）
+ const rainWeek=Math.round(avg("rain",i,7)*7), humWeek=Math.round(avg("hum",i,7)), windWeek=r1(avg("wind",i,7)), sunWeek=r1(avg("sun",i,7));
+ const wetLover=["さといも","しょうが","みょうが","オクラ"].indexOf(name)>=0;
+ const afterAct=(ex.kind==="seed"||(ex.kind==="both"&&ex.base==="seed"))?"まいた後":"植えた後";
+ const rainWhen=(ok?"":"一番条件の良かった頃でも、")+afterAct+"1週間（"+(ok?fmt(b.doy)+"〜"+fmt(b.doy+6)+"ごろ、":"")+(usingFallback?"目安":"過去5年平均")+"）は";
+ const rainJudge=rainWeek<15?"少なめ":rainWeek<=35?"ほどほど":rainWeek>60?"かなり多め":"多め";
+ const rainAdvice=rainWeek<15?"土が乾きやすいので、水やりに気をつけてください。"
+  :rainWeek>35?(wetLover?"湿り気が好きな"+name+"には向いていますが、水がたまる場所は避けてください。":"水はけのよい場所に植えてください。"):"";
+ const rainReason=(ok&&rainWeek>35&&!wetLover)?
+  (seasonChoice==="春"&&c.hmax<=25&&hdoy>=120&&hdoy<=215?"雨は多いですが、気温がちょうどよく、遅らすと収穫が梅雨や暑さにかかるため、この頃が最適です。"
+  :seasonChoice==="秋"?"雨は多いですが、気温がちょうどよく、遅らすと寒い時期にかかって育ちが遅れるため、この頃が最適です。"
+  :"雨は多いですが、気温がちょうどよく、遅らすと気温や収穫時期の条件が合わなくなるため、この頃が最適です。"):"";
+ const rainText=rainWhen+"雨が"+rainJudge+"（約"+rainWeek+"mm）です。"+rainReason+rainAdvice
+  +"湿度"+humWeek+"％"+(humWeek>c.hum?"（高め）":"")+"・風"+windWeek+"m/s"+(windWeek>4?"（強め）":"")+"・日照"+sunWeek+"時間/日"+(name==="みょうが"?"（半日陰でも可）":sunWeek<4?"（少なめ）":"")+"です。";
  // 地温・土の水分・日射量も同じく、最適日（種まき・苗の植え付け・種いも等）から7日間の平均。いつの値か日付で出す（難しい地域では日付を出さない）
  const soilWhen=ok?optimalPhrase(tempAct)+"（"+fmt(b.doy)+"ごろ）から1週間（"+fmt(b.doy)+"〜"+fmt(b.doy+6)+"ごろ、"+(usingFallback?"目安":"過去5年平均")+"）の平均です。":(tempAct.indexOf("を")>=0?tempAct+"日として":tempAct+"として")+"一番条件の良かった頃でも、その日から1週間（"+(usingFallback?"目安":"過去5年平均")+"）の平均です。";
  const seedNote=(ok&&ex.kind==="both"&&ex.base!=="seed")?"種まきは"+fmt(datesFor(c,ex,b).seed)+"ごろで、室内・育苗場所で温かく育てる前提です。屋外の気温では計算していません。":"";
+ // 霜・寒さは、芽が出てから2週間（苗は植えてからem日後〜2週間）に最低気温が傷む目安（ft℃）未満になる日の割合
+ const plantAct=c.act.replace("植える","植えて");
+ const frostWhen=(ex.kind==="seed"||(ex.kind==="both"&&ex.base==="seed"))?"種をまいてから約"+c.em+"日で芽が出ます。芽が出てから2週間（種をまいてから約"+c.em+"日後〜"+(c.em+14)+"日後）":(ex.kind==="seedling"||ex.kind==="both")?"苗を植えてから約"+c.em+"日後〜"+(c.em+14)+"日後の2週間":plantAct+"から約"+c.em+"日で芽が出ます。芽が出てから2週間（"+plantAct+"から約"+c.em+"日後〜"+(c.em+14)+"日後）";
+ const frostText=frostWhen+"に、最低気温が約"+c.ft+"℃未満になる日は約"+Math.round(coldProp(c.ft,i+c.em,14)*100)+"％です。";
  document.getElementById("result").innerHTML=
   "<div class='resultPlace'>"+esc(placeName||"選んだ場所")+"<br>（"+elevText()+"）</div>"+
   "<div class='resultCrop'>"+esc(name)+"</div>"+
@@ -606,8 +627,8 @@ function calc(){
  const rows=[
   ["標高",elevAdjText()+gridInfo],
   ["植える頃の気温",name+"の"+seasonChoice+"植え（"+tempAct+"）に適した平均気温は約"+c.t+"℃です。"+tempWhen+"（"+(usingFallback?"目安":"過去5年平均")+"）は平均気温"+r1(clim.mean[i]+mulchAdj)+"℃"+(mulch?"（黒マルチ補正後）":"")+"、最低気温"+r1(clim.min[i])+"℃です。"+seedNote],
-  ["芽が出た後の霜・寒さ","芽が出た後（約"+c.em+"日後〜2週間）に、傷む目安の約"+c.ft+"℃未満になる割合 約"+Math.round(coldProp(c.ft,i+c.em,14)*100)+"％"],
-  ["雨量・湿度・風速・日照時間",rainWhen+"雨量は1週間で約"+Math.round(avg("rain",i,7)*7)+"mmです。湿度は平均約"+Math.round(avg("hum",i,7))+"％で、"+c.humNote+"。風速は平均約"+r1(avg("wind",i,7))+"m/sで、強すぎると苗が傷みます。日照時間は1日平均約"+r1(avg("sun",i,7))+"時間で、長いほどよく育ちます。"],
+  ["芽が出た後の霜・寒さ",frostText],
+  ["雨量・湿度・風速・日照時間",rainText],
   ["地温・土の水分・日射量",(clim.soil0&&clim.moist0&&clim.rad)?soilWhen+"地温（土の温かさ）"+(mulch?"（黒マルチ補正後）":"")+"は、深さ0〜7cmで約"+r1(avg("soil0",i,7)+mulchAdj)+"℃、7〜28cmで約"+r1(avg("soil7",i,7)+mulchAdj7)+"℃です（目安は約"+(c.t+1)+"℃。土が温かいほど芽や根がよく伸びます）。土の水分は約"+Math.round(avg("moist0",i,7)*100)+"％です（乾きすぎ・湿りすぎを避けて計算）。"+radSource+"は1日平均約"+r1(avg("rad",i,7))+"MJ/m²です（1日に地面が受ける太陽の熱の量で、多いほど土が温まりやすく、よく育ちます）。":"この場所では地温・土の水分・日射量のデータが取れなかったため、計算に入れていません"],
   ok?["種まき・植え付け最適日から収穫時までの気温","この期間の平均 約"+r1(avg("mean",i,c.days+1))+"℃・最高気温の平均 約"+r1(avg("max",i,c.days+1))+"℃。収穫ごろは平均 約"+r1(avg("mean",h,7))+"℃・最高 約"+r1(avg("max",h,7))+"℃（収穫に適した平均 "+c.hmin+"〜"+c.hmax+"℃、最高の上限 "+c.heat+"℃）で、暑すぎると枯れ・収穫量減のため避けて計算"]
    :["収穫ごろの気温","平均 約"+r1(avg("mean",h,7))+"℃・最高 約"+r1(avg("max",h,7))+"℃（収穫に適した平均 "+c.hmin+"〜"+c.hmax+"℃、最高の上限 "+c.heat+"℃）"],
@@ -755,6 +776,26 @@ document.querySelectorAll(".seasonBtn").forEach(function(btn){btn.addEventListen
  selectSeasonButton(seasonChoice);
  calc();
 });});
+function recalculate(){
+ // 設定を変えた後、同じタップ場所で計算し直して結果へ移動する
+ if(lat==null||lon==null){
+  document.getElementById("result").textContent="野菜を選んで、地図で畑のある場所をタップしてください。最適日が表示されます。";
+  document.getElementById("map").scrollIntoView({behavior:"smooth",block:"start"});
+  return;
+ }
+ if(placeLoading){
+  document.getElementById("result").scrollIntoView({behavior:"smooth",block:"start"});
+  return;
+ }
+ if(!clim){setPlace(lat,lon);return;} // データが無い時は同じ場所で取り直す
+ if(buildingChoice==="auto"&&building.count==null&&building.status!=="loading"){
+  loadBuilding(); // 自動で調べる設定なら建物の多さも調べ直す（終わったら自動で再計算）
+ }else{
+  applyBuilding();calc();
+ }
+ document.getElementById("result").scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.getElementById("recalcBtn").addEventListener("click",recalculate);
 loadBuilding();
 </script><script>
 document.getElementById("buildingHelpBtn").addEventListener("click",function(){var h=document.getElementById("buildingHelp");h.hidden=!h.hidden;this.setAttribute("aria-expanded",String(!h.hidden));});
