@@ -53,7 +53,14 @@ th{background:#eef6e8;width:42%}
 <select id="crop"></select>
 <div class="control seasonBtns">・<button type="button" class="seasonBtn selected" data-season="春" aria-pressed="true">春植え</button><button type="button" class="seasonBtn" data-season="秋" aria-pressed="false">秋植え</button></div>
 <div class="control" style="white-space:nowrap">・黒マルチを使わない <input type="radio" name="mulch" id="mulchNo" value="no" checked style="width:26px;height:26px;vertical-align:middle"> 使う <input type="radio" name="mulch" id="mulchYes" value="yes" style="width:26px;height:26px;vertical-align:middle"></div>
-<div class="control"><label>・周りの建物の多さ</label>
+<div class="control"><label style="display:inline">・周りの建物の多さ</label> <button type="button" id="buildingHelpBtn" aria-expanded="false" aria-controls="buildingHelp" style="font-size:15px;padding:3px 10px;border-radius:999px;border:2px solid #7aa66a;background:#fff;color:#2e6b2e;cursor:pointer;vertical-align:middle">説明</button>
+<div id="buildingHelp" hidden style="font-size:16px;color:#444;background:#eef6e8;border-radius:10px;padding:10px 14px;margin:8px 0;line-height:1.7">
+少ない：田んぼ・山・畑が多い<br>
+ふつう：住宅がまばら<br>
+多い：住宅地<br>
+とても多い：マンション・ビルが多い街中<br>
+自動で調べる：半径500mの建物数で判定
+</div>
 <div class="buildingBtns" id="buildingBtns">
 <button type="button" class="buildingBtn" data-value="auto" aria-pressed="false">自動で調べる</button>
 <button type="button" class="buildingBtn" data-value="0" aria-pressed="false">少ない</button>
@@ -579,4 +586,7 @@ document.querySelectorAll(".seasonBtn").forEach(function(btn){btn.addEventListen
 });});
 loadClimate();
 loadBuilding();
-</script></body></html>
+</script><script>
+document.getElementById("buildingHelpBtn").addEventListener("click",function(){var h=document.getElementById("buildingHelp");h.hidden=!h.hidden;this.setAttribute("aria-expanded",String(!h.hidden));});
+</script>
+</body></html>
