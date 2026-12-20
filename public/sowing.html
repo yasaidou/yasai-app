@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>種まき・植え付け最適日｜今年の野菜はどうだった？</title>
+<meta name="description" content="野菜と場所を選ぶと、過去5年の気候から種まき・植え付けの最適日の目安を地図で調べられます。登録不要です。">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+body{font-family:sans-serif;margin:0;background:#f4f8ef;color:#222;font-size:20px;line-height:1.6}
+main{max-width:900px;margin:auto;padding:16px}
+h1{font-size:30px;color:#2e6b2e}
+select,button{font-size:22px;padding:12px;border-radius:10px}
+select{width:100%;margin:8px 0}
+#map{height:380px;border-radius:12px;border:2px solid #7aa66a}
+.card{background:#fff;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 2px 8px #0002}
+#result{font-size:24px;font-weight:bold}
+.big{font-size:34px;color:#2e6b2e}
+label{font-size:22px}
+canvas{max-height:260px}
+.note{font-size:17px;color:#555}
+table{border-collapse:collapse;width:100%;font-size:18px}
+th,td{border:1px solid #cfe0c8;padding:8px;text-align:left;vertical-align:top}
+th{background:#eef6e8;width:42%}
+</style></head><body><main>
+<p><a href="index.html">← トップへもどる</a></p>
+<h1>🌱 種まき・植え付け最適日</h1>
+<p>野菜を選んで、地図をタップしてください。その場所の過去5年の気候から計算した目安の日が出ます。</p>
+<label for="crop">野菜を選ぶ</label>
+<select id="crop"></select>
+<label><input type="checkbox" id="mulch" style="width:26px;height:26px"> 黒マルチを使う</label>
+<div id="map"></div>
+<p id="place">神奈川県座間市入谷西5丁目54（標高およそ27m）<br><span class="note">緯度 35.4794 / 経度 139.3910</span></p>
+<div class="card"><div id="result">過去5年の気候を調べています…</div><p id="basis"></p>
+<h3 id="cropDataTitle">この野菜の計算に使ったデータ</h3>
+<div id="cropData"></div>
+<button id="detailBtn" type="button">詳細</button>
+<div id="detail" style="display:none">
+<p class="note" id="detailNote">過去5年の気象グラフ</p>
+<h3>気温（月平均 ℃）</h3><canvas id="cTemp"></canvas>
+<h3>霜の日（最低気温0℃未満・月平均日数）</h3><canvas id="cFrost"></canvas>
+<h3>雨量（月平均 mm）</h3><canvas id="cRain"></canvas>
+<h3>日照（月平均 時間）</h3><canvas id="cSun"></canvas>
+<h3>湿度（月平均 %）</h3><canvas id="cHum"></canvas>
+<h3>風速（月平均 m/s）</h3><canvas id="cWind"></canvas>
+</div></div>
+<p class="note">※日付は、選んだ場所に近い気象グリッドの過去5年（2021〜2025年）の気温・最低気温・霜・雨量・湿度・風速・日照と、その場所の標高から計算しています。住所その場所で測ったデータではありません。野菜ごとの「適した温度」「霜に弱い温度」「収穫時の暑さの上限」などは、品種共通の一般的な目安で、品種・土・日当たり・その年の天気で変わります。収穫時の気温も計算に入れています。暑すぎると枯れたり収穫量が減るため、収穫時期が暑くなりすぎる日は避けるようにしています。種袋の表示も確認してください。</p>
+<p><a href="index.html">← トップへもどる</a></p>
+</main>
+<script>
+// 野菜ごとの一般的な目安（基準日は持たない。日付は気候データから計算する）
+// win:探す季節の幅(月) t:植える頃に適した平均気温 ft:芽が出た後に傷む最低気温の目安
+// em:芽が出るまでの日数 days:収穫までの日数 hmin/hmax:収穫時の平均気温の適した範囲
+// heat:収穫時の最高気温の上限目安（超えると枯れ・収穫量減） rhw:収穫時の雨を避ける強さ hum:湿度の上限目安
+const CROPS={
+"いちご":{act:"苗を植える",win:[9,11],t:19,ft:-3,em:10,days:210,hmin:12,hmax:24,heat:30,rhw:0.5,hum:80,note:"春に収穫できます",humNote:"湿度が高いと灰色かび病が出やすくなります",windNote:"苗が乾かないよう、強い風の日は避けます"},
+"いんげん":{act:"種をまく",win:[4,6],t:18,ft:2,em:7,days:60,hmin:20,hmax:30,heat:34,rhw:0.3,hum:80,note:"霜が終わってからが安全です",humNote:"湿度が高いと病気が出やすくなります",windNote:"つるが風で傷まない場所が向きます"},
+"枝豆":{act:"種をまく",win:[4,6],t:17,ft:2,em:7,days:85,hmin:22,hmax:30,heat:34,rhw:0.3,hum:85,note:"夏に収穫できます",humNote:"水はけが悪いと根が傷みます",windNote:"倒れないよう土寄せが大切です"},
+"えんどう":{act:"種をまく",win:[10,12],t:13,ft:-4,em:10,days:180,hmin:15,hmax:24,heat:29,rhw:0.3,hum:85,note:"春に収穫できます",humNote:"湿度が高いとうどんこ病が出やすくなります",windNote:"つるを支柱に誘引します"},
+"オクラ":{act:"種をまく",win:[5,7],t:21,ft:5,em:10,days:70,hmin:24,hmax:33,heat:36,rhw:0.2,hum:85,note:"暖かくなってからが安全です",humNote:"暑さと湿り気が好きな野菜です",windNote:"背が高くなるので風で倒れにくくします"},
+"かぼちゃ":{act:"苗を植える",win:[4,6],t:18,ft:2,em:7,days:90,hmin:22,hmax:31,heat:35,rhw:0.3,hum:85,note:"夏に収穫できます",humNote:"湿度が高いとうどんこ病が出やすくなります",windNote:"つるが風でめくれないようにします"},
+"キャベツ":{act:"苗を植える",win:[2,4],t:11,ft:-4,em:7,days:80,hmin:15,hmax:24,heat:30,rhw:0.3,hum:85,note:"初夏に収穫できます",humNote:"水はけが悪いと根が傷みます",windNote:"苗が風で揺れると根付きが遅れます"},
+"きゅうり":{act:"苗を植える",win:[4,6],t:18,ft:3,em:7,days:55,hmin:22,hmax:31,heat:35,rhw:0.2,hum:85,note:"夏に収穫できます",humNote:"湿度が高いとべと病が出やすくなります",windNote:"葉が風で傷みやすい野菜です"},
+"ケール":{act:"種をまく",win:[2,4],t:11,ft:-5,em:7,days:70,hmin:12,hmax:24,heat:30,rhw:0.3,hum:85,note:"長く収穫できます",humNote:"水はけのよい土が向きます",windNote:"寒さと風には比較的強い野菜です"},
+"さつまいも":{act:"苗を植える",win:[4,6],t:19,ft:5,em:10,days:130,hmin:16,hmax:28,heat:33,rhw:0.5,hum:85,note:"秋に収穫できます",humNote:"水はけが悪いと芋が腐りやすくなります",windNote:"苗が乾かないよう植えた直後は注意します"},
+"さといも":{act:"種いもを植える",win:[4,6],t:17,ft:3,em:14,days:160,hmin:16,hmax:27,heat:32,rhw:0.3,hum:90,note:"秋に収穫できます",humNote:"湿り気が好きで、乾くと育ちが悪くなります",windNote:"大きな葉が風で破れやすい野菜です"},
+"ししとう":{act:"苗を植える",win:[4,6],t:19,ft:3,em:7,days:80,hmin:22,hmax:31,heat:35,rhw:0.2,hum:80,note:"夏から秋に収穫できます",humNote:"湿度が高いと病気が出やすくなります",windNote:"枝が風で折れないよう支柱をします"},
+"じゃがいも":{act:"種いもを植える",win:[2,4],t:8,ft:0,em:21,days:95,hmin:14,hmax:24,heat:30,rhw:1.0,hum:80,note:"梅雨の前に収穫できます",humNote:"冷たく湿った土では種いもが腐りやすくなります",windNote:"芽が出た後の強い風と霜に注意します"},
+"しょうが":{act:"種しょうがを植える",win:[4,6],t:18,ft:3,em:21,days:150,hmin:16,hmax:27,heat:32,rhw:0.3,hum:85,note:"秋に収穫できます",humNote:"湿り気が好きですが、水がたまると腐ります",windNote:"半日陰で風の当たりすぎない場所が向きます"},
+"ズッキーニ":{act:"苗を植える",win:[4,6],t:17,ft:2,em:7,days:55,hmin:20,hmax:29,heat:34,rhw:0.2,hum:85,note:"夏に収穫できます",humNote:"湿度が高いとうどんこ病が出やすくなります",windNote:"大きな葉が風で傷みやすい野菜です"},
+"だいこん":{act:"種をまく",win:[8,10],t:23,ft:-2,em:5,days:70,hmin:8,hmax:22,heat:28,rhw:0.3,hum:85,note:"秋から冬に収穫できます",humNote:"乾きすぎると根が割れやすくなります",windNote:"芽が出た直後の強い風に注意します"},
+"たまねぎ":{act:"苗を植える",win:[10,12],t:13,ft:-5,em:10,days:190,hmin:16,hmax:27,heat:32,rhw:1.0,hum:80,note:"春から初夏に収穫できます",humNote:"収穫時の雨で腐りやすくなります",windNote:"苗が風で倒れても根付けば回復します"},
+"とうもろこし":{act:"種をまく",win:[4,6],t:16,ft:2,em:7,days:90,hmin:22,hmax:31,heat:35,rhw:0.2,hum:85,note:"夏に収穫できます",humNote:"水不足だと実入りが悪くなります",windNote:"風で倒れやすいので土寄せが大切です"},
+"トマト":{act:"苗を植える",win:[4,6],t:16,ft:2,em:7,days:80,hmin:20,hmax:30,heat:34,rhw:0.3,hum:80,note:"夏に収穫できます",humNote:"湿度が高いと病気と実割れが増えます",windNote:"支柱で風から守ります"},
+"長ネギ":{act:"種をまく",win:[2,4],t:10,ft:-5,em:10,days:240,hmin:5,hmax:18,heat:26,rhw:0.3,hum:85,note:"冬に収穫できます",humNote:"水はけが悪いと根が傷みます",windNote:"細い苗は風で乾きやすいです"},
+"なす":{act:"苗を植える",win:[4,6],t:19,ft:3,em:7,days:80,hmin:22,hmax:31,heat:35,rhw:0.2,hum:85,note:"夏から秋に収穫できます",humNote:"水不足だと実が硬くなります",windNote:"枝が風で折れないよう支柱をします"},
+"にんじん":{act:"種をまく",win:[2,4],t:11,ft:-2,em:10,days:100,hmin:15,hmax:25,heat:30,rhw:0.3,hum:85,note:"初夏に収穫できます",humNote:"芽が出るまでは土を乾かさないことが大切です",windNote:"細かい種は風で飛びやすいです"},
+"にんにく":{act:"種にんにくを植える",win:[9,11],t:16,ft:-5,em:14,days:220,hmin:16,hmax:27,heat:32,rhw:1.0,hum:80,note:"初夏に収穫できます",humNote:"収穫時の雨で腐りやすくなります",windNote:"寒さと風には強い野菜です"},
+"白菜":{act:"種をまく",win:[8,10],t:22,ft:-2,em:5,days:85,hmin:5,hmax:20,heat:27,rhw:0.3,hum:85,note:"冬に収穫できます",humNote:"湿度が高いと軟腐病が出やすくなります",windNote:"芽が出た直後の強い風に注意します"},
+"バジル":{act:"苗を植える",win:[4,6],t:19,ft:5,em:7,days:60,hmin:22,hmax:31,heat:35,rhw:0.2,hum:80,note:"夏に収穫できます",humNote:"冷たい雨と湿度で傷みやすくなります",windNote:"葉が風で乾きやすいです"},
+"ピーマン":{act:"苗を植える",win:[4,6],t:19,ft:3,em:7,days:80,hmin:22,hmax:31,heat:35,rhw:0.2,hum:80,note:"夏から秋に収穫できます",humNote:"湿度が高いと病気が出やすくなります",windNote:"枝が風で折れないよう支柱をします"},
+"ビーツ":{act:"種をまく",win:[2,4],t:11,ft:-2,em:10,days:70,hmin:14,hmax:24,heat:30,rhw:0.3,hum:85,note:"初夏に収穫できます",humNote:"水はけのよい土が向きます",windNote:"芽が出た直後の強い風に注意します"},
+"ブロッコリー":{act:"苗を植える",win:[7,9],t:23,ft:-2,em:7,days:90,hmin:8,hmax:20,heat:27,rhw:0.3,hum:85,note:"冬に収穫できます",humNote:"湿度が高いと病気が出やすくなります",windNote:"苗が風で揺れると根付きが遅れます"},
+"ほうれん草":{act:"種をまく",win:[2,4],t:10,ft:-5,em:7,days:45,hmin:10,hmax:20,heat:27,rhw:0.3,hum:85,note:"春に収穫できます",humNote:"暑さと湿度で病気が出やすくなります",windNote:"寒さには強い野菜です"},
+"みょうが":{act:"根茎を植える",win:[2,4],t:11,ft:-2,em:21,days:150,hmin:20,hmax:28,heat:33,rhw:0.2,hum:90,note:"夏から秋に収穫できます",humNote:"湿り気が好きで、乾くと花芽が出にくくなります",windNote:"半日陰で風の当たりすぎない場所が向きます"},
+"山芋":{act:"種いもを植える",win:[4,6],t:17,ft:3,em:21,days:180,hmin:10,hmax:22,heat:29,rhw:0.3,hum:85,note:"秋から冬に収穫できます",humNote:"水はけが悪いと芋が腐りやすくなります",windNote:"つるを支柱に誘引します"},
+"レタス":{act:"苗を植える",win:[2,4],t:12,ft:-2,em:7,days:55,hmin:14,hmax:23,heat:29,rhw:0.3,hum:85,note:"春に収穫できます",humNote:"湿度が高いと腐りやすくなります",windNote:"葉が風で傷みやすい野菜です"},
+"ワケギ":{act:"球根を植える",win:[8,10],t:22,ft:-5,em:10,days:90,hmin:8,hmax:20,heat:27,rhw:0.3,hum:85,note:"冬から春に収穫できます",humNote:"水はけが悪いと球根が腐りやすくなります",windNote:"寒さと風には強い野菜です"}
+};
+const ML=[31,28,31,30,31,30,31,31,30,31,30,31];
+let lat=35.4794, lon=139.3910, elev=27, placeName="神奈川県座間市入谷西5丁目54";
+let clim=null, monthly=null, dataSource="", gridInfo="";
+const sel=document.getElementById("crop");
+Object.keys(CROPS).forEach(function(n){const o=document.createElement("option");o.value=n;o.textContent=n;sel.appendChild(o);});
+sel.value="じゃがいも";
+function fmt(doy){doy=((Math.round(doy)-1)%365+365)%365+1;const d=new Date(2025,0,doy);return (d.getMonth()+1)+"月"+d.getDate()+"日";}
+function r1(x){return Math.round(x*10)/10;}
+function avg(key,start,n){let s=0;for(let o=0;o<n;o++)s+=clim[key][((start+o)%365+365)%365];return s/n;}
+function score(c,doy,mulch){
+ const i=doy-1, mean=clim.mean[i]+(mulch?1.2:0);
+ let s=100; const diff=mean-c.t;
+ s-= diff>=0?Math.abs(diff)*3:Math.abs(diff)*8;
+ const fp=avg("frost",i+c.em,14), mn=avg("min",i+c.em,14);
+ s-= fp*(c.ft>=0?60:25);
+ s-= Math.max(0,c.ft-mn)*5;
+ const rain7=avg("rain",i,7)*7;
+ s-= Math.max(0,rain7-35)*0.12;
+ s-= Math.max(0,clim.hum[i]-c.hum)*0.4;
+ s-= Math.max(0,clim.wind[i]-4)*1.5;
+ s+= Math.min(clim.sun[i],9)*0.5;
+ const h=i+c.days, hm=avg("mean",h,7), hx=avg("max",h,7), hr=avg("rain",h,7)*7;
+ s-= Math.max(0,hm-c.hmax)*4;      // 収穫時が暑すぎる（枯れ・収穫量減）
+ s-= Math.max(0,c.hmin-hm)*4;      // 収穫時が寒すぎる
+ s-= Math.max(0,hx-c.heat)*3;      // 収穫時の最高気温が上限を超える
+ s-= Math.max(0,hr-35)*0.12*c.rhw; // 収穫時の雨
+ if(c.win[0]<=4)s-=(doy-(ML.slice(0,c.win[0]-1).reduce(function(a,b){return a+b;},0)+1))*0.08;
+ return s;
+}
+function bestDate(c,mulch){
+ const start=ML.slice(0,c.win[0]-1).reduce(function(a,b){return a+b;},0)+1;
+ const end=ML.slice(0,c.win[1]).reduce(function(a,b){return a+b;},0);
+ let best=start,bs=-1e9;
+ for(let d=start;d<=end;d++){const s=score(c,d,mulch);if(s>bs){bs=s;best=d;}}
+ let lo=best,hi=best;
+ while(lo>start&&score(c,lo-1,mulch)>=bs-3)lo--;
+ while(hi<end&&score(c,hi+1,mulch)>=bs-3)hi++;
+ return {doy:best,score:bs,lo:lo,hi:hi};
+}
+function calc(){
+ if(!clim)return;
+ const name=sel.value,c=CROPS[name],mulch=document.getElementById("mulch").checked;
+ const b=bestDate(c,mulch), withM=bestDate(c,true), without=bestDate(c,false);
+ const i=b.doy-1,h=i+c.days,hdoy=((h%365)+365)%365+1;
+ document.getElementById("result").innerHTML=
+  placeName+"（標高およそ"+Math.round(elev)+"m）の"+name+"は、<span class='big'>"+fmt(b.doy)+"ごろ</span>"+c.act+"のが最適です。"+
+  "目安の幅は"+fmt(b.lo)+"〜"+fmt(b.hi)+"です。"+
+  "黒マルチを使うと"+fmt(withM.doy)+"ごろ、使わないと"+fmt(without.doy)+"ごろです。"+c.note+"。";
+ document.getElementById("basis").textContent=
+  "過去5年（2021〜2025年）の気温、最低気温、霜の日、雨量、日照、湿度、風速と、その場所の標高、"+name+"が育つ温度、収穫時の気温から計算しました。"+dataSource;
+ document.getElementById("cropDataTitle").textContent=name+"の計算に使ったデータ";
+ const rows=[
+  ["場所と標高",placeName+"／標高およそ"+Math.round(elev)+"m"+gridInfo],
+  ["使った気候データ","過去5年（2021〜2025年）の日ごとの平均気温（前後7日で平均してなめらかにした値）・最高気温・最低気温・湿度・風速・雨量・日照。"+dataSource],
+  [name+"に適した植える頃の平均気温","約"+c.t+"℃（一般的な目安）"],
+  ["計算した最適日ごろの平均気温／最低気温","平均 "+r1(clim.mean[i])+"℃／最低 "+r1(clim.min[i])+"℃（過去5年のその日ごろ）"],
+  ["霜の目安","芽が出た後（約"+c.em+"日後から2週間）に最低気温0℃未満になる割合は約"+Math.round(avg("frost",i+c.em,14)*100)+"％。"+name+"が傷む最低気温の目安は約"+c.ft+"℃"],
+  ["雨量","植える頃の1週間の雨量は過去5年平均で約"+Math.round(avg("rain",i,7)*7)+"mm。多すぎると土が湿って傷むため計算に入れています"],
+  ["湿度","植える頃は約"+Math.round(clim.hum[i])+"％（上限の目安"+c.hum+"％）。"+c.humNote],
+  ["風速","植える頃は平均約"+r1(clim.wind[i])+"m/s。"+c.windNote],
+  ["日照","植える頃は1日約"+r1(clim.sun[i])+"時間"],
+  ["収穫までの日数と収穫日","約"+c.days+"日 → "+fmt(hdoy)+"ごろ収穫"],
+  ["収穫時の気温（大事）","収穫頃の平均気温は約"+r1(avg("mean",h,7))+"℃、最高気温は約"+r1(avg("max",h,7))+"℃。"+name+"に適した収穫時の平均気温は"+c.hmin+"〜"+c.hmax+"℃、最高気温の上限目安は"+c.heat+"℃。暑すぎると枯れたり収穫量が減るため、超える時期は避けて計算しています"],
+  ["収穫時の雨量","収穫頃の1週間の雨量は過去5年平均で約"+Math.round(avg("rain",h,7)*7)+"mm"+(c.rhw>=1?"。雨で腐りやすい野菜なので強く避けて計算しています":"")],
+  ["黒マルチの効果","土が約1.2℃暖かくなるものとして計算しています。黒マルチあり "+fmt(withM.doy)+"ごろ／なし "+fmt(without.doy)+"ごろ"]
+ ];
+ document.getElementById("cropData").innerHTML="<table>"+rows.map(function(r){return "<tr><th>"+r[0]+"</th><td>"+r[1]+"</td></tr>";}).join("")+"</table>";
+ if(chartsOpen)drawCharts();
+}
+const map=L.map("map").setView([lat,lon],13);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors"}).addTo(map);
+let marker=L.marker([lat,lon]).addTo(map);
+function smooth(a){return a.map(function(_,k){let s=0;for(let o=-7;o<=7;o++)s+=a[((k+o)%365+365)%365];return s/15;});}
+function buildClim(d){
+ const keys={mean:"temperature_2m_mean",max:"temperature_2m_max",min:"temperature_2m_min",hum:"relative_humidity_2m_mean",wind:"wind_speed_10m_mean",rain:"precipitation_sum",sun:"sunshine_duration"};
+ const sum={},cnt={};Object.keys(keys).forEach(function(k){sum[k]=Array(365).fill(0);cnt[k]=Array(365).fill(0);});
+ const frostN=Array(365).fill(0);
+ const mAgg={};Object.keys(keys).forEach(function(k){mAgg[k]=Array.from({length:12},function(){return{s:0,n:0};});});
+ const mFrost=Array(12).fill(0);
+ for(let idx=0;idx<d.time.length;idx++){
+  const dt=new Date(d.time[idx]+"T00:00:00");
+  let doy=Math.floor((dt-new Date(dt.getFullYear(),0,0))/86400000);
+  if(dt.getMonth()===1&&dt.getDate()===29)doy=59;
+  else if(doy>59&&((dt.getFullYear()%4===0&&dt.getFullYear()%100!==0)||dt.getFullYear()%400===0))doy--;
+  const i=doy-1,m=dt.getMonth();
+  Object.keys(keys).forEach(function(k){
+   let v=d[keys[k]][idx]; if(v==null)return;
+   if(k==="wind")v=v/3.6; if(k==="sun")v=v/3600;
+   sum[k][i]+=v;cnt[k][i]++;mAgg[k][m].s+=v;mAgg[k][m].n++;
+  });
+  if(d.temperature_2m_min[idx]!=null&&d.temperature_2m_min[idx]<0){frostN[i]++;mFrost[m]++;}
+ }
+ clim={};
+ Object.keys(keys).forEach(function(k){clim[k]=smooth(sum[k].map(function(s,i){return cnt[k][i]?s/cnt[k][i]:0;}));});
+ clim.frost=smooth(frostN.map(function(n,i){return cnt.min[i]?n/cnt.min[i]:0;}));
+ const mAvg=function(k){return mAgg[k].map(function(x){return x.n?r1(x.s/x.n):0;});};
+ const mPerYear=function(k){return mAgg[k].map(function(x){return r1(x.s/5);});};
+ monthly={temp:mAvg("mean"),frost:mFrost.map(function(n){return r1(n/5);}),rain:mPerYear("rain"),sun:mPerYear("sun"),hum:mAvg("hum"),wind:mAvg("wind")};
+}
+function fallbackClim(){
+ // 海老名付近の月平均目安から日ごとの値を補間（取得失敗時のみ）
+ const M={mean:[5.2,6.0,9.5,14.5,19,22.5,26,27,23.5,18,12.5,7.5],min:[0.2,0.3,2.8,8,12.5,16.5,21,22,18.5,13,6.5,1.5],max:[10,11,15,20,24,27,31,32,28,23,17,12],hum:[55,58,60,65,70,78,78,76,78,72,65,58],wind:[2.6,2.7,2.5,2.6,2.5,2.3,2.2,2.1,2.0,2.1,2.3,2.5],rain:[1.8,2.5,4.6,4.3,4.5,5.7,5.2,4.8,6.3,5.8,3.2,1.8],sun:[6.1,6.2,5.4,6.1,6.3,5.0,5.6,6.5,5.2,5.2,5.7,5.9]};
+ clim={};
+ Object.keys(M).forEach(function(k){
+  const a=[];
+  for(let doy=1;doy<=365;doy++){
+   let m=0,acc=0;while(doy>acc+ML[m]){acc+=ML[m];m++;}
+   const frac=(doy-acc)/ML[m], cur=M[k][m], nxt=M[k][(m+1)%12];
+   a.push(cur+(nxt-cur)*Math.max(0,frac-0.5));
+  }
+  clim[k]=smooth(a);
+ });
+ clim.frost=clim.min.map(function(v){return Math.max(0,Math.min(0.6,(2-v)/8));});
+ monthly={temp:M.mean,frost:[12,9,3.7,0.3,0,0,0,0,0,0,1,6],rain:M.rain.map(function(v,i){return Math.round(v*ML[i]);}),sun:M.sun.map(function(v,i){return Math.round(v*ML[i]);}),hum:M.hum,wind:M.wind};
+ dataSource="気象データを取得できなかったため、海老名付近の月平均の目安で計算しています。";
+ gridInfo="";
+}
+async function loadClimate(){
+ document.getElementById("result").textContent="過去5年の気候を調べています…";
+ try{
+  const url="https://archive-api.open-meteo.com/v1/archive?latitude="+lat+"&longitude="+lon+
+   "&start_date=2021-01-01&end_date=2025-12-31&daily=temperature_2m_mean,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,wind_speed_10m_mean,wind_speed_10m_max,precipitation_sum,sunshine_duration&timezone=Asia%2FTokyo";
+  const r=await fetch(url);const j=await r.json();
+  if(!j.daily||!j.daily.time)throw new Error("no data");
+  buildClim(j.daily);
+  dataSource="データはOpen-Meteoの過去気象（再解析グリッド）です。";
+  gridInfo="／気象グリッドは緯度"+r1(j.latitude*100)/100+"・経度"+r1(j.longitude*100)/100+"付近";
+  if(j.elevation!=null&&placeName.indexOf("入谷西5丁目54")<0)elev=j.elevation;
+ }catch(e){fallbackClim();}
+ calc();
+}
+async function setPlace(la,lo){
+ lat=la;lon=lo;marker.setLatLng([lat,lon]);
+ document.getElementById("place").innerHTML="調べています…<br><span class='note'>緯度 "+lat.toFixed(4)+" / 経度 "+lon.toFixed(4)+"</span>";
+ try{
+  const r=await fetch("https://api.open-meteo.com/v1/elevation?latitude="+lat+"&longitude="+lon);
+  const j=await r.json(); if(j.elevation&&j.elevation[0]!=null)elev=j.elevation[0];
+ }catch(e){}
+ try{
+  const r=await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+lat+"&lon="+lon+"&zoom=18&accept-language=ja");
+  const j=await r.json(); const a=j.address||{};
+  placeName=[a.state,a.city||a.town||a.village,a.suburb||a.neighbourhood,a.road].filter(Boolean).join("")||j.display_name||"選んだ場所";
+ }catch(e){placeName="選んだ場所";}
+ document.getElementById("place").innerHTML=placeName+"（標高およそ"+Math.round(elev)+"m）<br><span class='note'>緯度 "+lat.toFixed(4)+" / 経度 "+lon.toFixed(4)+"</span>";
+ loadClimate();
+}
+map.on("click",function(e){setPlace(e.latlng.lat,e.latlng.lng);});
+sel.addEventListener("change",calc);
+document.getElementById("mulch").addEventListener("change",calc);
+let chartsOpen=false, chartObjs=[];
+function drawCharts(){
+ if(!monthly)return;
+ chartObjs.forEach(function(c){c.destroy();});chartObjs=[];
+ const months=["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"];
+ const mk=function(id,vals,color){chartObjs.push(new Chart(document.getElementById(id),{type:"bar",data:{labels:months,datasets:[{data:vals,backgroundColor:color}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}}));};
+ mk("cTemp",monthly.temp,"#e07a3f");mk("cFrost",monthly.frost,"#5b8fd6");mk("cRain",monthly.rain,"#3f7fbf");
+ mk("cSun",monthly.sun,"#e0b83f");mk("cHum",monthly.hum,"#6aa66a");mk("cWind",monthly.wind,"#8888cc");
+ document.getElementById("detailNote").textContent="過去5年（2021〜2025年）の月平均です。地点："+placeName+"。"+dataSource;
+}
+document.getElementById("detailBtn").addEventListener("click",function(){
+ const el=document.getElementById("detail");
+ chartsOpen=el.style.display==="none";
+ el.style.display=chartsOpen?"block":"none";
+ if(chartsOpen)drawCharts();
+});
+loadClimate();
+</script></body></html>
