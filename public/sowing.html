@@ -23,7 +23,7 @@ body{font-family:sans-serif;margin:0;background:#f4f8ef;color:#222;font-size:20p
 main{max-width:900px;margin:auto;padding:16px}
 h1{font-size:30px;color:#2e6b2e}
 select,button{font-size:22px;padding:12px;border-radius:10px}
-select{width:100%;margin:8px 0}
+select{width:calc(100% - 1em);margin:8px 0 8px 1em;box-sizing:border-box}
 #map{height:380px;border-radius:12px;border:2px solid #7aa66a}
 .card{background:#fff;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 2px 8px #0002}
 #result{font-size:22px;line-height:1.6}
@@ -38,7 +38,7 @@ label{font-size:22px}
 table{border-collapse:collapse;width:100%;font-size:18px}
 th,td{border:1px solid #cfe0c8;padding:8px;text-align:left;vertical-align:top}
 th{background:#eef6e8;width:42%}
-.buildingBtns{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.buildingBtns{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 8px 1em}
 .buildingBtn{flex:0 1 auto;max-width:100%;box-sizing:border-box;height:54px;min-height:54px;font-size:18px;padding:6px 12px;background:#fff;border:2px solid #7aa66a;color:#222;cursor:pointer;border-radius:8px}
 .buildingBtn.selected{background:#2e6b2e;border-color:#2e6b2e;color:#fff;font-weight:bold}
 .seasonBtns{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -252,7 +252,7 @@ function applyBuilding(){
  if(climRaw.soil7)clim.soil7=climRaw.soil7.map(function(v){return v+building.adjMean*0.5+elevAdj;});
 }
 function buildingText(){
- if(building.status==="loading")return "自動で調べています…（最大10秒くらい。終わるまでは「ふつう」で計算）";
+ if(building.status==="loading")return "自動で調べています…（最大1分くらい。終わるまでは「ふつう」で計算）";
  if(building.status==="fail")return "自動で調べられませんでした。上のボタンで手で選んでください。今は「ふつう」で計算しています。";
  if(building.source==="manual")return "「"+BLEVELS[building.level].name+"」を選んでいます。平均+"+building.adjMean+"℃、最低+"+building.adjMin+"℃で補正（目安）。周りに合わせて変えられます。";
  const head=building.source==="cache"?"前に自動で調べた結果です：":"自動で調べました：";
@@ -295,42 +295,70 @@ async function loadBuilding(){
   building={status:"ok",count:cached,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:"cache"};
   updateBuildingInfo();applyBuilding();calc();return;
  }
- // 自動は押した時だけ。終わるまでは「ふつう」で計算し、最大10秒で必ず終わる
+ // 自動は押した時だけ。終わるまでは「ふつう」で計算し、最大1分くらいで必ず終わる
  building={status:"loading",count:null,level:1,adjMean:0.3,adjMin:0.6,source:"auto"};
  const started=Date.now();
  const showProgress=function(){
   if(token!==buildingToken||pToken!==placeToken)return;
   const sec=Math.floor((Date.now()-started)/1000);
-  document.getElementById("buildingInfo").textContent="自動で調べています… "+sec+"秒（最大10秒くらい。終わるまでは「ふつう」で計算）";
+  document.getElementById("buildingInfo").textContent="自動で調べています… "+sec+"秒（最大1分くらい。終わるまでは「ふつう」で計算）";
  };
  showProgress();buildingTick=setInterval(showProgress,500);
  applyBuilding();calc();
- const q="[out:json][timeout:8];way[\"building\"](around:500,"+lat+","+lon+");out count;";
- const endpoints=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter"];
- const ctrls=endpoints.map(function(){return new AbortController();});
+ const q="[out:json][timeout:25];way[\"building\"](around:500,"+lat+","+lon+");out count;";
+ // 公開Overpassは過負荷・故障が多いので、運営の違う接続先を同時に試し、全部だめならもう1回だけ試す
+ const endpoints=["https://maps.vk.com/osm/tools/overpass/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter","https://overpass.private.coffee/api/interpreter","https://overpass-api.de/api/interpreter"];
+ const ctrls=[];
  buildingCtrls=ctrls;
- const timer=setTimeout(function(){ctrls.forEach(function(c){try{c.abort();}catch(e){}});},10000);
- try{
-  const total=await new Promise(function(resolve,reject){
+ const deadline=Date.now()+75000;
+ const tryOnce=function(budgetMs){
+  return new Promise(function(resolve,reject){
    let fails=0;
-   endpoints.forEach(function(url,i){
-    fetch(url,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q),signal:ctrls[i].signal})
-     .then(function(r){if(!r.ok)throw new Error("overpass "+r.status);return r.json();})
-     .then(function(j){
+   endpoints.forEach(function(url){
+    const c=new AbortController();ctrls.push(c);
+    const to=setTimeout(function(){try{c.abort();}catch(e){}},budgetMs);
+    fetch(url+"?data="+encodeURIComponent(q),{signal:c.signal})
+     .then(function(r){if(!r.ok)throw new Error("overpass "+r.status);return r.text();})
+     .then(function(txt){
+      clearTimeout(to);
+      let j;try{j=JSON.parse(txt);}catch(e){throw new Error("not json");}
+      if(j.remark&&/error/i.test(j.remark))throw new Error(j.remark);
       const n=j.elements&&j.elements[0]&&j.elements[0].tags?parseInt(j.elements[0].tags.total,10):NaN;
       if(isNaN(n))throw new Error("no count");
       resolve(n);
-     },function(){if(++fails===endpoints.length)reject(new Error("all failed"));});
+     },function(){clearTimeout(to);if(++fails===endpoints.length)reject(new Error("all failed"));});
    });
   });
-  clearTimeout(timer);
+ };
+ try{
+  let total;
+  try{total=await tryOnce(20000);}
+  catch(e1){
+   try{
+    await new Promise(function(r){setTimeout(r,1000);});
+    total=await tryOnce(20000);
+   }catch(e2){
+    // 最後の手段: OpenStreetMap本体から半径500m四方の建物を数える（四角い範囲なので円の面積に直す）
+    const dLat=500/111320, dLon=500/(111320*Math.cos(lat*Math.PI/180));
+    const bbox=(lon-dLon)+","+(lat-dLat)+","+(lon+dLon)+","+(lat+dLat);
+    const c=new AbortController();ctrls.push(c);
+    const to=setTimeout(function(){try{c.abort();}catch(e){}},30000);
+    try{
+     const r=await fetch("https://api.openstreetmap.org/api/0.6/map?bbox="+bbox,{signal:c.signal});
+     if(!r.ok)throw new Error("osm "+r.status);
+     const txt=await r.text();
+     const ways=txt.match(/<way [\s\S]*?<\/way>/g)||[];
+     let n=0;ways.forEach(function(w){if(w.indexOf('k="building"')>=0)n++;});
+     total=Math.round(n*Math.PI/4);
+    }finally{clearTimeout(to);}
+   }
+  }
   if(token!==buildingToken||pToken!==placeToken)return;
   ctrls.forEach(function(c){try{c.abort();}catch(e){}});
   saveBuildingCache(total);
   const lv=levelFromCount(total);
   building={status:"ok",count:total,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:"auto"};
  }catch(e){
-  clearTimeout(timer);
   if(token!==buildingToken||pToken!==placeToken)return;
   // 失敗したら手選びの「ふつう」に戻す。次の地図タップで勝手に再試行しない
   building={status:"fail",count:null,level:1,adjMean:0.3,adjMin:0.6,source:"manual"};
@@ -698,10 +726,25 @@ async function loadClimate(token){
   // elevation=nanで気象グリッドの標高のままの気温を取り、標高の差は自分で補正する（二重補正を避ける）
   const url="https://archive-api.open-meteo.com/v1/archive?latitude="+lat+"&longitude="+lon+
    "&start_date=2021-01-01&end_date=2025-12-31&daily=temperature_2m_mean,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,wind_speed_10m_mean,precipitation_sum,sunshine_duration,soil_temperature_0_to_7cm_mean,soil_temperature_7_to_28cm_mean,soil_moisture_0_to_7cm_mean,shortwave_radiation_sum&timezone=Asia%2FTokyo&elevation=nan";
-  // ひまわり衛星（JMA/JAXA）の日射量。取れなければ再解析の日射量で代用し、画面に注意を出す
+  // ひまわり衛星（JMA/JAXA）の日射量。衛星APIは返事が遅く、たまに失敗するので最大3回まで取り直す。
+  // それでも取れなければ再解析の日射量で代用し、画面に注意を出す
   const satUrl="https://satellite-api.open-meteo.com/v1/archive?latitude="+lat+"&longitude="+lon+
-   "&start_date=2021-01-01&end_date=2025-12-31&daily=shortwave_radiation_sum&timezone=Asia%2FTokyo";
-  const satPromise=fetch(satUrl).then(function(r){return r.json();}).then(function(j){return j.daily&&j.daily.time?j.daily:null;}).catch(function(){return null;});
+   "&start_date=2021-01-01&end_date=2025-12-31&daily=shortwave_radiation_sum&timezone=Asia%2FTokyo&models=jma_jaxa_himawari";
+  const satPromise=(async function(){
+   for(let attempt=0;attempt<3;attempt++){
+    try{
+     const r=await fetch(satUrl);
+     if(!r.ok)throw new Error("satellite "+r.status);
+     const j=await r.json();
+     const vals=j.daily&&j.daily.shortwave_radiation_sum;
+     if(j.daily&&j.daily.time&&vals&&vals.some(function(v){return v!=null;}))return j.daily;
+     throw new Error("satellite no data");
+    }catch(e){
+     if(attempt<2)await new Promise(function(res){setTimeout(res,attempt===0?1500:3000);});
+    }
+   }
+   return null;
+  })();
   const r=await fetch(url);const j=await r.json();
   if(token!==placeToken)return;
   if(!j.daily||!j.daily.time)throw new Error("no data");

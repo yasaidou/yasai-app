@@ -70,7 +70,7 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <h1 style="margin:6px 0 10px;font-size:28px">今年の野菜はどうだった？</h1>
     <button type="button" style="width:100%;margin:0" onclick="document.getElementById('areaSection').scrollIntoView({behavior:'smooth'})">豊作・不作の情報をマップで見る</button>
     <button type="button" style="width:100%;margin:10px 0 0" onclick="document.getElementById('postHarvest').scrollIntoView({behavior:'smooth'})">豊作・不作の情報を投稿する</button>
-    <button type="button" style="width:100%;margin:10px 0 0" onclick="location.href='sowing.html'">🌱 種まき・植え付けの最適日を調べる</button>
+    <button type="button" style="width:100%;margin:10px 0 0" onclick="location.href='sowing.html'">🌱 種まき・植え付けの最適日を見る</button>
     <div style="display:flex;gap:14px;align-items:center;margin-top:12px">
       <img src="/hero.jpg" alt="畑で野菜を持つ親子">
       <p style="margin:0">ご近所から世界まで豊作・不作の情報を見ることができます。あなたの投稿を世界中の菜園仲間が待っています。あなたも投稿の種を蒔きませんか？</p>
@@ -193,11 +193,6 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     <p class="small" style="margin:2px 0 8px">※商用利用・宣伝目的の投稿はお断りします。</p>
     <p class="small" id="boardSummary"></p>
     <p id="boardRegionLine">投稿に表示される地域：<strong id="boardRegion"></strong>。住所や本当の名前は出ません。</p>
-    <div id="boardMap" style="height:300px;border-radius:16px;border:2px solid var(--line);margin:10px 0"></div>
-    <p class="small" style="margin:2px 0">地図：© OpenStreetMap contributors</p>
-    <p class="small" id="boardPinHint" style="margin:2px 0">ピンを押すとその投稿が見られます。コメントもできます。</p>
-    <p class="small" id="boardPinLegend" style="margin:2px 0"><span style="color:#3d7a33;font-weight:700">● 緑</span>＝ふつうの投稿<span style="color:#d84f35;font-weight:700">● 赤</span>＝動物目撃の投稿</p>
-    <p class="small" id="boardPinNote" style="margin:2px 0">（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）</p>
     <label style="margin-bottom:2px" id="boardAreaLabel">あなたの地域</label>
     <p class="small" id="boardMapTapHint">地図をクリック（タップ）して、あなたの地域を決めるか又は下記のプルダウンで選択してください。</p>
     <div class="row">
@@ -214,6 +209,11 @@ button.secondary{background:#eee2c8;color:var(--ink)}button:disabled{opacity:.55
     </div>
     <p id="boardRadiusText" style="text-align:center;font-weight:700;font-size:19px;margin:4px 0 0"></p>
     <input id="boardRadius" type="range" min="0" max="12" step="1" value="4" aria-label="広さ" style="margin:0;padding:0;height:24px">
+    <div id="boardMap" style="height:300px;border-radius:16px;border:2px solid var(--line);margin:10px 0"></div>
+    <p class="small" style="margin:2px 0">地図：© OpenStreetMap contributors</p>
+    <p class="small" id="boardPinHint" style="margin:2px 0">ピンを押すとその投稿が見られます。コメントもできます。</p>
+    <p class="small" id="boardPinLegend" style="margin:2px 0"><span style="color:#3d7a33;font-weight:700">● 緑</span>＝ふつうの投稿<span style="color:#d84f35;font-weight:700">● 赤</span>＝動物目撃の投稿</p>
+    <p class="small" id="boardPinNote" style="margin:2px 0">（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）</p>
     <p class="small" id="boardNotice" style="background:#fdeceb;border:2px solid #d84f35;border-radius:12px;padding:10px">お願い：住所・電話番号・本当の名前など、人が分かることは書かないでください。ニックネームは、作った名前を使ってください。写真にも、住所や人が分かるものを写さないでください。</p>
     <label for="nickname" id="nicknameLabel">ニックネーム（なくても大丈夫です）</label>
     <input id="nickname" maxlength="10" autocomplete="nickname" placeholder="例：畑のたろう">
