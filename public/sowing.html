@@ -81,10 +81,10 @@ th{background:#eef6e8;width:42%}
 <div id="map" role="application" aria-label="場所を選ぶ地図。タップするとその場所の種まき・植え付けの最適日を計算します"></div>
 <p id="place">地図をタップして、畑のある場所を選んでください。</p>
 <div class="card"><p id="dataWarning" class="warn" role="alert"></p><div id="result">野菜を選んで、地図で畑のある場所をタップしてください。最適日が表示されます。</div><p id="weatherAdvice" style="font-size:20px;white-space:pre-line"></p><p id="basis"></p>
-<h3 id="cropDataTitle">この野菜の最適日の計算をするために参照した情報</h3>
+<h3 id="cropDataTitle">この野菜の最適日の計算をするために考慮した内容</h3>
 <div id="cropData"></div>
 </div>
-<p class="note">※近年の気候変動を考え、30年平均ではなく直近5年（2021〜2025年）の再解析データを用いています。ただし5年は年の変動の影響を受けやすく、結果は目安です。気温・地温・土の水分は近くの広い範囲の平均（再解析の計算値）で、畑その場所の実測とは少し違うことがあります。日射量はひまわり衛星の観測（約5kmの格子）から求めた値です。品種・土・日当たり・その年の天気で変わります。種袋も確認してください。</p>
+<p class="note">※近年の気候変動を考え、30年平均ではなく直近5年（2021〜2025年）の再解析データを用いています。ただし5年は年の変動の影響を受けやすく、結果は目安です。気温・地温・土の水分は、表の「標高」行に書いた気象データの場所を中心とする広い範囲の平均（再解析の計算値）で、畑その場所の実測とは少し違うことがあります。日射量はひまわり衛星の観測（約5kmの格子）から求めた値です。品種・土・日当たり・その年の天気で変わります。種袋も確認してください。</p>
 <p><a href="index.html">← トップへもどる</a></p>
 </main>
 <script>
@@ -168,14 +168,31 @@ const EXTRA={
 "ワケギ":{kind:"plant",season:"秋"}
 };
 const ML=[31,28,31,30,31,30,31,31,30,31,30,31];
-let lat=null, lon=null, elev=null, gridElev=null, elevAdj=0, elevOk=false, placeName="";
+let lat=null, lon=null, elev=null, gridElev=null, gridLat=null, gridLon=null, gridPlaceName="", elevAdj=0, elevOk=false, placeName="";
 let clim=null, climRaw=null, gridInfo="", radSource="日射量";
 let dataWarnings=[], usingFallback=false, placeToken=0, placeLoading=false;
 function elevText(){return elev==null?"標高は調べられませんでした":"標高およそ"+Math.round(elev)+"m";}
+function gridPlaceText(){
+ if(gridLat==null||gridLon==null||gridElev==null)return "";
+ return "気象データの場所：緯度"+gridLat.toFixed(4)+"・経度"+gridLon.toFixed(4)+"（"+(gridPlaceName?gridPlaceName+"付近、":"")+"標高およそ"+Math.round(gridElev)+"m）。";
+}
 function elevAdjText(){
  if(gridElev==null)return "気候データが取れなかったため、標高による気温の補正はしていません";
- if(!elevOk)return "標高が調べられなかったため、標高による気温の補正はしていません";
- return "近くの気象データの標高（およそ"+Math.round(gridElev)+"m）との差で、気温・地温を"+(elevAdj>0?"+":"")+r1(elevAdj)+"℃補正して計算（標高100mで約0.65℃）";
+ if(!elevOk)return gridPlaceText()+"畑の標高が調べられなかったため、標高による気温の補正はしていません";
+ return gridPlaceText()+"その標高と畑の標高の差で、気温・地温を"+(elevAdj>0?"+":"")+r1(elevAdj)+"℃補正して計算（標高100mで約0.65℃）";
+}
+async function reverseGridPlace(token){
+ gridPlaceName="";
+ if(gridLat==null||gridLon==null)return;
+ try{
+  const ctrl=("AbortController" in window)?new AbortController():null;
+  const timer=ctrl?setTimeout(function(){ctrl.abort();},5000):null;
+  const r=await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+gridLat+"&lon="+gridLon+"&zoom=14&accept-language=ja",ctrl?{signal:ctrl.signal}:undefined);
+  if(timer)clearTimeout(timer);
+  const j=await r.json();const a=j.address||{};
+  if(token!==placeToken)return;
+  gridPlaceName=[a.state||a.province,a.city||a.town||a.village||a.county,a.quarter||a.suburb||a.neighbourhood].filter(Boolean).join("");
+ }catch(e){if(token!==placeToken)return;gridPlaceName="";}
 }
 function updateWarnings(){
  const el=document.getElementById("dataWarning");
@@ -204,7 +221,7 @@ function applyBuilding(){
  if(!climRaw)return;
  clim={};
  Object.keys(climRaw).forEach(function(k){clim[k]=climRaw[k].slice();});
- // 標高の補正（気象グリッドの標高との差×0.0065℃/m）と建物の補正を足す
+ // 標高（気象グリッドの標高との差×0.0065℃/m）と建物の補正を足す
  clim.mean=climRaw.mean.map(function(v){return v+building.adjMean+elevAdj;});
  clim.max=climRaw.max.map(function(v){return v+building.adjMean*0.6+elevAdj;});
  clim.min=climRaw.min.map(function(v){return v+building.adjMin+elevAdj;});
@@ -556,12 +573,12 @@ function calc(){
   "⚠️ 気候データを取得できなかったため、海老名付近の目安で計算しています。実際の場所とは違うことがあります。":
   "過去5年の気温・霜・雨量・湿度・風速・日照時間、地温・土の水分、"+radSource+"、"+((elevOk&&gridElev!=null)?"標高、":"")+"建物の多さ、収穫ごろの気温から計算しました。";
  updateWeatherAdvice(c,ex,b);
- document.getElementById("cropDataTitle").textContent=name+"の最適日の計算をするために参照した情報";
+ document.getElementById("cropDataTitle").textContent=name+"の最適日の計算をするために考慮した内容";
  const rows=[
-  ["標高の補正",elevAdjText()+gridInfo],
-  ["気温","適温 約"+c.t+"℃／"+(ok?"この頃":"一番条件の良かった頃でも")+" 平均"+r1(clim.mean[i]+mulchAdj)+"℃"+(mulch?"（黒マルチ補正後）":"")+"・最低"+r1(clim.min[i])+"℃"],
-  ["霜・寒さ","芽が出た後（約"+c.em+"日後〜2週間）に、傷む目安の約"+c.ft+"℃未満になる割合 約"+Math.round(coldProp(c.ft,i+c.em,14)*100)+"％"],
-  ["雨量・湿度・風速・日照時間","1週間の雨量 約"+Math.round(avg("rain",i,7)*7)+"mm／湿度 約"+Math.round(clim.hum?clim.hum[i]:0)+"％／風速 約"+r1(clim.wind?clim.wind[i]:0)+"m/s／日照時間 約"+r1(clim.sun?clim.sun[i]:0)+"時間。"+c.humNote],
+  ["標高",elevAdjText()+gridInfo],
+  ["植える頃の気温",name+"の"+seasonChoice+"植えに適した平均気温は約"+c.t+"℃です。"+(ok?"最適日の頃":"一番条件の良かった頃でも")+"（"+(usingFallback?"目安":"過去5年平均")+"）は平均気温"+r1(clim.mean[i]+mulchAdj)+"℃"+(mulch?"（黒マルチ補正後）":"")+"、最低気温"+r1(clim.min[i])+"℃です。"],
+  ["芽が出た後の霜・寒さ","芽が出た後（約"+c.em+"日後〜2週間）に、傷む目安の約"+c.ft+"℃未満になる割合 約"+Math.round(coldProp(c.ft,i+c.em,14)*100)+"％"],
+  ["雨量・湿度・風速・日照時間",(ok?"最適日の頃":"一番条件の良かった頃でも")+"の1週間（"+(usingFallback?"目安":"過去5年平均")+"）です。雨量は1週間で約"+Math.round(avg("rain",i,7)*7)+"mmです。湿度は平均約"+Math.round(avg("hum",i,7))+"％で、"+c.humNote+"。風速は平均約"+r1(avg("wind",i,7))+"m/sで、強すぎると苗が傷みます。日照時間は1日平均約"+r1(avg("sun",i,7))+"時間で、長いほどよく育ちます。"],
   ["地温・土の水分・日射量",(clim.soil0&&clim.moist0&&clim.rad)?"地温"+(mulch?"（黒マルチ補正後）":"")+" 深さ0〜7cm 約"+r1(avg("soil0",i,7)+mulchAdj)+"℃／7〜28cm 約"+r1(avg("soil7",i,7)+mulchAdj7)+"℃（目安 約"+(c.t+1)+"℃。種は地温で芽が出ます）／土の水分 約"+Math.round(avg("moist0",i,7)*100)+"％（乾きすぎ・湿りすぎを回避）／"+radSource+" 約"+r1(avg("rad",i,7))+"MJ/m²・日":"この場所では地温・土の水分・日射量のデータが取れなかったため、計算に入れていません"],
   ["収穫予定日",ok?"約"+c.days+"日後、"+fmt(hdoy)+"ごろ":"難しいため出しません"],
   ok?["種まき・植え付け最適日から収穫時までの気温","この期間の平均 約"+r1(avg("mean",i,c.days+1))+"℃・最高気温の平均 約"+r1(avg("max",i,c.days+1))+"℃。収穫ごろは平均 約"+r1(avg("mean",h,7))+"℃・最高 約"+r1(avg("max",h,7))+"℃（収穫に適した平均 "+c.hmin+"〜"+c.hmax+"℃、最高の上限 "+c.heat+"℃）で、暑すぎると枯れ・収穫量減のため避けて計算"]
@@ -639,19 +656,23 @@ async function loadClimate(token){
   const r=await fetch(url);const j=await r.json();
   if(token!==placeToken)return;
   if(!j.daily||!j.daily.time)throw new Error("no data");
+  gridLat=(j.latitude!=null)?j.latitude:null;
+  gridLon=(j.longitude!=null)?j.longitude:null;
+  const gridPlacePromise=reverseGridPlace(token);
   const sat=await satPromise;
+  await gridPlacePromise;
   if(token!==placeToken)return;
   const satOk=!!(sat&&sat.time.length===j.daily.time.length);
   usingFallback=false;
   gridElev=(j.elevation!=null)?j.elevation:null;
   elevAdj=(elevOk&&gridElev!=null)?(gridElev-elev)*0.0065:0;
   const missing=buildClim(j.daily,satOk?sat:null);
-  gridInfo="／気温は近くの広い範囲の平均です";
+  gridInfo="／気温はこの場所を中心とする広い範囲の平均です";
   if(!satOk)dataWarnings.push("ひまわり衛星の日射量を取得できなかったため、再解析の日射量で計算しています。");
   if(missing.length)dataWarnings.push(missing.join("・")+"のデータが取れなかったため、その分は計算に入れていません。");
  }catch(e){
   if(token!==placeToken)return;
-  gridElev=null;elevAdj=0;
+  gridElev=null;gridLat=null;gridLon=null;gridPlaceName="";elevAdj=0;
   fallbackClim();
   dataWarnings.push("気候データを取得できなかったため、海老名付近の目安で計算しています。実際の場所とは違うことがあります。もう一度地図をタップすると再取得します。");
  }
@@ -665,7 +686,7 @@ async function setPlace(la,lo){
  placeLoading=true;weatherToken++;
  document.getElementById("result").textContent="過去5年の気候を調べています…";
  document.getElementById("weatherAdvice").textContent="";
- lat=la;lon=lo;elev=null;gridElev=null;elevAdj=0;elevOk=false;usingFallback=false;dataWarnings=[];updateWarnings();
+ lat=la;lon=lo;elev=null;gridElev=null;gridLat=null;gridLon=null;gridPlaceName="";elevAdj=0;elevOk=false;usingFallback=false;dataWarnings=[];updateWarnings();
  if(marker)marker.setLatLng([lat,lon]);else marker=L.marker([lat,lon]).addTo(map);loadBuilding();
  document.getElementById("place").innerHTML="調べています…<br><span class='note'>緯度 "+lat.toFixed(4)+" / 経度 "+lon.toFixed(4)+"</span>";
  try{
