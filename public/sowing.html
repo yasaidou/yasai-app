@@ -17,28 +17,34 @@ select{width:100%;margin:8px 0}
 #result{font-size:24px;font-weight:bold}
 .big{font-size:34px;color:#2e6b2e}
 label{font-size:22px}
+.control{display:block;margin:16px 0}
+.control label{display:block;margin-bottom:6px}
 canvas{max-height:260px}
 .note{font-size:17px;color:#555}
 table{border-collapse:collapse;width:100%;font-size:18px}
 th,td{border:1px solid #cfe0c8;padding:8px;text-align:left;vertical-align:top}
 th{background:#eef6e8;width:42%}
+.buildingBtns{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.buildingBtn{flex:1 1 30%;min-height:52px;font-size:18px;padding:8px 6px;background:#fff;border:3px solid #7aa66a;color:#222;cursor:pointer}
+.buildingBtn.selected{background:#2e6b2e;border-color:#2e6b2e;color:#fff;font-weight:bold}
 </style></head><body><main>
 <p><a href="index.html">← トップへもどる</a></p>
 <h1>🌱 種まき・植え付け最適日</h1>
 <p>野菜を選んで、地図をタップしてください。その場所の過去5年の気候から計算した目安の日が出ます。</p>
-<label for="crop">野菜を選ぶ</label>
+<p class="note" style="font-size:14px">※この日は目安です。その年の天気、品種、土、日当たりで結果は変わります。栽培の判断はご自身でお願いします。うまく育たなかった場合でも、責任は負えません。種袋の表示も確認してください。</p>
+<label for="crop">・野菜を選ぶ</label>
 <select id="crop"></select>
-<label><input type="checkbox" id="mulch" style="width:26px;height:26px"> 黒マルチを使う</label>
-<label for="building">周りの建物の多さ</label>
-<select id="building">
-<option value="auto">自動で調べる（地図データ）</option>
-<option value="0">少ない（畑・田んぼが多い）</option>
-<option value="1">ふつう</option>
-<option value="2">多い（住宅地）</option>
-<option value="3">とても多い（建物が密集）</option>
-</select>
+<div class="control"><label>・黒マルチを使う <input type="checkbox" id="mulch" style="width:26px;height:26px;vertical-align:middle"></label></div>
+<div class="control"><label>・周りの建物の多さ</label>
+<div class="buildingBtns" id="buildingBtns">
+<button type="button" class="buildingBtn selected" data-value="auto" aria-pressed="true">自動で調べる</button>
+<button type="button" class="buildingBtn" data-value="0" aria-pressed="false">少ない</button>
+<button type="button" class="buildingBtn" data-value="1" aria-pressed="false">ふつう</button>
+<button type="button" class="buildingBtn" data-value="2" aria-pressed="false">多い</button>
+<button type="button" class="buildingBtn" data-value="3" aria-pressed="false">とても多い</button>
+</div></div>
 <p class="note" id="buildingInfo">周りの建物の多さを調べています…</p>
-<p class="note">🏘️ 建物が多い場所は、コンクリートやアスファルトが昼間の熱をためて、夜も冷えにくくなります（ヒートアイランド）。そのため霜が弱まり、植え付けが少し早まることがあります。反対に建物が少ない畑や田んぼの近くは、夜に冷えやすく霜が強くなります。ここでは半径500m以内の建物の数から、平均気温と最低気温に少し足して計算しています。ただし目安で、風通しや日陰、川や森の近さでも変わります。</p>
+<p class="note">🏘️ 建物が多いと夜も冷えにくく、霜が弱まります（ヒートアイランド）。半径500mの建物数で、気温を少し補正します。</p>
 <div id="map"></div>
 <p id="place">神奈川県座間市入谷西5丁目54（標高およそ27m）<br><span class="note">緯度 35.4794 / 経度 139.3910</span></p>
 <div class="card"><div id="result">過去5年の気候を調べています…</div><p id="basis"></p>
@@ -54,7 +60,7 @@ th{background:#eef6e8;width:42%}
 <h3>湿度（月平均 %）</h3><canvas id="cHum"></canvas>
 <h3>風速（月平均 m/s）</h3><canvas id="cWind"></canvas>
 </div></div>
-<p class="note">※本推定では、近年の気候変動に伴う気温上昇および降水パターンの変化を考慮し、長期平年値ではなく直近5年間の観測・再解析データを用いています。過去30年の平均を用いると、現在の生育環境との間に系統的なずれが生じるため、直近の気候状態を反映させることを優先しました。ただし5年間は標本数が限られるため、年ごとの変動の影響を受けやすく、結果は確率的な目安としてご利用ください。日付は、選んだ場所に近い気象グリッドの過去5年（2021〜2025年）の気温・最低気温・霜・雨量・湿度・風速・日照と、その場所の標高から計算しています。住所その場所で測ったデータではありません。野菜ごとの「適した温度」「霜に弱い温度」「収穫時の暑さの上限」などは、品種共通の一般的な目安で、品種・土・日当たり・その年の天気で変わります。周りの建物の多さ（半径500m以内の建物の数）による暖かさも計算に入れています。建物が多いと夜も冷えにくく霜が弱まりますが、補正は目安です。収穫時の気温も計算に入れています。暑すぎると枯れたり収穫量が減るため、収穫時期が暑くなりすぎる日は避けるようにしています。種袋の表示も確認してください。</p>
+<p class="note">※近年の気候変動を考え、30年平均ではなく直近5年（2021〜2025年）の再解析データを用いています。ただし5年は年の変動の影響を受けやすく、結果は目安です。気温は近くの広い範囲の平均で、畑とは少し違うことがあります。品種・土・日当たり・その年の天気で変わります。種袋も確認してください。</p>
 <p><a href="index.html">← トップへもどる</a></p>
 </main>
 <script>
@@ -109,6 +115,7 @@ const BLEVELS=[
 ];
 let building={status:"loading",count:null,level:null,adjMean:0,adjMin:0,source:""};
 let buildingToken=0;
+let buildingChoice="auto";
 function levelFromCount(c){return c<80?0:c<400?1:c<1000?2:3;}
 function applyBuilding(){
  if(!climRaw)return;
@@ -121,18 +128,18 @@ function applyBuilding(){
  clim.frost=climRaw.frost.map(function(v){return v*ff;});
 }
 function buildingText(){
- if(building.status==="loading")return "周りの建物の多さを調べています…（調べ終わるまでは補正なしで計算しています）";
- if(building.status==="fail")return "建物の数を自動で調べられませんでした。補正なしで計算しています。上の「周りの建物の多さ」で自分で選ぶこともできます。";
- const cnt=building.count!=null?"半径500m以内に建物が約"+building.count+"棟、":"";
- return cnt+"建物の多さは「"+BLEVELS[building.level].name+"」です。"+building.source+"平均気温に約+"+building.adjMean+"℃、最低気温に約+"+building.adjMin+"℃足して計算しています（目安）。";
+ if(building.status==="loading")return "建物の多さを調べています…（終わるまでは補正なし）";
+ if(building.status==="fail")return "建物数を調べられませんでした。補正なしです。上のボタンで自分でも選べます。";
+ const cnt=building.count!=null?"半径500mに約"+building.count+"棟、":"";
+ return cnt+"「"+BLEVELS[building.level].name+"」。平均+"+building.adjMean+"℃、最低+"+building.adjMin+"℃で補正（目安）。";
 }
 function updateBuildingInfo(){document.getElementById("buildingInfo").textContent=buildingText();}
 async function loadBuilding(){
  const token=++buildingToken;
- const selB=document.getElementById("building").value;
+ const selB=buildingChoice;
  if(selB!=="auto"){
   const lv=parseInt(selB,10);
-  building={status:"ok",count:null,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:"自分で選んだ多さです。"};
+  building={status:"ok",count:null,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:""};
   updateBuildingInfo();applyBuilding();calc();return;
  }
  building={status:"loading",count:null,level:null,adjMean:0,adjMin:0,source:""};
@@ -148,7 +155,7 @@ async function loadBuilding(){
   if(isNaN(total))throw new Error("no count");
   if(token!==buildingToken)return;
   const lv=levelFromCount(total);
-  building={status:"ok",count:total,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:"地図データ（OpenStreetMap）で数えました。"};
+  building={status:"ok",count:total,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:""};
  }catch(e){
   if(token!==buildingToken)return;
   building={status:"fail",count:null,level:null,adjMean:0,adjMin:0,source:""};
@@ -201,23 +208,18 @@ function calc(){
   "目安の幅は"+fmt(b.lo)+"〜"+fmt(b.hi)+"です。"+
   "黒マルチを使うと"+fmt(withM.doy)+"ごろ、使わないと"+fmt(without.doy)+"ごろです。"+c.note+"。";
  document.getElementById("basis").textContent=
-  "過去5年（2021〜2025年）の気温、最低気温、霜の日、雨量、日照、湿度、風速と、その場所の標高、周りの建物の多さ、"+name+"が育つ温度、収穫時の気温から計算しました。"+dataSource;
+  "過去5年の気温・霜・雨・日照・湿度・風、標高、建物の多さ、収穫時の気温から計算しました。";
  document.getElementById("cropDataTitle").textContent=name+"の計算に使ったデータ";
  const rows=[
-  ["場所と標高",placeName+"／標高およそ"+Math.round(elev)+"m"+gridInfo],
-  ["使った気候データ","過去5年（2021〜2025年）の日ごとの平均気温（前後7日で平均してなめらかにした値）・最高気温・最低気温・湿度・風速・雨量・日照。"+dataSource],
-  [name+"に適した植える頃の平均気温","約"+c.t+"℃（一般的な目安）"],
-  ["計算した最適日ごろの平均気温／最低気温","平均 "+r1(clim.mean[i])+"℃／最低 "+r1(clim.min[i])+"℃（過去5年のその日ごろ）"],
-  ["霜の目安","芽が出た後（約"+c.em+"日後から2週間）に最低気温0℃未満になる割合は約"+Math.round(avg("frost",i+c.em,14)*100)+"％。"+name+"が傷む最低気温の目安は約"+c.ft+"℃"],
-  ["雨量","植える頃の1週間の雨量は過去5年平均で約"+Math.round(avg("rain",i,7)*7)+"mm。多すぎると土が湿って傷むため計算に入れています"],
-  ["湿度","植える頃は約"+Math.round(clim.hum[i])+"％（上限の目安"+c.hum+"％）。"+c.humNote],
-  ["風速","植える頃は平均約"+r1(clim.wind[i])+"m/s。"+c.windNote],
-  ["日照","植える頃は1日約"+r1(clim.sun[i])+"時間"],
-  ["収穫までの日数と収穫日","約"+c.days+"日 → "+fmt(hdoy)+"ごろ収穫"],
-  ["収穫時の気温（大事）","収穫頃の平均気温は約"+r1(avg("mean",h,7))+"℃、最高気温は約"+r1(avg("max",h,7))+"℃。"+name+"に適した収穫時の平均気温は"+c.hmin+"〜"+c.hmax+"℃、最高気温の上限目安は"+c.heat+"℃。暑すぎると枯れたり収穫量が減るため、超える時期は避けて計算しています"],
-  ["収穫時の雨量","収穫頃の1週間の雨量は過去5年平均で約"+Math.round(avg("rain",h,7)*7)+"mm"+(c.rhw>=1?"。雨で腐りやすい野菜なので強く避けて計算しています":"")],
-  ["周りの建物の多さ",buildingText()+" 建物が多い場所はコンクリートやアスファルトが熱をため、夜も冷えにくい（ヒートアイランド）ため霜が弱まります。補正は目安で、風通しや日陰でも変わります"],
-  ["黒マルチの効果","土が約1.2℃暖かくなるものとして計算しています。黒マルチあり "+fmt(withM.doy)+"ごろ／なし "+fmt(without.doy)+"ごろ"]
+  ["場所・標高",placeName+"／標高およそ"+Math.round(elev)+"m"+gridInfo],
+  ["適した温度と最適日ごろ","適温 約"+c.t+"℃／この頃 平均"+r1(clim.mean[i])+"℃・最低"+r1(clim.min[i])+"℃"],
+  ["霜","芽が出た後（約"+c.em+"日後〜2週間）に0℃未満になる割合 約"+Math.round(avg("frost",i+c.em,14)*100)+"％（傷む目安 約"+c.ft+"℃）"],
+  ["雨・湿度・風・日照","1週間の雨 約"+Math.round(avg("rain",i,7)*7)+"mm／湿度 約"+Math.round(clim.hum[i])+"％／風 約"+r1(clim.wind[i])+"m/s／日照 約"+r1(clim.sun[i])+"時間。"+c.humNote],
+  ["収穫","約"+c.days+"日後、"+fmt(hdoy)+"ごろ"],
+  ["収穫時の気温","平均 約"+r1(avg("mean",h,7))+"℃・最高 約"+r1(avg("max",h,7))+"℃（適した平均 "+c.hmin+"〜"+c.hmax+"℃、最高の上限 "+c.heat+"℃）。暑すぎると枯れ・収穫量減のため避けて計算"],
+  ["収穫時の雨","1週間で約"+Math.round(avg("rain",h,7)*7)+"mm"+(c.rhw>=1?"。腐りやすいので強く回避":"")],
+  ["建物の多さ",buildingText()],
+  ["黒マルチ","土が約1.2℃暖かくなるものとして計算。あり "+fmt(withM.doy)+"ごろ／なし "+fmt(without.doy)+"ごろ"]
  ];
  document.getElementById("cropData").innerHTML="<table>"+rows.map(function(r){return "<tr><th>"+r[0]+"</th><td>"+r[1]+"</td></tr>";}).join("")+"</table>";
  if(chartsOpen)drawCharts();
@@ -269,7 +271,7 @@ function fallbackClim(){
  climRaw.frost=climRaw.min.map(function(v){return Math.max(0,Math.min(0.6,(2-v)/8));});
  applyBuilding();
  monthly={temp:M.mean,frost:[12,9,3.7,0.3,0,0,0,0,0,0,1,6],rain:M.rain.map(function(v,i){return Math.round(v*ML[i]);}),sun:M.sun.map(function(v,i){return Math.round(v*ML[i]);}),hum:M.hum,wind:M.wind};
- dataSource="気象データを取得できなかったため、海老名付近の月平均の目安で計算しています。";
+ dataSource="取得できなかったため、海老名付近の目安です。";
  gridInfo="";
 }
 async function loadClimate(){
@@ -280,7 +282,7 @@ async function loadClimate(){
   const r=await fetch(url);const j=await r.json();
   if(!j.daily||!j.daily.time)throw new Error("no data");
   buildClim(j.daily);
-  dataSource="データはOpen-Meteoの過去気象（再解析グリッド）です。";
+  dataSource="Open-Meteo再解析データ。";
   gridInfo="／気象グリッドは緯度"+r1(j.latitude*100)/100+"・経度"+r1(j.longitude*100)/100+"付近";
   if(j.elevation!=null&&placeName.indexOf("入谷西5丁目54")<0)elev=j.elevation;
  }catch(e){fallbackClim();}
@@ -304,7 +306,11 @@ async function setPlace(la,lo){
 map.on("click",function(e){setPlace(e.latlng.lat,e.latlng.lng);});
 sel.addEventListener("change",calc);
 document.getElementById("mulch").addEventListener("change",calc);
-document.getElementById("building").addEventListener("change",loadBuilding);
+document.querySelectorAll(".buildingBtn").forEach(function(btn){btn.addEventListener("click",function(){
+ buildingChoice=btn.dataset.value;
+ document.querySelectorAll(".buildingBtn").forEach(function(b){const on=b===btn;b.classList.toggle("selected",on);b.setAttribute("aria-pressed",on?"true":"false");});
+ loadBuilding();
+});});
 let chartsOpen=false, chartObjs=[];
 function drawCharts(){
  if(!monthly)return;
@@ -313,7 +319,7 @@ function drawCharts(){
  const mk=function(id,vals,color){chartObjs.push(new Chart(document.getElementById(id),{type:"line",data:{labels:months,datasets:[{data:vals,borderColor:color,backgroundColor:color,fill:false,tension:0.3,pointRadius:3}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}}));};
  mk("cTemp",monthly.temp,"#e07a3f");mk("cFrost",monthly.frost,"#5b8fd6");mk("cRain",monthly.rain,"#3f7fbf");
  mk("cSun",monthly.sun,"#e0b83f");mk("cHum",monthly.hum,"#6aa66a");mk("cWind",monthly.wind,"#8888cc");
- document.getElementById("detailNote").textContent="過去5年（2021〜2025年）の月平均です（折れ線グラフ）。グラフは建物の多さで補正する前の気象で、最適日の計算では建物の補正を足しています。地点："+placeName+"。"+dataSource;
+ document.getElementById("detailNote").textContent="過去5年の月平均（建物補正前）。地点："+placeName+"。"+dataSource;
 }
 document.getElementById("detailBtn").addEventListener("click",function(){
  const el=document.getElementById("detail");
