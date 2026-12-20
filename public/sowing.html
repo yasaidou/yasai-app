@@ -72,7 +72,7 @@ th{background:#eef6e8;width:42%}
 <div id="map" role="application" aria-label="場所を選ぶ地図。タップするとその場所の種まき・植え付け最適日を計算します"></div>
 <p id="place">神奈川県座間市入谷西5丁目54（標高およそ27m）<br><span class="note">緯度 35.4794 / 経度 139.3910</span></p>
 <div class="card"><div id="result">過去5年の気候を調べています…</div><p id="weatherAdvice" style="font-size:20px"></p><p id="basis"></p>
-<h3 id="cropDataTitle">この野菜の計算に使ったデータ</h3>
+<h3 id="cropDataTitle">この野菜の最適日の計算をするために参照の情報</h3>
 <div id="cropData"></div>
 </div>
 <p class="note">※近年の気候変動を考え、30年平均ではなく直近5年（2021〜2025年）の再解析データを用いています。ただし5年は年の変動の影響を受けやすく、結果は目安です。気温・地温・土の水分は近くの広い範囲の平均（再解析の計算値）で、畑その場所の実測とは少し違うことがあります。日射量はひまわり衛星の観測（約5kmの格子）から求めた値です。品種・土・日当たり・その年の天気で変わります。種袋も確認してください。</p>
@@ -441,7 +441,7 @@ function updateWeatherAdvice(c,ex,b){
  const today=new Date();
  const optimal=nextOccurrence(doy,today);
  if(dayDiff(optimal,today)>7){
-  el.textContent="☔ 1週間前になったら天気を見て、雨ならずらす日も出します。";
+  el.textContent="☔最適日の 1週間前には天気予報を参照し、雨を避ける設定となります。";
   return;
  }
  el.textContent="☔ 天気予報を調べています…";
@@ -471,7 +471,7 @@ function calc(){
  document.getElementById("basis").textContent=
   "過去5年の気温・霜・雨・湿度・風、地温・土の水分、"+radSource+"、標高、建物の多さ、収穫時の気温から計算しました。";
  updateWeatherAdvice(c,ex,b);
- document.getElementById("cropDataTitle").textContent=name+"の計算に使ったデータ";
+ document.getElementById("cropDataTitle").textContent=name+"の最適日の計算をするために参照の情報";
  const rows=[
   ["場所・標高",placeName+"／標高およそ"+Math.round(elev)+"m"+gridInfo],
   ["気温","適温 約"+c.t+"℃／この頃 平均"+r1(clim.mean[i])+"℃・最低"+r1(clim.min[i])+"℃"],
