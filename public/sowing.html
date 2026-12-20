@@ -2,20 +2,20 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>種まき・植え付けの最適日｜地域別に野菜の種まき時期がわかる家庭菜園マップ</title>
-<meta name="description" content="家庭菜園の野菜33種類の種まき時期・植え付け時期を、地図をタップするだけで地域別に調べられます。過去5年の気温・霜・雨量・日照と標高、黒マルチ、収穫時の気温まで考慮して最適日の目安を計算。春植え・秋植え、種まきと苗の両方に対応。登録不要・無料です。">
-<meta name="keywords" content="種まき時期,植え付け時期,最適日,地域別,家庭菜園,野菜,種まき,苗,春植え,秋植え,黒マルチ">
+<meta name="description" content="家庭菜園の野菜33種類の種まき時期・植え付け時期を、地図をタップするだけで地域別に調べられます。過去5年の気温・霜・雨量・日照、地温・土の水分、ひまわり衛星の日射量と標高、黒マルチ、収穫時の気温まで考慮して最適日の目安を計算。春植え・秋植え、種まきと苗の両方に対応。登録不要・無料です。">
+<meta name="keywords" content="種まき時期,植え付け時期,最適日,地域別,家庭菜園,野菜,種まき,苗,春植え,秋植え,黒マルチ,地温,ひまわり衛星,日射量">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://yasai-harvest-app.onrender.com/sowing.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="今年の野菜はどうだった？">
 <meta property="og:title" content="種まき・植え付けの最適日｜地域別に野菜の種まき時期がわかる家庭菜園マップ">
-<meta property="og:description" content="家庭菜園の野菜33種類の種まき時期・植え付け時期を、地図をタップするだけで地域別に調べられます。過去5年の気温・霜・雨量・日照と標高、黒マルチ、収穫時の気温まで考慮して最適日の目安を計算。春植え・秋植え、種まきと苗の両方に対応。登録不要・無料です。">
+<meta property="og:description" content="家庭菜園の野菜33種類の種まき時期・植え付け時期を、地図をタップするだけで地域別に調べられます。過去5年の気温・霜・雨量・日照、地温・土の水分、ひまわり衛星の日射量と標高、黒マルチ、収穫時の気温まで考慮して最適日の目安を計算。春植え・秋植え、種まきと苗の両方に対応。登録不要・無料です。">
 <meta property="og:url" content="https://yasai-harvest-app.onrender.com/sowing.html">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="種まき・植え付けの最適日｜地域別に野菜の種まき時期がわかる家庭菜園マップ">
-<meta name="twitter:description" content="家庭菜園の野菜33種類の種まき時期・植え付け時期を、地図をタップするだけで地域別に調べられます。過去5年の気温・霜・雨量・日照と標高、黒マルチ、収穫時の気温まで考慮して最適日の目安を計算。春植え・秋植え、種まきと苗の両方に対応。登録不要・無料です。">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"種まき・植え付けの最適日","url":"https://yasai-harvest-app.onrender.com/sowing.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ja","description":"家庭菜園の野菜33種類の種まき時期・植え付け時期を、地図をタップするだけで地域別に調べられます。過去5年の気温・霜・雨量・日照と標高、黒マルチ、収穫時の気温まで考慮して最適日の目安を計算。春植え・秋植え、種まきと苗の両方に対応。登録不要・無料です。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}</script>
+<meta name="twitter:description" content="家庭菜園の野菜33種類の種まき時期・植え付け時期を、地図をタップするだけで地域別に調べられます。過去5年の気温・霜・雨量・日照、地温・土の水分、ひまわり衛星の日射量と標高、黒マルチ、収穫時の気温まで考慮して最適日の目安を計算。春植え・秋植え、種まきと苗の両方に対応。登録不要・無料です。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"種まき・植え付けの最適日","url":"https://yasai-harvest-app.onrender.com/sowing.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ja","description":"家庭菜園の野菜33種類の種まき時期・植え付け時期を、地図をタップするだけで地域別に調べられます。過去5年の気温・霜・雨量・日照、地温・土の水分、ひまわり衛星の日射量と標高、黒マルチ、収穫時の気温まで考慮して最適日の目安を計算。春植え・秋植え、種まきと苗の両方に対応。登録不要・無料です。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}</script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
@@ -39,13 +39,19 @@ th{background:#eef6e8;width:42%}
 .buildingBtns{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
 .buildingBtn{flex:0 1 auto;min-height:38px;font-size:15px;padding:6px 10px;background:#fff;border:2px solid #7aa66a;color:#222;cursor:pointer;border-radius:8px}
 .buildingBtn.selected{background:#2e6b2e;border-color:#2e6b2e;color:#fff;font-weight:bold}
+.seasonBtns{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.seasonBtn{min-height:44px;font-size:18px;padding:8px 20px;background:#fff;border:2px solid #7aa66a;color:#222;cursor:pointer;border-radius:8px}
+.seasonBtn.selected{background:#2e6b2e;border-color:#2e6b2e;color:#fff;font-weight:bold}
 </style></head><body><main>
 <p><a href="index.html">← トップへもどる</a></p>
 <h1>🌱 種まき・植え付け最適日</h1>
 <p>野菜を選んで、地図をタップしてください。その場所の過去5年の気候から計算した目安の日が出ます。</p>
 <p class="note" style="font-size:14px">※この日は目安です。その年の天気、品種、土、日当たりで結果は変わります。栽培の判断はご自身でお願いします。うまく育たなかった場合でも、責任は負えません。種袋の表示も確認してください。</p>
+<p class="note">🛰️ 衛星（ひまわり）の日射量と、地温・土の水分まで見て計算しています。種は気温より地温で芽が出るので、畑に近い条件で日を選べます。</p>
+<p class="note" style="font-size:14px">通常、日射量は地上の観測所で測ります。ひまわりは空から雲を見ているので、観測所がない場所でも細かく分かり、雲の量から地面に届く太陽の光の強さが分かります。</p>
 <label for="crop">・野菜を選ぶ</label>
 <select id="crop"></select>
+<div class="control seasonBtns">・<button type="button" class="seasonBtn selected" data-season="春" aria-pressed="true">春植え</button><button type="button" class="seasonBtn" data-season="秋" aria-pressed="false">秋植え</button></div>
 <div class="control" style="white-space:nowrap">・黒マルチを使わない <input type="radio" name="mulch" id="mulchNo" value="no" checked style="width:26px;height:26px;vertical-align:middle"> 使う <input type="radio" name="mulch" id="mulchYes" value="yes" style="width:26px;height:26px;vertical-align:middle"></div>
 <div class="control"><label>・周りの建物の多さ</label>
 <div class="buildingBtns" id="buildingBtns">
@@ -59,11 +65,11 @@ th{background:#eef6e8;width:42%}
 <p class="note">🏘️ 建物が多いと夜も冷えにくいので、気温を少し補正します。自動で調べられない時は、手で選んでください。</p>
 <div id="map" role="application" aria-label="場所を選ぶ地図。タップするとその場所の種まき・植え付け最適日を計算します"></div>
 <p id="place">神奈川県座間市入谷西5丁目54（標高およそ27m）<br><span class="note">緯度 35.4794 / 経度 139.3910</span></p>
-<div class="card"><div id="result">過去5年の気候を調べています…</div><p id="basis"></p>
+<div class="card"><div id="result">過去5年の気候を調べています…</div><p id="weatherAdvice" style="font-size:20px"></p><p id="basis"></p>
 <h3 id="cropDataTitle">この野菜の計算に使ったデータ</h3>
 <div id="cropData"></div>
 </div>
-<p class="note">※近年の気候変動を考え、30年平均ではなく直近5年（2021〜2025年）の再解析データを用いています。ただし5年は年の変動の影響を受けやすく、結果は目安です。気温は近くの広い範囲の平均で、畑とは少し違うことがあります。品種・土・日当たり・その年の天気で変わります。種袋も確認してください。</p>
+<p class="note">※近年の気候変動を考え、30年平均ではなく直近5年（2021〜2025年）の再解析データを用いています。ただし5年は年の変動の影響を受けやすく、結果は目安です。気温・地温・土の水分は近くの広い範囲の平均（再解析の計算値）で、畑その場所の実測とは少し違うことがあります。日射量はひまわり衛星の観測（約5kmの格子）から求めた値です。品種・土・日当たり・その年の天気で変わります。種袋も確認してください。</p>
 <p><a href="index.html">← トップへもどる</a></p>
 </main>
 <script>
@@ -148,7 +154,7 @@ const EXTRA={
 };
 const ML=[31,28,31,30,31,30,31,31,30,31,30,31];
 let lat=35.4794, lon=139.3910, elev=27, placeName="神奈川県座間市入谷西5丁目54";
-let clim=null, climRaw=null, dataSource="", gridInfo="";
+let clim=null, climRaw=null, dataSource="", gridInfo="", radSource="日射量";
 // 建物の多さによる補正（目安）: 平均気温と最低気温に足す温度
 const BLEVELS=[
  {name:"少ない",adjMean:0,adjMin:0},
@@ -159,6 +165,10 @@ const BLEVELS=[
 let building={status:"ok",count:null,level:1,adjMean:0.3,adjMin:0.6,source:"manual"};
 let buildingToken=0;
 let buildingChoice="1";
+let seasonChoice="春";
+function selectSeasonButton(v){
+ document.querySelectorAll(".seasonBtn").forEach(function(b){const on=b.dataset.season===v;b.classList.toggle("selected",on);b.setAttribute("aria-pressed",on?"true":"false");});
+}
 let buildingCtrls=[];
 let buildingTick=null;
 function levelFromCount(c){return c<80?0:c<400?1:c<1000?2:3;}
@@ -171,6 +181,8 @@ function applyBuilding(){
  clim.min=climRaw.min.map(function(v){return v+building.adjMin;});
  const ff=Math.max(0.2,1-0.25*building.adjMin);
  clim.frost=climRaw.frost.map(function(v){return v*ff;});
+ if(climRaw.soil0)clim.soil0=climRaw.soil0.map(function(v){return v+building.adjMean*0.5;});
+ if(climRaw.soil7)clim.soil7=climRaw.soil7.map(function(v){return v+building.adjMean*0.5;});
 }
 function buildingText(){
  if(building.status==="loading")return "自動で調べています…（最大10秒くらい。終わるまでは「ふつう」で計算）";
@@ -271,7 +283,22 @@ function score(c,doy,mulch){
  s-= Math.max(0,rain7-35)*0.12;
  s-= Math.max(0,clim.hum[i]-c.hum)*0.4;
  s-= Math.max(0,clim.wind[i]-4)*1.5;
- s+= Math.min(clim.sun[i],9)*0.5;
+ // 地温（深さ0〜7cm・7〜28cm）: 種・苗は地温で芽吹く。適温より約1℃高い地温を目安に、黒マルチは土を約1.2℃暖める
+ if(clim.soil0){
+  const st0=avg("soil0",i,7)+(mulch?1.2:0), sd0=st0-(c.t+1);
+  s-= sd0>=0?Math.abs(sd0)*1.2:Math.abs(sd0)*3;
+  const st7=avg("soil7",i,7)+(mulch?0.6:0), sd7=st7-(c.t+0.5);
+  s-= sd7>=0?Math.abs(sd7)*0.6:Math.abs(sd7)*1.5;
+ }
+ // 土の水分（深さ0〜7cm）: 乾きすぎ・湿りすぎを避ける（腐りやすい野菜は湿りすぎを強く回避）
+ if(clim.moist0){
+  const mo=avg("moist0",i,7);
+  s-= Math.max(0,0.15-mo)*80;
+  s-= Math.max(0,mo-0.42)*60*(c.rhw>=1?1.5:1);
+ }
+ // 日射量（ひまわり衛星）: 太陽の光が強い時期を少し優遇
+ if(clim.rad)s+= Math.min(avg("rad",i,7),22)*0.25;
+ else s+= Math.min(clim.sun[i],9)*0.5;
  const h=i+c.days, hm=avg("mean",h,7), hx=avg("max",h,7), hr=avg("rain",h,7)*7;
  s-= Math.max(0,hm-c.hmax)*4;      // 収穫時が暑すぎる（枯れ・収穫量減）
  s-= Math.max(0,c.hmin-hm)*4;      // 収穫時が寒すぎる
@@ -332,41 +359,121 @@ function seasonLine(c,ex,label,b){
  if(d.plant!=null)parts.push(c.act+" "+fmt(d.plant)+"ごろ");
  return label+"植え："+parts.join("／");
 }
-function noAltLine(name,ex){
- const other=ex.season==="春"?"秋":"春";
- return other+"植えはありません（"+(NO_ALT_REASON[name]||(ex.season+"植えが基本のため"))+"）";
+
+// 天気予報（最適日が1週間以内の時だけ）: 雨なら近い乾いた日へずらす提案
+let weatherToken=0, forecastCache={key:"",promise:null};
+function dateFromDoy(doy,year){
+ doy=((Math.round(doy)-1)%365+365)%365+1;
+ const base=new Date(2025,0,doy);
+ return new Date(year,base.getMonth(),base.getDate());
+}
+function nextOccurrence(doy,today){
+ const t=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+ let d=dateFromDoy(doy,t.getFullYear());
+ if(d<t)d=dateFromDoy(doy,t.getFullYear()+1);
+ return d;
+}
+function dayDiff(a,b){return Math.round((new Date(a.getFullYear(),a.getMonth(),a.getDate())-new Date(b.getFullYear(),b.getMonth(),b.getDate()))/86400000);}
+function fmtDate(d){return (d.getMonth()+1)+"月"+d.getDate()+"日";}
+function isoDate(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function isRainyDay(f){return (f.rain!=null&&f.rain>=1)||(f.prob!=null&&f.prob>=50);}
+function isDryDay(f){return (f.rain==null||f.rain<1)&&(f.prob==null||f.prob<=40);}
+function pickShiftDay(days,optimal,today){
+ // 最適日の3日前〜7日後（今日より前は除く）で、最も近い乾いた日。同距離なら後ろの日
+ const cands=days.filter(function(f){
+  const diff=dayDiff(f.date,optimal);
+  return diff>=-3&&diff<=7&&diff!==0&&dayDiff(f.date,today)>=0&&isDryDay(f);
+ });
+ cands.sort(function(a,b){
+  const da=Math.abs(dayDiff(a.date,optimal)),db=Math.abs(dayDiff(b.date,optimal));
+  if(da!==db)return da-db;
+  return dayDiff(b.date,optimal)-dayDiff(a.date,optimal);
+ });
+ return cands.length?cands[0]:null;
+}
+function forecastText(f){
+ const parts=[];
+ if(f.prob!=null)parts.push("降水確率"+Math.round(f.prob)+"％");
+ if(f.rain!=null)parts.push("雨量"+r1(f.rain)+"mm");
+ if(f.tmax!=null&&f.tmin!=null)parts.push("最高"+Math.round(f.tmax)+"℃・最低"+Math.round(f.tmin)+"℃");
+ return parts.join("、");
+}
+function weatherAdviceText(days,optimal,today,label){
+ const f=days.filter(function(x){return dayDiff(x.date,optimal)===0;})[0];
+ if(!f)return "☔ 天気予報を調べられませんでした。直前に天気を見て、雨なら数日ずらしてください。";
+ if(!isRainyDay(f))return "☔ 天気予報："+fmtDate(optimal)+"は雨の心配が少なそうです（"+forecastText(f)+"）。そのまま"+label+"できます。";
+ const alt=pickShiftDay(days,optimal,today);
+ if(alt)return "☔ 天気予報："+fmtDate(optimal)+"は雨の予報です（"+forecastText(f)+"）。"+fmtDate(alt.date)+"にずらすのがおすすめです（"+forecastText(alt)+"）。";
+ return "☔ 天気予報："+fmtDate(optimal)+"は雨の予報です（"+forecastText(f)+"）。近くに雨の少ない日が見つかりません。予報が変わるので、直前にまた見てください。";
+}
+function loadForecast(){
+ const key=lat.toFixed(3)+","+lon.toFixed(3)+","+isoDate(new Date());
+ if(forecastCache.key===key)return forecastCache.promise;
+ const url="https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+
+  "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=16";
+ const p=fetch(url).then(function(r){return r.json();}).then(function(j){
+  if(!j.daily||!j.daily.time)throw new Error("no forecast");
+  return j.daily.time.map(function(t,i){
+   const p=t.split("-");
+   return {date:new Date(+p[0],+p[1]-1,+p[2]),prob:j.daily.precipitation_probability_max?j.daily.precipitation_probability_max[i]:null,
+    rain:j.daily.precipitation_sum?j.daily.precipitation_sum[i]:null,
+    tmax:j.daily.temperature_2m_max?j.daily.temperature_2m_max[i]:null,
+    tmin:j.daily.temperature_2m_min?j.daily.temperature_2m_min[i]:null};
+  });
+ });
+ forecastCache={key:key,promise:p};
+ p.catch(function(){if(forecastCache.key===key)forecastCache={key:"",promise:null};});
+ return p;
+}
+function updateWeatherAdvice(c,ex,b){
+ const el=document.getElementById("weatherAdvice");
+ const token=++weatherToken;
+ if(!viable(c,b)){el.textContent="";return;}
+ const d=datesFor(c,ex,b);
+ const doy=d.seedling!=null?d.seedling:(d.plant!=null?d.plant:d.seed);
+ const label=d.seedling!=null?"苗の植え付け":(d.plant!=null?c.act:"種まき");
+ const today=new Date();
+ const optimal=nextOccurrence(doy,today);
+ if(dayDiff(optimal,today)>7){
+  el.textContent="☔ 1週間前になったら天気を見て、雨ならずらす日も出します。";
+  return;
+ }
+ el.textContent="☔ 天気予報を調べています…";
+ loadForecast().then(function(days){
+  if(token!==weatherToken)return;
+  el.textContent=weatherAdviceText(days,optimal,today,label);
+ }).catch(function(){
+  if(token!==weatherToken)return;
+  el.textContent="☔ 天気予報を調べられませんでした。直前に天気を見て、雨なら数日ずらしてください。";
+ });
 }
 function calc(){
  if(!clim)return;
- const name=sel.value,c=CROPS[name],ex=EXTRA[name],mulch=document.querySelector('input[name="mulch"]:checked').value==="yes";
+ const name=sel.value,baseC=CROPS[name],ex=EXTRA[name],mulch=document.querySelector('input[name="mulch"]:checked').value==="yes";
+ // 選んだ季節がその野菜にない場合は、ある季節へ自動で切り替える
+ const seasons=ex.alt?[ex.season,ex.alt.season]:[ex.season];
+ if(seasons.indexOf(seasonChoice)<0){seasonChoice=ex.season;selectSeasonButton(seasonChoice);}
+ const isAlt=!!ex.alt&&seasonChoice===ex.alt.season;
+ const c=isAlt?Object.assign({},baseC,ex.alt):baseC;
  const b=bestDate(c,mulch), withM=bestDate(c,true), without=bestDate(c,false);
  const i=b.doy-1,h=i+c.days,hdoy=((h%365)+365)%365+1;
- let lines;
- if(ex.alt){
-  const altC=Object.assign({},c,ex.alt), altB=bestDate(altC,mulch);
-  const pair=[{label:ex.season,c:c,b:b},{label:ex.alt.season,c:altC,b:altB}];
-  pair.sort(function(x,y){return (x.label==="春"?0:1)-(y.label==="春"?0:1);});
-  lines=pair.map(function(s){return seasonLine(s.c,ex,s.label,s.b);}).join("<br>");
- }else{
-  const pair2=[ex.season==="春"?seasonLine(c,ex,"春",b):noAltLine(name,ex),
-               ex.season==="秋"?seasonLine(c,ex,"秋",b):noAltLine(name,ex)];
-  lines=pair2.join("<br>");
- }
  document.getElementById("result").innerHTML=
-  placeName+"（標高およそ"+Math.round(elev)+"m）の"+name+"は、<br><span class='seasonLine'>"+lines+"</span><br>"+
-  (viable(c,b)?ex.season+"植えの目安の幅は"+fmt(b.lo)+"〜"+fmt(b.hi)+"です。"+
+  placeName+"（標高およそ"+Math.round(elev)+"m）の"+name+"は、<br><span class='seasonLine'>"+seasonLine(c,ex,seasonChoice,b)+"</span>"+
+  (viable(c,b)?"<br>"+seasonChoice+"植えの目安の幅は"+fmt(b.lo)+"〜"+fmt(b.hi)+"です。"+
   "黒マルチを使うと"+fmt(withM.doy)+"ごろ、使わないと"+fmt(without.doy)+"ごろです。"+c.note+"。"
-  :"この地域では"+ex.season+"植えは難しいため、その日付は出しません。");
+  :"");
  document.getElementById("basis").textContent=
-  "過去5年の気温・霜・雨・日照・湿度・風、標高、建物の多さ、収穫時の気温から計算しました。";
+  "過去5年の気温・霜・雨・湿度・風、地温・土の水分、"+radSource+"、標高、建物の多さ、収穫時の気温から計算しました。";
+ updateWeatherAdvice(c,ex,b);
  document.getElementById("cropDataTitle").textContent=name+"の計算に使ったデータ";
  const rows=[
   ["場所・標高",placeName+"／標高およそ"+Math.round(elev)+"m"+gridInfo],
   ["種まき・苗",ex.kind==="both"?(ex.base==="seed"?"種まき日から育苗期間（約"+ex.nursery+"日）を足して、苗の植え付け日を出しています":"苗の植え付け日から育苗期間（約"+ex.nursery+"日）を引いて、種まき日を出しています（ポットで苗を育てる目安）"):ex.kind==="seed"?"種まきが基本で、苗の移植は普通しないため、苗の日は出しません":ex.kind==="seedling"?"苗で植えるのが基本で、種からは普通育てないため、種まき日は出しません":c.act+"のが基本のため、種まき・苗の日は出しません"],
-  ["春植え・秋植え",(ex.alt?"春植えと秋植え、両方の時期を計算しています":ex.season+"植えを計算し、"+(ex.season==="春"?"秋":"春")+"植えはありません（"+(NO_ALT_REASON[name]||(ex.season+"植えが基本のため"))+"）")+"。計算の点数が低く、霜や収穫時の気温が合わない場合は「難しい地域です」と表示します"],
+  ["春植え・秋植え",ex.alt?"上のボタンで春植え・秋植えを切り替えます":(ex.season==="春"?"秋":"春")+"植えはありません（"+(NO_ALT_REASON[name]||(ex.season+"植えが基本のため"))+"）"],
   ["適した温度と最適日ごろ","適温 約"+c.t+"℃／この頃 平均"+r1(clim.mean[i])+"℃・最低"+r1(clim.min[i])+"℃"],
   ["霜","芽が出た後（約"+c.em+"日後〜2週間）に0℃未満になる割合 約"+Math.round(avg("frost",i+c.em,14)*100)+"％（傷む目安 約"+c.ft+"℃）"],
   ["雨・湿度・風・日照","1週間の雨 約"+Math.round(avg("rain",i,7)*7)+"mm／湿度 約"+Math.round(clim.hum[i])+"％／風 約"+r1(clim.wind[i])+"m/s／日照 約"+r1(clim.sun[i])+"時間。"+c.humNote],
+  ["地温・土の水分・日射","地温 深さ0〜7cm 約"+r1(avg("soil0",i,7))+"℃／7〜28cm 約"+r1(avg("soil7",i,7))+"℃（目安 約"+(c.t+1)+"℃。種は地温で芽が出ます）／土の水分 約"+Math.round(avg("moist0",i,7)*100)+"％（乾きすぎ・湿りすぎを回避）／"+radSource+" 約"+r1(avg("rad",i,7))+"MJ/m²・日"],
   ["収穫","約"+c.days+"日後、"+fmt(hdoy)+"ごろ"],
   ["収穫時の気温","平均 約"+r1(avg("mean",h,7))+"℃・最高 約"+r1(avg("max",h,7))+"℃（適した平均 "+c.hmin+"〜"+c.hmax+"℃、最高の上限 "+c.heat+"℃）。暑すぎると枯れ・収穫量減のため避けて計算"],
   ["収穫時の雨","1週間で約"+Math.round(avg("rain",h,7)*7)+"mm"+(c.rhw>=1?"。腐りやすいので強く回避":"")],
@@ -379,8 +486,11 @@ const map=L.map("map").setView([lat,lon],13);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors"}).addTo(map);
 let marker=L.marker([lat,lon]).addTo(map);
 function smooth(a){return a.map(function(_,k){let s=0;for(let o=-7;o<=7;o++)s+=a[((k+o)%365+365)%365];return s/15;});}
-function buildClim(d){
- const keys={mean:"temperature_2m_mean",max:"temperature_2m_max",min:"temperature_2m_min",hum:"relative_humidity_2m_mean",wind:"wind_speed_10m_mean",rain:"precipitation_sum",sun:"sunshine_duration"};
+function buildClim(d,sat){
+ const keys={mean:"temperature_2m_mean",max:"temperature_2m_max",min:"temperature_2m_min",hum:"relative_humidity_2m_mean",wind:"wind_speed_10m_mean",rain:"precipitation_sum",sun:"sunshine_duration",soil0:"soil_temperature_0_to_7cm_mean",soil7:"soil_temperature_7_to_28cm_mean",moist0:"soil_moisture_0_to_7cm_mean",moist7:"soil_moisture_7_to_28cm_mean",rad:"shortwave_radiation_sum"};
+ // ひまわり衛星の日射量が取れたら、再解析の日射量と差し替える
+ if(sat&&sat.shortwave_radiation_sum){d=Object.assign({},d);d.shortwave_radiation_sum=sat.shortwave_radiation_sum;radSource="ひまわり衛星の日射量";}
+ else radSource="日射量";
  const sum={},cnt={};Object.keys(keys).forEach(function(k){sum[k]=Array(365).fill(0);cnt[k]=Array(365).fill(0);});
  const frostN=Array(365).fill(0);
  for(let idx=0;idx<d.time.length;idx++){
@@ -403,7 +513,7 @@ function buildClim(d){
 }
 function fallbackClim(){
  // 海老名付近の月平均目安から日ごとの値を補間（取得失敗時のみ）
- const M={mean:[5.2,6.0,9.5,14.5,19,22.5,26,27,23.5,18,12.5,7.5],min:[0.2,0.3,2.8,8,12.5,16.5,21,22,18.5,13,6.5,1.5],max:[10,11,15,20,24,27,31,32,28,23,17,12],hum:[55,58,60,65,70,78,78,76,78,72,65,58],wind:[2.6,2.7,2.5,2.6,2.5,2.3,2.2,2.1,2.0,2.1,2.3,2.5],rain:[1.8,2.5,4.6,4.3,4.5,5.7,5.2,4.8,6.3,5.8,3.2,1.8],sun:[6.1,6.2,5.4,6.1,6.3,5.0,5.6,6.5,5.2,5.2,5.7,5.9]};
+ const M={mean:[5.2,6.0,9.5,14.5,19,22.5,26,27,23.5,18,12.5,7.5],min:[0.2,0.3,2.8,8,12.5,16.5,21,22,18.5,13,6.5,1.5],max:[10,11,15,20,24,27,31,32,28,23,17,12],hum:[55,58,60,65,70,78,78,76,78,72,65,58],wind:[2.6,2.7,2.5,2.6,2.5,2.3,2.2,2.1,2.0,2.1,2.3,2.5],rain:[1.8,2.5,4.6,4.3,4.5,5.7,5.2,4.8,6.3,5.8,3.2,1.8],sun:[6.1,6.2,5.4,6.1,6.3,5.0,5.6,6.5,5.2,5.2,5.7,5.9],soil0:[6,7,11,16,19,23,28,29,26,19,13,8],soil7:[6,7,11,15,18,22,27,28,26,20,14,9],moist0:[0.27,0.26,0.31,0.30,0.32,0.33,0.28,0.27,0.30,0.32,0.29,0.28],moist7:[0.27,0.27,0.31,0.32,0.33,0.34,0.30,0.26,0.29,0.32,0.30,0.29],rad:[9.7,12.6,14.7,17.3,17.8,18.2,19.9,19.1,15.4,11.4,10.2,9.2]};
  climRaw={};
  Object.keys(M).forEach(function(k){
   const a=[];
@@ -417,16 +527,22 @@ function fallbackClim(){
  climRaw.frost=climRaw.min.map(function(v){return Math.max(0,Math.min(0.6,(2-v)/8));});
  applyBuilding();
  dataSource="取得できなかったため、海老名付近の目安です。";
+ radSource="日射量（目安）";
  gridInfo="";
 }
 async function loadClimate(){
  document.getElementById("result").textContent="過去5年の気候を調べています…";
  try{
   const url="https://archive-api.open-meteo.com/v1/archive?latitude="+lat+"&longitude="+lon+
-   "&start_date=2021-01-01&end_date=2025-12-31&daily=temperature_2m_mean,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,wind_speed_10m_mean,wind_speed_10m_max,precipitation_sum,sunshine_duration&timezone=Asia%2FTokyo";
+   "&start_date=2021-01-01&end_date=2025-12-31&daily=temperature_2m_mean,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,wind_speed_10m_mean,wind_speed_10m_max,precipitation_sum,sunshine_duration,soil_temperature_0_to_7cm_mean,soil_temperature_7_to_28cm_mean,soil_moisture_0_to_7cm_mean,soil_moisture_7_to_28cm_mean,shortwave_radiation_sum&timezone=Asia%2FTokyo";
+  // ひまわり衛星（JMA/JAXA）の日射量。取れなければ再解析の日射量で代用する
+  const satUrl="https://satellite-api.open-meteo.com/v1/archive?latitude="+lat+"&longitude="+lon+
+   "&start_date=2021-01-01&end_date=2025-12-31&daily=shortwave_radiation_sum&timezone=Asia%2FTokyo";
+  const satPromise=fetch(satUrl).then(function(r){return r.json();}).then(function(j){return j.daily&&j.daily.time?j.daily:null;}).catch(function(){return null;});
   const r=await fetch(url);const j=await r.json();
   if(!j.daily||!j.daily.time)throw new Error("no data");
-  buildClim(j.daily);
+  const sat=await satPromise;
+  buildClim(j.daily,sat&&sat.time.length===j.daily.time.length?sat:null);
   dataSource="Open-Meteo再解析データ。";
   gridInfo="／気象グリッドは緯度"+r1(j.latitude*100)/100+"・経度"+r1(j.longitude*100)/100+"付近";
   if(j.elevation!=null&&placeName.indexOf("入谷西5丁目54")<0)elev=j.elevation;
@@ -455,6 +571,11 @@ document.querySelectorAll(".buildingBtn").forEach(function(btn){btn.addEventList
  buildingChoice=btn.dataset.value;
  document.querySelectorAll(".buildingBtn").forEach(function(b){const on=b===btn;b.classList.toggle("selected",on);b.setAttribute("aria-pressed",on?"true":"false");});
  loadBuilding();
+});});
+document.querySelectorAll(".seasonBtn").forEach(function(btn){btn.addEventListener("click",function(){
+ seasonChoice=btn.dataset.season;
+ selectSeasonButton(seasonChoice);
+ calc();
 });});
 loadClimate();
 loadBuilding();
