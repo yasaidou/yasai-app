@@ -32,6 +32,13 @@ select{width:calc(100% - 1em);margin:8px 0 8px 1em;box-sizing:border-box}
 .resultCrop{font-size:28px;font-weight:bold;color:#2e6b2e;line-height:1.4;margin-top:6px}
 .resultMain{font-size:26px;font-weight:bold;color:#2e6b2e;line-height:1.55;margin-top:4px}
 .resultLine{font-size:22px;line-height:1.6;margin-top:2px}
+.allCropsBtn{font-size:18px;font-weight:bold;padding:8px 14px;margin-left:10px;background:#fff;border:2px solid #2e6b2e;color:#2e6b2e;cursor:pointer;border-radius:999px;vertical-align:middle}
+.allCropsBtn:active{background:#eef6e8}
+#allCrops:empty{display:none}
+.allCropsTitle{font-size:24px;font-weight:bold;color:#2e6b2e;margin:18px 0 4px}
+.allCrop{border-top:1px solid #cfe0c8;padding:8px 0}
+.allCropName{font-size:22px;font-weight:bold;color:#2e6b2e}
+.allCropLine{font-size:20px;line-height:1.55}
 label{font-size:22px}
 .control{display:block;margin:16px 0}
 .control label{display:block;margin-bottom:6px}
@@ -99,7 +106,7 @@ th{background:#eef6e8;width:42%}
 <p class="note" id="buildingInfo">「ふつう」で計算しています。周りに合わせて上のボタンで変えられます。</p>
 <button type="button" id="calcBtn" class="calcBtn">最適日を計算する</button>
 <p class="note">場所と条件を選んで、このボタンを押してください。条件を変更した場合は、もう一度押して再計算してください。</p>
-<div class="card"><p id="dataWarning" class="warn" role="alert"></p><div id="result">計算結果はここに表示されます。</div><p id="weatherAdvice" style="font-size:20px;white-space:pre-line"></p><p id="basis"></p>
+<div class="card"><p id="dataWarning" class="warn" role="alert"></p><div id="result">計算結果はここに表示されます。</div><p id="weatherAdvice" style="font-size:20px;white-space:pre-line"></p><p id="basis"></p><div id="allCrops"></div>
 <h3 id="cropDataTitle" style="display:none">この野菜の最適日の計算をするために考慮した内容</h3>
 <div id="cropData"></div>
 </div>
@@ -526,9 +533,9 @@ function seasonLines(c,ex,label,b){
  // 1行に1つずつ。種まきと苗がある野菜は2行に分ける
  if(!viable(c,b))return [seasonLabel(c,label,b)+"は難しい地域です"];
  const d=datesFor(c,ex,b),lines=[],head=seasonLabel(c,label,b)+"：";
- if(d.seed!=null)lines.push(head+"種まき 最適日は"+fmt(d.seed)+"ごろ");
- if(d.seedling!=null)lines.push(head+"苗の植え付け 最適日は"+fmt(d.seedling)+"ごろ");
- if(d.plant!=null)lines.push(head+c.act+" 最適日は"+fmt(d.plant)+"ごろ");
+ if(d.seed!=null)lines.push(head+"種まき➡ 最適日は"+fmt(d.seed)+"ごろ");
+ if(d.seedling!=null)lines.push(head+"苗の植え付け➡ 最適日は"+fmt(d.seedling)+"ごろ");
+ if(d.plant!=null)lines.push(head+c.act+"➡ 最適日は"+fmt(d.plant)+"ごろ");
  return lines;
 }
 function baseActionLabel(ex){
@@ -659,6 +666,24 @@ function updateWeatherAdvice(c,ex,b){
   el.textContent=lines.join("\n");
  });
 }
+function showAllCrops(){
+ if(!clim||placeLoading)return;
+ const mulch=mulchChoice==="yes";
+ const items=Object.keys(CROPS).map(function(name){
+  const baseC=CROPS[name],ex=EXTRA[name];
+  const seasons=ex.alt?[ex.season,ex.alt.season]:[ex.season];
+  const label=seasons.indexOf(seasonChoice)>=0?seasonChoice:ex.season; // 選んだ季節がない野菜は、ある季節で出す
+  const c=(ex.alt&&label===ex.alt.season)?Object.assign({},baseC,ex.alt):baseC;
+  const b=bestDate(c,mulch);
+  const lines=seasonLines(c,ex,label,b).map(function(s){return "<div class='allCropLine'>"+esc(s)+"</div>";}).join("");
+  return "<div class='allCrop'><div class='allCropName'>"+esc(name)+"</div>"+lines+"</div>";
+ });
+ document.getElementById("allCrops").innerHTML=
+  "<div class='allCropsTitle'>全野菜の最適日（"+Object.keys(CROPS).length+"種類）</div>"+
+  "<p class='note' style='margin:0 0 6px'>"+esc(placeName||"選んだ場所")+"・"+seasonChoice+"植え・黒マルチを"+(mulch?"使う":"使わない")+"条件です。選んだ季節がない野菜は、ある季節で表示しています。</p>"+
+  items.join("");
+ document.getElementById("allCrops").scrollIntoView({behavior:"smooth",block:"start"});
+}
 function calc(){
  if(!clim||placeLoading)return false; // 新しい場所を調べている間は、前の場所の結果を出さない
  if(activeCalcVersion!==settingsVersion)return false; // ボタンを押した時の設定と違う場合は計算しない（再計算ボタンを待つ）
@@ -701,7 +726,7 @@ function calc(){
  const frostWhen=(ex.kind==="seed"||(ex.kind==="both"&&ex.base==="seed"))?"種をまいてから約"+c.em+"日で芽が出ます。芽が出てから2週間（種をまいてから約"+c.em+"日後〜"+(c.em+14)+"日後）":(ex.kind==="seedling"||ex.kind==="both")?"苗を植えてから約"+c.em+"日後〜"+(c.em+14)+"日後の2週間":plantAct+"から約"+c.em+"日で芽が出ます。芽が出てから2週間（"+plantAct+"から約"+c.em+"日後〜"+(c.em+14)+"日後）";
  const frostText=frostWhen+"に、最低気温が約"+c.ft+"℃未満になる日は約"+Math.round(coldProp(c.ft,i+c.em,14)*100)+"％です。";
  document.getElementById("result").innerHTML=
-  "<div class='resultPlace'>"+esc(placeName||"選んだ場所")+"<br>（"+elevText()+"）</div>"+
+  "<div class='resultPlace'>"+esc(placeName||"選んだ場所")+"<button type='button' id='allCropsBtn' class='allCropsBtn'>全野菜の最適日を見る</button><br>（"+elevText()+"）</div>"+
   "<div class='resultCrop'>"+esc(name)+"</div>"+
   seasonLines(c,ex,seasonChoice,b).map(function(s){return "<div class='resultMain'>"+esc(s)+"</div>";}).join("")+
   (ok?"<div class='resultLine'>目安の幅："+fmt(b.lo)+"〜"+fmt(b.hi)+actLabel+"</div>"+
@@ -709,6 +734,8 @@ function calc(){
   "<div class='resultLine'>使わないと："+fmt(without.doy)+"ごろ"+actLabel+"</div>"+
   "<div class='resultLine'>収穫予定日：約"+c.days+"日後、"+fmt(hdoy)+"ごろ</div>"
   :"");
+ document.getElementById("allCrops").innerHTML="";
+ document.getElementById("allCropsBtn").addEventListener("click",showAllCrops);
  document.getElementById("basis").textContent=usingFallback?
   "⚠️ 気候データを取得できなかったため、海老名付近の目安で計算しています。実際の場所とは違うことがあります。":"";
  updateWeatherAdvice(c,ex,b);
@@ -847,8 +874,8 @@ async function loadClimate(token,signal){
   gridElev=null;gridLat=null;gridLon=null;gridPlaceName="";elevAdj=0;
   fallbackClim();
   dataWarnings.push(e.status===429?
-   "気候データの取得先が混んでいます。海老名付近の目安で計算しています。1分くらい待ってから、もう一度地図をタップしてください。":
-   "気候データを取得できなかったため、海老名付近の目安で計算しています。実際の場所とは違うことがあります。少し待ってから、もう一度地図をタップしてください。");
+   "気候データの取得先が混んでいます。海老名付近の目安で計算しています。1分くらい待ってから、「最適日を計算する」ボタンをもう一度押してください。":
+   "気候データを取得できなかったため、海老名付近の目安で計算しています。実際の場所とは違うことがあります。少し待ってから、「最適日を計算する」ボタンをもう一度押してください。");
  }
  if(token!==placeToken)return;
  stopClimateProgress();
@@ -915,6 +942,7 @@ function clearResultDisplay(){
  document.getElementById("basis").textContent="";
  document.getElementById("cropDataTitle").style.display="none";
  document.getElementById("cropData").innerHTML="";
+ document.getElementById("allCrops").innerHTML="";
  const warn=document.getElementById("dataWarning");
  warn.textContent="";warn.style.display="none";
 }
