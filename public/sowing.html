@@ -667,6 +667,12 @@ function updateWeatherAdvice(c,ex,b){
  });
 }
 function showAllCrops(){
+ const box=document.getElementById("allCrops"),btn=document.getElementById("allCropsBtn");
+ if(box.innerHTML){ // 開いている時は閉じて、ボタンの文字を戻す
+  box.innerHTML="";
+  if(btn){btn.textContent="全野菜の最適日を見る";btn.setAttribute("aria-expanded","false");}
+  return;
+ }
  if(!clim||placeLoading)return;
  const mulch=mulchChoice==="yes";
  const items=Object.keys(CROPS).map(function(name){
@@ -678,11 +684,12 @@ function showAllCrops(){
   const lines=seasonLines(c,ex,label,b).map(function(s){return "<div class='allCropLine'>"+esc(s)+"</div>";}).join("");
   return "<div class='allCrop'><div class='allCropName'>"+esc(name)+"</div>"+lines+"</div>";
  });
- document.getElementById("allCrops").innerHTML=
+ box.innerHTML=
   "<div class='allCropsTitle'>全野菜の最適日（"+Object.keys(CROPS).length+"種類）</div>"+
   "<p class='note' style='margin:0 0 6px'>"+esc(placeName||"選んだ場所")+"・"+seasonChoice+"植え・黒マルチを"+(mulch?"使う":"使わない")+"条件です。選んだ季節がない野菜は、ある季節で表示しています。</p>"+
   items.join("");
- document.getElementById("allCrops").scrollIntoView({behavior:"smooth",block:"start"});
+ if(btn){btn.textContent="全野菜の最適日を閉じる";btn.setAttribute("aria-expanded","true");}
+ box.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function calc(){
  if(!clim||placeLoading)return false; // 新しい場所を調べている間は、前の場所の結果を出さない
@@ -726,7 +733,7 @@ function calc(){
  const frostWhen=(ex.kind==="seed"||(ex.kind==="both"&&ex.base==="seed"))?"種をまいてから約"+c.em+"日で芽が出ます。芽が出てから2週間（種をまいてから約"+c.em+"日後〜"+(c.em+14)+"日後）":(ex.kind==="seedling"||ex.kind==="both")?"苗を植えてから約"+c.em+"日後〜"+(c.em+14)+"日後の2週間":plantAct+"から約"+c.em+"日で芽が出ます。芽が出てから2週間（"+plantAct+"から約"+c.em+"日後〜"+(c.em+14)+"日後）";
  const frostText=frostWhen+"に、最低気温が約"+c.ft+"℃未満になる日は約"+Math.round(coldProp(c.ft,i+c.em,14)*100)+"％です。";
  document.getElementById("result").innerHTML=
-  "<div class='resultPlace'>"+esc(placeName||"選んだ場所")+"<button type='button' id='allCropsBtn' class='allCropsBtn'>全野菜の最適日を見る</button><br>（"+elevText()+"）</div>"+
+  "<div class='resultPlace'>"+esc(placeName||"選んだ場所")+"<button type='button' id='allCropsBtn' class='allCropsBtn' aria-expanded='false'>全野菜の最適日を見る</button><br>（"+elevText()+"）</div>"+
   "<div class='resultCrop'>"+esc(name)+"</div>"+
   seasonLines(c,ex,seasonChoice,b).map(function(s){return "<div class='resultMain'>"+esc(s)+"</div>";}).join("")+
   (ok?"<div class='resultLine'>目安の幅："+fmt(b.lo)+"〜"+fmt(b.hi)+actLabel+"</div>"+
