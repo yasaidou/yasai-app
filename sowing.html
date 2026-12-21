@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>種まき・植え付けの最適日｜地域別に野菜の種まき時期がわかる家庭菜園マップ</title>
+<meta name="description" content="家庭菜園の野菜33種類の種まき時期・植え付け時期を、地図をタップするだけで地域別に調べられます。過去5年の気温・霜・雨量・日照時間、地温・土の水分、ひまわり衛星の日射量と標高、黒マルチ、収穫ごろの気温まで考慮して最適日の目安を計算。春植え・秋植え、種まきと苗の両方に対応。登録不要・無料です。">
+<meta name="keywords" content="種まき時期,植え付け時期,最適日,地域別,家庭菜園,野菜,種まき,苗,春植え,秋植え,黒マルチ,地温,ひまわり衛星,日射量">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://yasai-harvest-app.onrender.com/sowing.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="今年の野菜はどうだった？">
+<meta property="og:title" content="種まき・植え付けの最適日｜地域別に野菜の種まき時期がわかる家庭菜園マップ">
+<meta property="og:description" content="家庭菜園の野菜33種類の種まき時期・植え付け時期を、地図をタップするだけで地域別に調べられます。過去5年の気温・霜・雨量・日照時間、地温・土の水分、ひまわり衛星の日射量と標高、黒マルチ、収穫ごろの気温まで考慮して最適日の目安を計算。春植え・秋植え、種まきと苗の両方に対応。登録不要・無料です。">
+<meta property="og:url" content="https://yasai-harvest-app.onrender.com/sowing.html">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="種まき・植え付けの最適日｜地域別に野菜の種まき時期がわかる家庭菜園マップ">
+<meta name="twitter:description" content="家庭菜園の野菜33種類の種まき時期・植え付け時期を、地図をタップするだけで地域別に調べられます。過去5年の気温・霜・雨量・日照時間、地温・土の水分、ひまわり衛星の日射量と標高、黒マルチ、収穫ごろの気温まで考慮して最適日の目安を計算。春植え・秋植え、種まきと苗の両方に対応。登録不要・無料です。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"種まき・植え付けの最適日","url":"https://yasai-harvest-app.onrender.com/sowing.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ja","description":"家庭菜園の野菜33種類の種まき時期・植え付け時期を、地図をタップするだけで地域別に調べられます。過去5年の気温・霜・雨量・日照時間、地温・土の水分、ひまわり衛星の日射量と標高、黒マルチ、収穫ごろの気温まで考慮して最適日の目安を計算。春植え・秋植え、種まきと苗の両方に対応。登録不要・無料です。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}</script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+body{font-family:sans-serif;margin:0;background:#f4f8ef;color:#222;font-size:20px;line-height:1.6}
+main{max-width:900px;margin:auto;padding:16px}
+h1{font-size:30px;color:#2e6b2e}
+select,button{font-size:22px;padding:12px;border-radius:10px}
+select{width:calc(100% - 1em);margin:8px 0 8px 1em;box-sizing:border-box}
+#map{height:380px;border-radius:12px;border:2px solid #7aa66a}
+.leaflet-control-scale{z-index:1000;margin:0 0 8px 8px}.leaflet-control-scale-line{font-size:14px;line-height:1.3;background:rgba(255,255,255,.9);color:#222;border:2px solid #555;border-top:none;padding:1px 5px}
+.card{background:#fff;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 2px 8px #0002}
+#result{font-size:22px;line-height:1.6}
+.resultPlace{font-size:22px;font-weight:bold;line-height:1.5}
+.resultCrop{font-size:28px;font-weight:bold;color:#2e6b2e;line-height:1.4;margin-top:6px}
+.resultMain{font-size:26px;font-weight:bold;color:#2e6b2e;line-height:1.55;margin-top:4px}
+.resultLine{font-size:22px;line-height:1.6;margin-top:2px}
+label{font-size:22px}
+.control{display:block;margin:16px 0}
+.control label{display:block;margin-bottom:6px}
+.note{font-size:17px;color:#555}
+table{border-collapse:collapse;width:100%;font-size:18px}
+th,td{border:1px solid #cfe0c8;padding:8px;text-align:left;vertical-align:top}
+th{background:#eef6e8;width:42%}
+.buildingBtns{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 8px 1em}
+.buildingBtn{flex:0 1 auto;max-width:100%;box-sizing:border-box;height:54px;min-height:54px;font-size:18px;padding:6px 12px;background:#fff;border:2px solid #7aa66a;color:#222;cursor:pointer;border-radius:8px}
+.buildingBtn.selected{background:#2e6b2e;border-color:#2e6b2e;color:#fff;font-weight:bold}
+.seasonBtns{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.seasonBtn{max-width:100%;box-sizing:border-box;height:54px;min-height:54px;font-size:18px;padding:6px 16px;background:#fff;border:2px solid #7aa66a;color:#222;cursor:pointer;border-radius:8px}
+.seasonBtn.selected{background:#2e6b2e;border-color:#2e6b2e;color:#fff;font-weight:bold}
+.mulchBtns{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mulchBtn{max-width:100%;box-sizing:border-box;height:54px;min-height:54px;font-size:18px;padding:6px 16px;background:#fff;border:2px solid #7aa66a;color:#222;cursor:pointer;border-radius:8px}
+.mulchBtn.selected{background:#2e6b2e;border-color:#2e6b2e;color:#fff;font-weight:bold}
+.helpBtn{box-sizing:border-box;min-height:44px;font-size:18px;padding:6px 16px;border-radius:999px;border:2px solid #7aa66a;background:#fff;color:#2e6b2e;cursor:pointer;vertical-align:middle}
+@media (max-width:480px){main{padding:12px}.buildingBtn{flex:1 1 42%}.seasonBtn,.mulchBtn{padding:6px 12px}}
+.recalcBtn{display:block;width:100%;min-height:60px;margin:14px 0 6px;font-size:24px;font-weight:bold;padding:12px;background:#2e6b2e;border:2px solid #2e6b2e;color:#fff;cursor:pointer;border-radius:12px}
+.recalcBtn:active{background:#245724}
+.placePick{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 8px 1em}
+.placePick>div{flex:1 1 200px;min-width:0}
+.placePick label{display:block;font-size:18px;margin:0 0 4px}
+.placePick select{width:100%;margin:0;font-size:20px}
+#sowingWardRow{margin:0 0 8px 1em}
+#sowingWardRow label{display:block;font-size:18px;margin:0 0 4px}
+#sowingWardRow select{width:100%;margin:0;font-size:20px}
+#weatherAdvice:empty{display:none}
+.warn{display:none;background:#fff3cd;border:2px solid #e0a800;color:#664d03;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:18px;font-weight:bold;line-height:1.6}
+</style></head><body><main>
+<p><a href="index.html">← トップへもどる</a></p>
+<h1>🌱 野菜のタネまき時期診断</h1>
+<p style="margin-bottom:0">選択した場所の過去5年の気温・霜、地温・土の水分、ひまわり衛星の日射量、収穫時期の気温、雨量・湿度・風速・日照時間、標高、建物の多さから適切な種まき・植え付けの最適日を計算します。</p>
+<p class="note" style="font-size:14px;margin-top:0">※当サイトを利用して算出した最適日はあくまでも目安であり、実際の栽培の成功を保証するものではありません。</p>
+<div class="control"><label>・場所をプルダウンで選ぶ</label>
+<div class="placePick">
+<div><label for="sowingPref">都道府県</label><select id="sowingPref"><option value="">都道府県を選ぶ</option></select></div>
+<div><label for="sowingCity">市区町村</label><select id="sowingCity"><option value="">市区町村を選ぶ</option></select></div>
+</div>
+<div id="sowingWardRow" hidden><label for="sowingWard">区（大きな市だけ）</label><select id="sowingWard"></select></div>
+<p class="note" style="margin:4px 0 0 1em">プルダウンで選ぶと、その市区町村の中心で計算します。畑の場所は、地図をタップして細かく選べます。</p>
+</div>
+<div id="map" role="application" aria-label="場所を選ぶ地図。タップするとその場所の種まき・植え付けの最適日を計算します"></div>
+<p id="place"></p>
+<label for="crop">・野菜を選ぶ</label>
+<select id="crop"></select>
+<div class="control seasonBtns">・植える時期<button type="button" class="seasonBtn selected" data-season="春" aria-pressed="true">春植え</button><button type="button" class="seasonBtn" data-season="秋" aria-pressed="false">秋植え</button></div>
+<div class="control mulchBtns">・黒マルチを<button type="button" class="mulchBtn selected" data-mulch="no" aria-pressed="true">使わない</button><button type="button" class="mulchBtn" data-mulch="yes" aria-pressed="false">使う</button></div>
+<div class="control"><label style="display:inline">・周りの建物の多さ</label> <button type="button" id="buildingHelpBtn" class="helpBtn" aria-expanded="false" aria-controls="buildingHelp">説明</button>
+<div id="buildingHelp" hidden style="font-size:16px;color:#444;background:#eef6e8;border-radius:10px;padding:10px 14px;margin:8px 0;line-height:1.7">
+🏘️ 建物が多いと夜も冷えにくいので、気温を少し補正します。自動で調べられない時は、手で選んでください。<br>
+少ない：田んぼ・山・畑が多い<br>
+ふつう：住宅がまばら<br>
+多い：住宅地<br>
+とても多い：マンション・ビルが多い街中<br>
+自動で調べる：半径100mの建物数で判定（10棟未満＝少ない、35棟未満＝ふつう、70棟未満＝多い、それ以上＝とても多い）。地図の緑の円がその範囲です
+</div>
+<div class="buildingBtns" id="buildingBtns">
+<button type="button" class="buildingBtn" data-value="auto" aria-pressed="false">自動で調べる</button>
+<button type="button" class="buildingBtn" data-value="0" aria-pressed="false">少ない</button>
+<button type="button" class="buildingBtn selected" data-value="1" aria-pressed="true">ふつう</button>
+<button type="button" class="buildingBtn" data-value="2" aria-pressed="false">多い</button>
+<button type="button" class="buildingBtn" data-value="3" aria-pressed="false">とても多い</button>
+</div></div>
+<p class="note" id="buildingInfo">「ふつう」で計算しています。周りに合わせて上のボタンで変えられます。</p>
+<button type="button" id="recalcBtn" class="recalcBtn">再計算する</button>
+<p class="note">条件を変更した場合は、このボタンを押して再計算してください。</p>
+<div class="card"><p id="dataWarning" class="warn" role="alert"></p><div id="result">計算結果はここに表示されます。</div><p id="weatherAdvice" style="font-size:20px;white-space:pre-line"></p><p id="basis"></p>
+<h3 id="cropDataTitle" style="display:none">この野菜の最適日の計算をするために考慮した内容</h3>
+<div id="cropData"></div>
+</div>
+<p class="note">※近年の気候変動を考え、30年平均ではなく直近5年（2021〜2025年）の再解析データを用いています。ただし5年は年の変動の影響を受けやすく、結果は目安です。気温・地温・土の水分は、表の「標高」行に書いた気象データの場所を中心とする広い範囲の平均（再解析の計算値）で、畑その場所の実測とは少し違うことがあります。日射量はひまわり衛星の観測（約5kmの格子）から求めた値です。品種・土・日当たり・その年の天気で変わります。種袋も確認してください。</p>
+<p><a href="index.html">← トップへもどる</a></p>
+</main>
+<script>
+// 野菜ごとの一般的な目安（基準日は持たない。日付は気候データから計算する）
+// win:探す季節の幅(月) t:植える頃に適した平均気温 ft:芽が出た後に傷む最低気温の目安
+// em:芽が出るまでの日数 days:収穫までの日数 hmin/hmax:収穫時の平均気温の適した範囲
+// heat:収穫時の最高気温の上限目安（超えると枯れ・収穫量減） rhw:収穫時の雨を避ける強さ hum:湿度の上限目安
+const CROPS={
+"いちご":{act:"苗を植える",win:[9,11],t:19,ft:-3,em:10,days:210,hmin:12,hmax:24,heat:30,rhw:0.5,hum:80,note:"春に収穫できます",humNote:"湿度が高いと灰色かび病が出やすくなります"},
+"いんげん":{act:"種をまく",win:[4,6],t:18,ft:2,em:7,days:60,hmin:20,hmax:30,heat:34,rhw:0.3,hum:80,note:"霜が終わってからが安全です",humNote:"湿度が高いと病気が出やすくなります"},
+"枝豆":{act:"種をまく",win:[4,6],t:17,ft:2,em:7,days:85,hmin:22,hmax:30,heat:34,rhw:0.3,hum:85,note:"夏に収穫できます",humNote:"水はけが悪いと根が傷みます"},
+"えんどう":{act:"種をまく",win:[10,12],t:13,ft:-4,em:10,days:180,hmin:15,hmax:24,heat:29,rhw:0.3,hum:85,note:"春に収穫できます",humNote:"湿度が高いとうどんこ病が出やすくなります"},
+"オクラ":{act:"種をまく",win:[5,7],t:21,ft:5,em:10,days:70,hmin:24,hmax:33,heat:36,rhw:0.2,hum:85,note:"暖かくなってからが安全です",humNote:"暑さと湿り気が好きな野菜です"},
+"かぼちゃ":{act:"苗を植える",win:[4,6],t:18,ft:2,em:7,days:90,hmin:22,hmax:31,heat:35,rhw:0.3,hum:85,note:"夏に収穫できます",humNote:"湿度が高いとうどんこ病が出やすくなります"},
+"キャベツ":{act:"苗を植える",win:[2,4],t:11,ft:-4,em:7,days:80,hmin:15,hmax:24,heat:30,rhw:0.3,hum:85,note:"初夏に収穫できます",humNote:"水はけが悪いと根が傷みます"},
+"きゅうり":{act:"苗を植える",win:[4,6],t:18,ft:3,em:7,days:55,hmin:22,hmax:31,heat:35,rhw:0.2,hum:85,note:"夏に収穫できます",humNote:"湿度が高いとべと病が出やすくなります"},
+"ケール":{act:"種をまく",win:[2,4],t:11,ft:-5,em:7,days:70,hmin:12,hmax:24,heat:30,rhw:0.3,hum:85,note:"長く収穫できます",humNote:"水はけのよい土が向きます"},
+"さつまいも":{act:"苗を植える",win:[4,6],t:19,ft:5,em:10,days:130,hmin:16,hmax:28,heat:33,rhw:0.5,hum:85,note:"秋に収穫できます",humNote:"水はけが悪いと芋が腐りやすくなります"},
+"さといも":{act:"種いもを植える",win:[4,6],t:17,ft:3,em:14,days:160,hmin:16,hmax:27,heat:32,rhw:0.3,hum:90,note:"秋に収穫できます",humNote:"湿り気が好きで、乾くと育ちが悪くなります"},
+"ししとう":{act:"苗を植える",win:[4,6],t:19,ft:3,em:7,days:80,hmin:22,hmax:31,heat:35,rhw:0.2,hum:80,note:"夏から秋に収穫できます",humNote:"湿度が高いと病気が出やすくなります"},
+"じゃがいも":{act:"種いもを植える",win:[2,4],t:8,ft:0,em:21,days:95,hmin:14,hmax:24,heat:30,rhw:1.0,hum:80,note:"梅雨の前に収穫できます",humNote:"冷たく湿った土では種いもが腐りやすくなります"},
+"しょうが":{act:"種しょうがを植える",win:[4,6],t:18,ft:3,em:21,days:150,hmin:16,hmax:27,heat:32,rhw:0.3,hum:85,note:"秋に収穫できます",humNote:"湿り気が好きですが、水がたまると腐ります"},
+"ズッキーニ":{act:"苗を植える",win:[4,6],t:17,ft:2,em:7,days:55,hmin:20,hmax:29,heat:34,rhw:0.2,hum:85,note:"夏に収穫できます",humNote:"湿度が高いとうどんこ病が出やすくなります"},
+"だいこん":{act:"種をまく",win:[8,10],t:23,ft:-2,em:5,days:70,hmin:8,hmax:22,heat:28,rhw:0.3,hum:85,note:"秋から冬に収穫できます",humNote:"乾きすぎると根が割れやすくなります"},
+"たまねぎ":{act:"苗を植える",win:[10,12],t:13,ft:-5,em:10,days:190,hmin:16,hmax:27,heat:32,rhw:1.0,hum:80,note:"春から初夏に収穫できます",humNote:"収穫ごろの雨量が多いと腐りやすくなります"},
+"とうもろこし":{act:"種をまく",win:[4,6],t:16,ft:2,em:7,days:90,hmin:22,hmax:31,heat:35,rhw:0.2,hum:85,note:"夏に収穫できます",humNote:"水不足だと実入りが悪くなります"},
+"トマト":{act:"苗を植える",win:[4,6],t:16,ft:2,em:7,days:80,hmin:20,hmax:30,heat:34,rhw:0.3,hum:80,note:"夏に収穫できます",humNote:"湿度が高いと病気と実割れが増えます"},
+"長ネギ":{act:"種をまく",win:[2,4],t:10,ft:-5,em:10,days:240,hmin:5,hmax:18,heat:26,rhw:0.3,hum:85,note:"冬に収穫できます",humNote:"水はけが悪いと根が傷みます"},
+"なす":{act:"苗を植える",win:[4,6],t:19,ft:3,em:7,days:80,hmin:22,hmax:31,heat:35,rhw:0.2,hum:85,note:"夏から秋に収穫できます",humNote:"水不足だと実が硬くなります"},
+"にんじん":{act:"種をまく",win:[2,4],t:11,ft:-2,em:10,days:100,hmin:15,hmax:25,heat:30,rhw:0.3,hum:85,note:"初夏に収穫できます",humNote:"芽が出るまでは土を乾かさないことが大切です"},
+"にんにく":{act:"種にんにくを植える",win:[9,11],t:16,ft:-5,em:14,days:220,hmin:16,hmax:27,heat:32,rhw:1.0,hum:80,note:"初夏に収穫できます",humNote:"収穫ごろの雨量が多いと腐りやすくなります"},
+"白菜":{act:"種をまく",win:[8,10],t:22,ft:-2,em:5,days:85,hmin:5,hmax:20,heat:27,rhw:0.3,hum:85,note:"冬に収穫できます",humNote:"湿度が高いと軟腐病が出やすくなります"},
+"バジル":{act:"苗を植える",win:[4,6],t:19,ft:5,em:7,days:60,hmin:22,hmax:31,heat:35,rhw:0.2,hum:80,note:"夏に収穫できます",humNote:"冷たい雨と湿度で傷みやすくなります"},
+"ピーマン":{act:"苗を植える",win:[4,6],t:19,ft:3,em:7,days:80,hmin:22,hmax:31,heat:35,rhw:0.2,hum:80,note:"夏から秋に収穫できます",humNote:"湿度が高いと病気が出やすくなります"},
+"ビーツ":{act:"種をまく",win:[2,4],t:11,ft:-2,em:10,days:70,hmin:14,hmax:24,heat:30,rhw:0.3,hum:85,note:"初夏に収穫できます",humNote:"水はけのよい土が向きます"},
+"ブロッコリー":{act:"苗を植える",win:[7,9],t:23,ft:-2,em:7,days:90,hmin:8,hmax:20,heat:27,rhw:0.3,hum:85,note:"冬に収穫できます",humNote:"湿度が高いと病気が出やすくなります"},
+"ほうれん草":{act:"種をまく",win:[2,4],t:10,ft:-5,em:7,days:45,hmin:10,hmax:20,heat:27,rhw:0.3,hum:85,note:"春に収穫できます",humNote:"暑さと湿度で病気が出やすくなります"},
+"みょうが":{act:"根茎を植える",win:[2,4],t:11,ft:-2,em:21,days:150,hmin:20,hmax:28,heat:33,rhw:0.2,hum:90,note:"夏から秋に収穫できます",humNote:"湿り気が好きで、乾くと花芽が出にくくなります"},
+"山芋":{act:"種いもを植える",win:[4,6],t:17,ft:3,em:21,days:180,hmin:10,hmax:22,heat:29,rhw:0.3,hum:85,note:"秋から冬に収穫できます",humNote:"水はけが悪いと芋が腐りやすくなります"},
+"レタス":{act:"苗を植える",win:[2,4],t:12,ft:-2,em:7,days:55,hmin:14,hmax:23,heat:29,rhw:0.3,hum:85,note:"春に収穫できます",humNote:"湿度が高いと腐りやすくなります"},
+"ワケギ":{act:"球根を植える",win:[8,10],t:22,ft:-5,em:10,days:90,hmin:8,hmax:20,heat:27,rhw:0.3,hum:85,note:"冬から春に収穫できます",humNote:"水はけが悪いと球根が腐りやすくなります"}
+};
+
+// 種まき／苗の別、育苗日数、春・秋の別
+// kind: both=種も苗も / seed=種のみ / seedling=苗のみ / plant=種いも・球根など
+// nursery: 育苗期間（日）。種まき日は苗の植え付け日からこれを引く（長ネギだけ種まきが基準）
+// alt: もう一方の季節（春植え／秋植え）の計算条件
+const EXTRA={
+"いちご":{kind:"seedling",season:"秋"},
+"いんげん":{kind:"seed",season:"春",alt:{season:"秋",autumnHarvestSummer:true,win:[7,8],t:24,days:55,hmin:18,hmax:28,heat:32,note:"秋に収穫できます"}},
+"枝豆":{kind:"seed",season:"春",alt:{season:"秋",autumnHarvestSummer:true,win:[7,8],t:25,days:75,hmin:18,hmax:28,heat:32,note:"秋に収穫できます"}},
+"えんどう":{kind:"seed",season:"秋",alt:{season:"春",win:[2,3],t:8,days:90,hmin:15,hmax:24,heat:29,note:"春まきは収穫が初夏になります"}},
+"オクラ":{kind:"both",nursery:30,season:"春"},
+"かぼちゃ":{kind:"both",nursery:30,season:"春"},
+"キャベツ":{kind:"both",nursery:35,season:"春",alt:{season:"秋",win:[8,10],t:21,days:90,hmin:5,hmax:20,heat:27,note:"冬に収穫できます"}},
+"きゅうり":{kind:"both",nursery:30,season:"春",alt:{season:"秋",autumnHarvestSummer:true,win:[7,8],t:25,days:50,hmin:18,hmax:28,heat:32,note:"秋に収穫できます"}},
+"ケール":{kind:"both",nursery:30,season:"春",alt:{season:"秋",win:[8,10],t:21,days:70,hmin:5,hmax:20,heat:27,note:"冬から春に収穫できます"}},
+"さつまいも":{kind:"seedling",season:"春"},
+"さといも":{kind:"plant",season:"春"},
+"ししとう":{kind:"both",nursery:70,season:"春"},
+"じゃがいも":{kind:"plant",season:"春",alt:{season:"秋",win:[8,9],t:21,days:85,hmin:8,hmax:22,heat:28,rhw:0.5,note:"秋植えは冬に収穫できます。暑い時期に植えると腐りやすいので注意します"}},
+"しょうが":{kind:"plant",season:"春"},
+"ズッキーニ":{kind:"both",nursery:25,season:"春",alt:{season:"秋",autumnHarvestSummer:true,win:[7,8],t:25,days:50,hmin:18,hmax:28,heat:32,note:"秋に収穫できます"}},
+"だいこん":{kind:"seed",season:"秋",alt:{season:"春",win:[3,4],t:13,days:65,hmin:15,hmax:25,heat:30,note:"春まきは初夏に収穫できます"}},
+"たまねぎ":{kind:"both",nursery:60,season:"秋"},
+"とうもろこし":{kind:"seed",season:"春",alt:{season:"秋",autumnHarvestSummer:true,win:[7,8],t:25,days:80,hmin:18,hmax:28,heat:32,note:"秋に収穫できます"}},
+"トマト":{kind:"both",nursery:60,season:"春"},
+"長ネギ":{kind:"both",nursery:120,base:"seed",season:"春"},
+"なす":{kind:"both",nursery:70,season:"春"},
+"にんじん":{kind:"seed",season:"春",alt:{season:"秋",win:[7,9],t:24,days:100,hmin:8,hmax:20,heat:27,note:"秋から冬に収穫できます"}},
+"にんにく":{kind:"plant",season:"秋"},
+"白菜":{kind:"both",nursery:25,season:"秋",alt:{season:"春",win:[2,4],t:12,days:75,hmin:14,hmax:23,heat:29,note:"春白菜は初夏に収穫できます"}},
+"バジル":{kind:"both",nursery:35,season:"春"},
+"ピーマン":{kind:"both",nursery:70,season:"春"},
+"ビーツ":{kind:"seed",season:"春",alt:{season:"秋",win:[8,10],t:21,days:70,hmin:8,hmax:20,heat:27,note:"冬に収穫できます"}},
+"ブロッコリー":{kind:"both",nursery:35,season:"秋",alt:{season:"春",win:[2,4],t:11,days:80,hmin:15,hmax:24,heat:30,note:"春植えは初夏に収穫できます"}},
+"ほうれん草":{kind:"seed",season:"春",alt:{season:"秋",win:[9,11],t:18,days:50,hmin:5,hmax:18,heat:26,note:"秋から冬に収穫できます"}},
+"みょうが":{kind:"plant",season:"春"},
+"山芋":{kind:"plant",season:"春"},
+"レタス":{kind:"both",nursery:30,season:"春",alt:{season:"秋",win:[8,10],t:21,days:60,hmin:8,hmax:20,heat:27,note:"秋から冬に収穫できます"}},
+"ワケギ":{kind:"plant",season:"秋"}
+};
+const ML=[31,28,31,30,31,30,31,31,30,31,30,31];
+let lat=null, lon=null, elev=null, gridElev=null, gridLat=null, gridLon=null, gridPlaceName="", elevAdj=0, elevOk=false, placeName="";
+let clim=null, climRaw=null, gridInfo="", radSource="日射量";
+let dataWarnings=[], usingFallback=false, placeToken=0, placeLoading=false;
+let climateTick=null, climateTickToken=0, climateStarted=0;
+// 地図を何回も押した時に通信が詰まらないよう、最後のタップだけ取得し、古い通信は止める
+let placeCtrl=null, placeTimer=null;
+const climateCache=new Map(); // 近い場所の気候データを使い回す（最大20か所）
+const gridPlaceCache=new Map();
+function abortError(){const e=new Error("aborted");e.name="AbortError";return e;}
+async function fetchJson(url,signal){
+ const r=await fetch(url,signal?{signal:signal}:undefined);
+ if(!r.ok){const e=new Error("http "+r.status);e.status=r.status;throw e;}
+ return r.json();
+}
+function sleepAbort(ms,signal){
+ return new Promise(function(res,rej){
+  if(signal&&signal.aborted){rej(abortError());return;}
+  const to=setTimeout(function(){cleanup();res();},ms);
+  const onAbort=function(){clearTimeout(to);cleanup();rej(abortError());};
+  const cleanup=function(){if(signal)signal.removeEventListener("abort",onAbort);};
+  if(signal)signal.addEventListener("abort",onAbort);
+ });
+}
+function stopClimateProgress(){
+ if(climateTick){clearInterval(climateTick);climateTick=null;}
+ climateTickToken=0;
+}
+function startClimateProgress(token){
+ if(climateTick&&climateTickToken===token)return; // 同じタップでは経過時間をリセットしない
+ stopClimateProgress();
+ climateTickToken=token;
+ climateStarted=Date.now();
+ const show=function(){
+  if(token!==placeToken||!placeLoading){stopClimateProgress();return;} // 古いタップの表示は止める
+  const sec=Math.floor((Date.now()-climateStarted)/1000);
+  let extra="";
+  if(sec>=30)extra="<br><span style='font-size:20px;color:#444'>通信に時間がかかっています。もう少しお待ちください。</span>";
+  else if(sec>=15)extra="<br><span style='font-size:20px;color:#444'>少し時間がかかっています。そのままお待ちください。</span>";
+  document.getElementById("result").innerHTML="過去5年の気候を調べています…<br><span style='font-size:20px;color:#444'>（"+sec+"秒経過、ふつう5〜15秒くらい）</span>"+extra;
+ };
+ show();
+ climateTick=setInterval(show,1000);
+}
+function elevText(){return elev==null?"標高は調べられませんでした":"標高およそ"+Math.round(elev)+"m";}
+function gridPlaceText(){
+ if(gridLat==null||gridLon==null||gridElev==null)return "";
+ return "気象データの場所：緯度"+gridLat.toFixed(4)+"・経度"+gridLon.toFixed(4)+"（"+(gridPlaceName?gridPlaceName+"付近、":"")+"標高およそ"+Math.round(gridElev)+"m）。";
+}
+function elevAdjText(){
+ if(gridElev==null)return "気候データが取れなかったため、標高による気温の補正はしていません";
+ if(!elevOk)return gridPlaceText()+"畑の標高が調べられなかったため、標高による気温の補正はしていません";
+ return gridPlaceText()+"その標高と畑の標高の差で、気温・地温を"+(elevAdj>0?"+":"")+r1(elevAdj)+"℃補正して計算（標高100mで約0.65℃）";
+}
+async function reverseGridPlace(token,signal){
+ gridPlaceName="";
+ if(gridLat==null||gridLon==null)return;
+ const key=gridLat.toFixed(4)+","+gridLon.toFixed(4);
+ if(gridPlaceCache.has(key)){gridPlaceName=gridPlaceCache.get(key);return;}
+ try{
+  const ctrl=("AbortController" in window)?new AbortController():null;
+  const timer=ctrl?setTimeout(function(){ctrl.abort();},5000):null;
+  const onAbort=function(){if(ctrl)ctrl.abort();};
+  if(signal)signal.addEventListener("abort",onAbort);
+  let j;
+  try{j=await fetchJson("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+gridLat+"&lon="+gridLon+"&zoom=14&accept-language=ja",ctrl?ctrl.signal:signal);}
+  finally{if(timer)clearTimeout(timer);if(signal)signal.removeEventListener("abort",onAbort);}
+  const a=j.address||{};
+  const name=[a.state||a.province,a.city||a.town||a.village||a.county,a.quarter||a.suburb||a.neighbourhood].filter(Boolean).join("");
+  gridPlaceCache.set(key,name);
+  if(token!==placeToken)return;
+  gridPlaceName=name;
+ }catch(e){if(token!==placeToken)return;gridPlaceName="";}
+}
+function updateWarnings(){
+ const el=document.getElementById("dataWarning");
+ if(dataWarnings.length){el.textContent="⚠️ "+dataWarnings.join(" ");el.style.display="block";}
+ else{el.textContent="";el.style.display="none";}
+}
+// 建物の多さによる補正（目安）: 平均気温と最低気温に足す温度
+const BLEVELS=[
+ {name:"少ない",adjMean:0,adjMin:0},
+ {name:"ふつう",adjMean:0.3,adjMin:0.6},
+ {name:"多い",adjMean:0.7,adjMin:1.2},
+ {name:"とても多い",adjMean:1.2,adjMin:2.0}
+];
+let building={status:"ok",count:null,level:1,adjMean:0.3,adjMin:0.6,source:"manual"};
+let buildingToken=0;
+let buildingChoice="1";
+let seasonChoice="春";
+let mulchChoice="no";
+function selectSeasonButton(v){
+ document.querySelectorAll(".seasonBtn").forEach(function(b){const on=b.dataset.season===v;b.classList.toggle("selected",on);b.setAttribute("aria-pressed",on?"true":"false");});
+}
+let buildingCtrls=[];
+let buildingTick=null;
+// 畑のすぐ周り（半径100m）で判定する
+function levelFromCount(c){return c<10?0:c<35?1:c<70?2:3;}
+function applyBuilding(){
+ if(!climRaw)return;
+ clim={};
+ Object.keys(climRaw).forEach(function(k){clim[k]=climRaw[k].slice();});
+ // 標高（気象グリッドの標高との差×0.0065℃/m）と建物の補正を足す
+ clim.mean=climRaw.mean.map(function(v){return v+building.adjMean+elevAdj;});
+ clim.max=climRaw.max.map(function(v){return v+building.adjMean*0.6+elevAdj;});
+ clim.min=climRaw.min.map(function(v){return v+building.adjMin+elevAdj;});
+ if(climRaw.soil0)clim.soil0=climRaw.soil0.map(function(v){return v+building.adjMean*0.5+elevAdj;});
+ if(climRaw.soil7)clim.soil7=climRaw.soil7.map(function(v){return v+building.adjMean*0.5+elevAdj;});
+}
+function buildingAutoText(){
+ const adj=(building.adjMean===0&&building.adjMin===0)?"気温は補正していません":"平均気温を+"+building.adjMean.toFixed(1)+"℃、最低気温を+"+building.adjMin.toFixed(1)+"℃で補正しました";
+ return "自動検知の結果、この場所は「"+BLEVELS[building.level].name+"」と判断されました（半径100m（地図の緑の円）に約"+building.count+"棟あります。"+adj+"）。";
+}
+function buildingText(){
+ if(building.status==="loading")return "自動で調べています…（最大1分くらい。終わるまでは「ふつう」で計算）";
+ if(building.status==="fail")return "自動で調べられませんでした。上のボタンで手で選んでください。今は「ふつう」で計算しています。";
+ if(building.source==="manual")return "「"+BLEVELS[building.level].name+"」を選んでいます。平均+"+building.adjMean+"℃、最低+"+building.adjMin+"℃で補正（目安）。周りに合わせて変えられます。";
+ return buildingAutoText();
+}
+function buildingTableText(){
+ const adj=(building.adjMean===0&&building.adjMin===0)?"気温は補正していません。":"建物が多いと夜も冷えにくいため、平均気温に+"+building.adjMean+"℃、最低気温に+"+building.adjMin+"℃補正して計算しています（目安）。";
+ if(building.status==="loading")return "周りの建物の多さを自動で調べています。終わるまでは「ふつう」で計算しています。"+adj;
+ if(building.status==="fail")return "自動で調べられませんでした。今は手選びの「ふつう」で計算しています。"+adj;
+ if(building.source==="manual")return "手で「"+BLEVELS[building.level].name+"」を選んでいます。"+adj;
+ return buildingAutoText();
+}
+function buildingTableLabel(){
+ return "建物の多さ<br>"+((building.status==="ok"&&(building.source==="auto"||building.source==="cache"))?"（情報源 OpenStreetMap）":"（計算の前提）");
+}
+function selectBuildingButton(v){
+ document.querySelectorAll(".buildingBtn").forEach(function(b){const on=b.dataset.value===String(v);b.classList.toggle("selected",on);b.setAttribute("aria-pressed",on?"true":"false");});
+}
+function buildingCacheKey(){return "building6:"+lat.toFixed(3)+","+lon.toFixed(3);} // 古い保存結果は使わない
+function readBuildingCache(){
+ try{
+  const j=JSON.parse(localStorage.getItem(buildingCacheKey())||"null");
+  if(j&&typeof j.count==="number"&&Date.now()-j.t<180*24*3600*1000)return j;
+ }catch(e){}
+ return null;
+}
+function saveBuildingCache(count){
+ try{localStorage.setItem(buildingCacheKey(),JSON.stringify({count:count,t:Date.now()}));}catch(e){}
+}
+function updateBuildingInfo(){document.getElementById("buildingInfo").textContent=buildingText();}
+async function loadBuilding(){
+ const token=++buildingToken, pToken=placeToken;
+ buildingCtrls.forEach(function(c){try{c.abort();}catch(e){}});buildingCtrls=[];
+ if(buildingTick){clearInterval(buildingTick);buildingTick=null;}
+ const selB=buildingChoice;
+ if(lat==null||lon==null){
+  const lv=selB==="auto"?1:parseInt(selB,10);
+  building={status:"ok",count:null,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:"manual"};
+  document.getElementById("buildingInfo").textContent=selB==="auto"?"地図で場所を選ぶと、周りの建物の多さを自動で調べます。":"「"+BLEVELS[lv].name+"」を選んでいます。地図で場所を選ぶと計算します。";
+  return;
+ }
+ if(selB!=="auto"){
+  const lv=parseInt(selB,10);
+  building={status:"ok",count:null,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:"manual"};
+  updateBuildingInfo();applyBuilding();calc();return;
+ }
+ const cached=readBuildingCache();
+ if(cached!=null){
+  const lv=levelFromCount(cached.count);
+  building={status:"ok",count:cached.count,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:"cache"};
+  updateBuildingInfo();applyBuilding();calc();return;
+ }
+ // 自動は押した時だけ。終わるまでは「ふつう」で計算し、最大1分くらいで必ず終わる
+ building={status:"loading",count:null,level:1,adjMean:0.3,adjMin:0.6,source:"auto"};
+ const started=Date.now();
+ const showProgress=function(){
+  if(token!==buildingToken||pToken!==placeToken)return;
+  const sec=Math.floor((Date.now()-started)/1000);
+  document.getElementById("buildingInfo").textContent="自動で調べています… "+sec+"秒（最大1分くらい。終わるまでは「ふつう」で計算）";
+ };
+ showProgress();buildingTick=setInterval(showProgress,500);
+ applyBuilding();calc();
+ const q="[out:json][timeout:25];way[\"building\"][\"building\"!~\"^(roof|shed|garage|carport|hut)$\"](around:100,"+lat+","+lon+");out center;"; // 物置・車庫・屋根だけは数えない。中心が円の中の建物だけ数える
+ // 公開Overpassは過負荷・故障が多いので、運営の違う接続先を同時に試し、全部だめならもう1回だけ試す
+ const endpoints=["https://maps.vk.com/osm/tools/overpass/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter","https://overpass.private.coffee/api/interpreter","https://overpass-api.de/api/interpreter"];
+ const ctrls=[];
+ buildingCtrls=ctrls;
+ const deadline=Date.now()+75000;
+ const tryOnce=function(budgetMs){
+  return new Promise(function(resolve,reject){
+   let fails=0;
+   endpoints.forEach(function(url){
+    const c=new AbortController();ctrls.push(c);
+    const to=setTimeout(function(){try{c.abort();}catch(e){}},budgetMs);
+    fetch(url+"?data="+encodeURIComponent(q),{signal:c.signal})
+     .then(function(r){if(!r.ok)throw new Error("overpass "+r.status);return r.text();})
+     .then(function(txt){
+      clearTimeout(to);
+      let j;try{j=JSON.parse(txt);}catch(e){throw new Error("not json");}
+      if(j.remark&&/error/i.test(j.remark))throw new Error(j.remark);
+      if(!j.elements)throw new Error("no elements");
+      let total=0;
+      j.elements.forEach(function(e){
+       if(!e.center)return;
+       const dx=(e.center.lon-lon)*111320*Math.cos(lat*Math.PI/180), dy=(e.center.lat-lat)*111320, d=Math.sqrt(dx*dx+dy*dy);
+       if(d<=100)total++;
+      });
+      resolve({count:total});
+     },function(){clearTimeout(to);if(++fails===endpoints.length)reject(new Error("all failed"));});
+   });
+  });
+ };
+ try{
+  let total;
+  try{const r1=await tryOnce(20000);total=r1.count;}
+  catch(e1){
+   try{
+    await new Promise(function(r){setTimeout(r,1000);});
+    const r2=await tryOnce(20000);total=r2.count;
+   }catch(e2){
+    // 最後の手段: OpenStreetMap本体から半径100m四方の建物を数える（四角い範囲なので円の面積に直す）
+    const dLat=100/111320, dLon=100/(111320*Math.cos(lat*Math.PI/180));
+    const bbox=(lon-dLon)+","+(lat-dLat)+","+(lon+dLon)+","+(lat+dLat);
+    const c=new AbortController();ctrls.push(c);
+    const to=setTimeout(function(){try{c.abort();}catch(e){}},30000);
+    try{
+     const r=await fetch("https://api.openstreetmap.org/api/0.6/map?bbox="+bbox,{signal:c.signal});
+     if(!r.ok)throw new Error("osm "+r.status);
+     const txt=await r.text();
+     const ways=txt.match(/<way [\s\S]*?<\/way>/g)||[];
+     let n=0;ways.forEach(function(w){const m=w.match(/k="building" v="([^"]*)"/);if(m&&!/^(roof|shed|garage|carport|hut)$/.test(m[1]))n++;});
+     total=Math.round(n*Math.PI/4);
+    }finally{clearTimeout(to);}
+   }
+  }
+  if(token!==buildingToken||pToken!==placeToken)return;
+  ctrls.forEach(function(c){try{c.abort();}catch(e){}});
+  saveBuildingCache(total);
+  const lv=levelFromCount(total);
+  building={status:"ok",count:total,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:"auto"};
+ }catch(e){
+  if(token!==buildingToken||pToken!==placeToken)return;
+  // 失敗したら手選びの「ふつう」に戻す。次の地図タップで勝手に再試行しない
+  building={status:"fail",count:null,level:1,adjMean:0.3,adjMin:0.6,source:"manual"};
+  buildingChoice="1";selectBuildingButton("1");
+ }
+ if(buildingTick){clearInterval(buildingTick);buildingTick=null;}
+ updateBuildingInfo();applyBuilding();calc();
+}
+const sel=document.getElementById("crop");
+Object.keys(CROPS).forEach(function(n){const o=document.createElement("option");o.value=n;o.textContent=n;sel.appendChild(o);});
+sel.value="じゃがいも";
+function fmt(doy){doy=((Math.round(doy)-1)%365+365)%365+1;const d=new Date(2025,0,doy);return (d.getMonth()+1)+"月"+d.getDate()+"日";}
+function r1(x){return Math.round(x*10)/10;}
+function avg(key,start,n){if(!clim[key])return 0;let s=0;for(let o=0;o<n;o++)s+=clim[key][((start+o)%365+365)%365];return s/n;}
+// 芽が出た後に傷む目安（ft℃）未満になる割合。野菜ごとにftが違うので、0℃固定ではなくftで数える
+// 実データ: 過去5年の日ごとの最低気温（標高補正済み）に建物の補正を足して数える。目安データ時は平均最低気温から推定
+function coldProp(ft,start,n){
+ if(climRaw&&climRaw.minDaily){
+  let hit=0,total=0;
+  for(let o=0;o<n;o++){
+   const vals=climRaw.minDaily[((start+o)%365+365)%365]||[];
+   for(let k=0;k<vals.length;k++){total++;if(vals[k]+building.adjMin<ft)hit++;}
+  }
+  return total?hit/total:0;
+ }
+ let s=0;
+ for(let o=0;o<n;o++)s+=Math.max(0,Math.min(1,(ft+2-clim.min[((start+o)%365+365)%365])/8));
+ return s/n;
+}
+function score(c,doy,mulch){
+ const i=doy-1, mean=clim.mean[i]+(mulch?1.2:0);
+ let s=100; const diff=mean-c.t;
+ s-= diff>=0?Math.abs(diff)*3:Math.abs(diff)*8;
+ const fp=coldProp(c.ft,i+c.em,14), mn=avg("min",i+c.em,14);
+ s-= fp*(c.ft>=0?60:25);
+ s-= Math.max(0,c.ft-mn)*5;
+ const rain7=avg("rain",i,7)*7;
+ s-= Math.max(0,rain7-35)*0.12;
+ if(clim.hum)s-= Math.max(0,clim.hum[i]-c.hum)*0.4;
+ if(clim.wind)s-= Math.max(0,clim.wind[i]-4)*1.5;
+ // 地温（深さ0〜7cm・7〜28cm）: 種・苗は地温で芽吹く。適温より約1℃高い地温を目安に、黒マルチは土を約1.2℃暖める
+ if(clim.soil0){
+  const st0=avg("soil0",i,7)+(mulch?1.2:0), sd0=st0-(c.t+1);
+  s-= sd0>=0?Math.abs(sd0)*1.2:Math.abs(sd0)*3;
+  const st7=avg("soil7",i,7)+(mulch?0.6:0), sd7=st7-(c.t+0.5);
+  s-= sd7>=0?Math.abs(sd7)*0.6:Math.abs(sd7)*1.5;
+ }
+ // 土の水分（深さ0〜7cm）: 乾きすぎ・湿りすぎを避ける（腐りやすい野菜は湿りすぎを強く回避）
+ if(clim.moist0){
+  const mo=avg("moist0",i,7);
+  s-= Math.max(0,0.15-mo)*80;
+  s-= Math.max(0,mo-0.42)*60*(c.rhw>=1?1.5:1);
+ }
+ // 日射量（ひまわり衛星）: 太陽の光が強い時期を少し優遇
+ if(clim.rad)s+= Math.min(avg("rad",i,7),22)*0.25;
+ else if(clim.sun)s+= Math.min(clim.sun[i],9)*0.5;
+ const h=i+c.days, hm=avg("mean",h,7), hx=avg("max",h,7), hr=avg("rain",h,7)*7;
+ s-= Math.max(0,hm-c.hmax)*4;      // 収穫時が暑すぎる（枯れ・収穫量減）
+ s-= Math.max(0,c.hmin-hm)*4;      // 収穫時が寒すぎる
+ s-= Math.max(0,hx-c.heat)*3;      // 収穫時の最高気温が上限を超える
+ s-= Math.max(0,hr-35)*0.12*c.rhw; // 収穫時の雨
+ if(c.win[0]<=4)s-=(doy-(ML.slice(0,c.win[0]-1).reduce(function(a,b){return a+b;},0)+1))*0.08;
+ return s;
+}
+function bestDate(c,mulch){
+ const start=ML.slice(0,c.win[0]-1).reduce(function(a,b){return a+b;},0)+1;
+ const end=ML.slice(0,c.win[1]).reduce(function(a,b){return a+b;},0);
+ let best=start,bs=-1e9;
+ for(let d=start;d<=end;d++){const s=score(c,d,mulch);if(s>bs){bs=s;best=d;}}
+ let lo=best,hi=best;
+ while(lo>start&&score(c,lo-1,mulch)>=bs-3)lo--;
+ while(hi<end&&score(c,hi+1,mulch)>=bs-3)hi++;
+ return {doy:best,score:bs,lo:lo,hi:hi};
+}
+function datesFor(c,ex,b){
+ // b=畑に入れる日の最適日。種まき日は育苗期間を引く（長ネギは種まきが基準）
+ if(ex.kind==="both"&&ex.base==="seed")return {seed:b.doy,seedling:b.doy+ex.nursery};
+ if(ex.kind==="both")return {seed:b.doy-ex.nursery,seedling:b.doy};
+ if(ex.kind==="seed")return {seed:b.doy};
+ if(ex.kind==="seedling")return {seedling:b.doy};
+ return {plant:b.doy};
+}
+function viable(c,b){
+ // 点数が低い、霜が多い、収穫時の気温が適した範囲から大きく外れる場合は「難しい地域」
+ const i=b.doy-1,h=i+c.days,hm=avg("mean",h,7),hx=avg("max",h,7),fp=coldProp(c.ft,i+c.em,14);
+ return !(b.score<70||(c.ft>=0&&fp>0.35)||hm<c.hmin-6||hm>c.hmax+6||hx>c.heat+6);
+}
+
+function monthOf(doy){doy=((Math.round(doy)-1)%365+365)%365+1;return new Date(2025,0,doy).getMonth()+1;}
+function seasonLabel(c,label,b){
+ // 秋収穫向けに夏（6〜8月）に植える野菜は、「秋植え」だけだと誤解されるので注記する
+ if(label==="秋"&&c.autumnHarvestSummer){const m=monthOf(b.doy);if(m>=6&&m<=8)return "秋植え（秋収穫向け・夏植え）";}
+ return label+"植え";
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function seasonLines(c,ex,label,b){
+ // 1行に1つずつ。種まきと苗がある野菜は2行に分ける
+ if(!viable(c,b))return [seasonLabel(c,label,b)+"は難しい地域です"];
+ const d=datesFor(c,ex,b),lines=[],head=seasonLabel(c,label,b)+"：";
+ if(d.seed!=null)lines.push(head+"種まき 最適日は"+fmt(d.seed)+"ごろ");
+ if(d.seedling!=null)lines.push(head+"苗の植え付け 最適日は"+fmt(d.seedling)+"ごろ");
+ if(d.plant!=null)lines.push(head+c.act+" 最適日は"+fmt(d.plant)+"ごろ");
+ return lines;
+}
+function baseActionLabel(ex){
+ // 目安の幅・黒マルチの日付が、どの作業の日か（種いも等は上の行と同じなので付けない）
+ if(ex.kind==="seed"||(ex.kind==="both"&&ex.base==="seed"))return "（種まき）";
+ if(ex.kind==="seedling"||ex.kind==="both")return "（苗の植え付け）";
+ return "";
+}
+
+// 天気予報（種まき・苗の植え付け・種いも等の最適日が1週間以内の時）: 雨なら近い乾いた日へずらす提案
+// 最適日を少し過ぎた時も、来年扱いにせず「過ぎています」と出す
+let weatherToken=0, forecastCache={key:"",promise:null};
+function dateFromDoy(doy,year){
+ doy=((Math.round(doy)-1)%365+365)%365+1;
+ const base=new Date(2025,0,doy);
+ return new Date(year,base.getMonth(),base.getDate());
+}
+function dayDiff(a,b){return Math.round((new Date(a.getFullYear(),a.getMonth(),a.getDate())-new Date(b.getFullYear(),b.getMonth(),b.getDate()))/86400000);}
+function occurrences(doy,today){
+ // 年をまたぐ最適日でも、前回（過ぎた日）と次回（これからの日）を正しく取る
+ const t=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+ const cands=[-1,0,1].map(function(o){return dateFromDoy(doy,t.getFullYear()+o);});
+ const next=cands.filter(function(d){return dayDiff(d,t)>=0;})[0];
+ const past=cands.filter(function(d){return dayDiff(d,t)<0;});
+ const prev=past[past.length-1];
+ return {prev:prev,next:next,daysAgo:dayDiff(t,prev),daysUntil:dayDiff(next,t)};
+}
+function weatherTargets(c,ex,b){
+ // 種まきも苗の植え付けも、どちらも天気予報の対象にする
+ const d=datesFor(c,ex,b),targets=[];
+ if(d.seed!=null)targets.push({label:"種まき",doy:d.seed});
+ if(d.seedling!=null)targets.push({label:"苗の植え付け",doy:d.seedling});
+ if(d.plant!=null)targets.push({label:c.act,doy:d.plant});
+ return targets;
+}
+function planWeatherAdvice(targets,today){
+ const items=targets.map(function(x){
+  const o=occurrences(x.doy,today);
+  return {label:x.label,prev:o.prev,next:o.next,daysAgo:o.daysAgo,daysUntil:o.daysUntil};
+ });
+ const upcoming=items.filter(function(x){return x.daysUntil<=7;})
+  .sort(function(a,b){return a.daysUntil-b.daysUntil;});
+ const passed=items.filter(function(x){return x.daysAgo>=1&&x.daysAgo<=14;})
+  .sort(function(a,b){return a.daysAgo-b.daysAgo;});
+ return {items:items,upcoming:upcoming,passed:passed};
+}
+function fmtDate(d){return (d.getMonth()+1)+"月"+d.getDate()+"日";}
+function optimalPhrase(label){return label.indexOf("を")>=0?label+"最適日":label+"の最適日";}
+function isoDate(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function isRainyDay(f){return (f.rain!=null&&f.rain>=1)||(f.prob!=null&&f.prob>=50);}
+function isDryDay(f){return (f.rain==null||f.rain<1)&&(f.prob==null||f.prob<=40);}
+function pickShiftDay(days,optimal,today){
+ // 最適日の3日前〜7日後（今日より前は除く）で、最も近い乾いた日。同距離なら後ろの日
+ const cands=days.filter(function(f){
+  const diff=dayDiff(f.date,optimal);
+  return diff>=-3&&diff<=7&&diff!==0&&dayDiff(f.date,today)>=0&&isDryDay(f);
+ });
+ cands.sort(function(a,b){
+  const da=Math.abs(dayDiff(a.date,optimal)),db=Math.abs(dayDiff(b.date,optimal));
+  if(da!==db)return da-db;
+  return dayDiff(b.date,optimal)-dayDiff(a.date,optimal);
+ });
+ return cands.length?cands[0]:null;
+}
+function forecastText(f){
+ const parts=[];
+ if(f.prob!=null)parts.push("降水確率"+Math.round(f.prob)+"％");
+ if(f.rain!=null)parts.push("雨量"+r1(f.rain)+"mm");
+ if(f.tmax!=null&&f.tmin!=null)parts.push("最高"+Math.round(f.tmax)+"℃・最低"+Math.round(f.tmin)+"℃");
+ return parts.join("、");
+}
+function weatherAdviceText(days,optimal,today,label){
+ const head="☔ 天気予報（"+label+"）：";
+ const f=days.filter(function(x){return dayDiff(x.date,optimal)===0;})[0];
+ if(!f)return head+"調べられませんでした。直前に天気を見て、雨なら数日ずらしてください。";
+ if(!isRainyDay(f))return head+fmtDate(optimal)+"は雨の心配が少なそうです（"+forecastText(f)+"）。そのままできます。";
+ const alt=pickShiftDay(days,optimal,today);
+ if(alt)return head+fmtDate(optimal)+"は雨の予報です（"+forecastText(f)+"）。"+fmtDate(alt.date)+"にずらすのがおすすめです（"+forecastText(alt)+"）。";
+ return head+fmtDate(optimal)+"は雨の予報です（"+forecastText(f)+"）。近くに雨の少ない日が見つかりません。予報が変わるので、直前にまた見てください。";
+}
+function passedWeatherText(days,item,today){
+ // 最適日を少し過ぎた時: 来年扱いにせず、過ぎた日数と、するなら早めの乾いた日を出す
+ const head="☔ 今年の"+optimalPhrase(item.label)+"（"+fmtDate(item.prev)+"）は"+item.daysAgo+"日過ぎています。遅れるほど影響が出やすいので、するなら早めにどうぞ。";
+ if(!days)return head+"直前に天気を見て、雨の少ない日を選んでください。";
+ const dry=days.filter(function(f){const diff=dayDiff(f.date,today);return diff>=0&&diff<=7&&isDryDay(f);})[0];
+ if(dry)return head+(dayDiff(dry.date,today)===0?"今日":"雨の少ない"+fmtDate(dry.date))+"がおすすめです（"+forecastText(dry)+"）。";
+ return head+"近くに雨の少ない日が見つかりません。直前にまた見てください。";
+}
+function loadForecast(){
+ const key=lat.toFixed(3)+","+lon.toFixed(3)+","+isoDate(new Date());
+ if(forecastCache.key===key)return forecastCache.promise;
+ const url="https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+
+  "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=16";
+ const p=fetch(url).then(function(r){return r.json();}).then(function(j){
+  if(!j.daily||!j.daily.time)throw new Error("no forecast");
+  return j.daily.time.map(function(t,i){
+   const p=t.split("-");
+   return {date:new Date(+p[0],+p[1]-1,+p[2]),prob:j.daily.precipitation_probability_max?j.daily.precipitation_probability_max[i]:null,
+    rain:j.daily.precipitation_sum?j.daily.precipitation_sum[i]:null,
+    tmax:j.daily.temperature_2m_max?j.daily.temperature_2m_max[i]:null,
+    tmin:j.daily.temperature_2m_min?j.daily.temperature_2m_min[i]:null};
+  });
+ });
+ forecastCache={key:key,promise:p};
+ p.catch(function(){if(forecastCache.key===key)forecastCache={key:"",promise:null};});
+ return p;
+}
+function updateWeatherAdvice(c,ex,b){
+ const el=document.getElementById("weatherAdvice");
+ const token=++weatherToken, pToken=placeToken;
+ if(!viable(c,b)){el.textContent="";return;}
+ const today=new Date();
+ const plan=planWeatherAdvice(weatherTargets(c,ex,b),today);
+ if(!plan.upcoming.length&&!plan.passed.length){
+  el.textContent="";
+  return;
+ }
+ el.textContent="☔ 天気予報を調べています…";
+ loadForecast().then(function(days){
+  if(token!==weatherToken||pToken!==placeToken)return;
+  const lines=plan.upcoming.map(function(x){return weatherAdviceText(days,x.next,today,x.label);})
+   .concat(plan.passed.map(function(x){return passedWeatherText(days,x,today);}));
+  el.textContent=lines.join("\n");
+ }).catch(function(){
+  if(token!==weatherToken||pToken!==placeToken)return;
+  const lines=plan.upcoming.map(function(x){return "☔ 天気予報（"+x.label+"）：調べられませんでした。直前に天気を見て、雨なら数日ずらしてください。";})
+   .concat(plan.passed.map(function(x){return passedWeatherText(null,x,today);}));
+  el.textContent=lines.join("\n");
+ });
+}
+function calc(){
+ if(!clim||placeLoading)return; // 新しい場所を調べている間は、前の場所の結果を出さない
+ stopClimateProgress();
+ const name=sel.value,baseC=CROPS[name],ex=EXTRA[name],mulch=mulchChoice==="yes";
+ // 選んだ季節がその野菜にない場合は、ある季節へ自動で切り替える
+ const seasons=ex.alt?[ex.season,ex.alt.season]:[ex.season];
+ if(seasons.indexOf(seasonChoice)<0){seasonChoice=ex.season;selectSeasonButton(seasonChoice);}
+ const isAlt=!!ex.alt&&seasonChoice===ex.alt.season;
+ const c=isAlt?Object.assign({},baseC,ex.alt):baseC;
+ const b=bestDate(c,mulch), withM=bestDate(c,true), without=bestDate(c,false);
+ const i=b.doy-1,h=i+c.days,hdoy=((h%365)+365)%365+1;
+ const ok=viable(c,b);
+ const mulchAdj=mulch?1.2:0, mulchAdj7=mulch?0.6:0; // 表の表示も採点と同じ黒マルチ補正（平均気温・地温0〜7cm:+1.2℃、地温7〜28cm:+0.6℃。最低気温は補正しない）
+ const actLabel=baseActionLabel(ex);
+ // 気温の行が、種まき・苗の植え付け・種いも等のどの日の気温か分かるようにする
+ const tempAct=(ex.kind==="seed"||(ex.kind==="both"&&ex.base==="seed"))?"種まき":(ex.kind==="seedling"||ex.kind==="both")?"苗の植え付け":c.act;
+ const tempWhen=ok?optimalPhrase(tempAct)+"の頃":(tempAct.indexOf("を")>=0?tempAct+"日として":tempAct+"として")+"一番条件の良かった頃でも";
+ // 種と苗の両方ある野菜（長ネギ以外）は、種まき日は苗の日から育苗期間を引いた日で、室内・育苗場所で温かく育てる前提。屋外の気温では計算していないことを明記する
+ // 雨量・湿度・風速・日照時間は最適日から7日間の平均。長くならないよう4文まで（難しい地域では日付を出さない）
+ // 雨が多い時は、それでもこの頃が最適な理由を一言添える（湿り気が好きな野菜と難しい地域では出さない）
+ const rainWeek=Math.round(avg("rain",i,7)*7), humWeek=Math.round(avg("hum",i,7)), windWeek=r1(avg("wind",i,7)), sunWeek=r1(avg("sun",i,7));
+ const wetLover=["さといも","しょうが","みょうが","オクラ"].indexOf(name)>=0;
+ const afterAct=(ex.kind==="seed"||(ex.kind==="both"&&ex.base==="seed"))?"まいた後":"植えた後";
+ const rainWhen=(ok?"":"一番条件の良かった頃でも、")+afterAct+"1週間（"+(ok?fmt(b.doy)+"〜"+fmt(b.doy+6)+"ごろ、":"")+(usingFallback?"目安":"過去5年平均")+"）は";
+ const rainJudge=rainWeek<15?"少なめ":rainWeek<=35?"ほどほど":rainWeek>60?"かなり多め":"多め";
+ const rainAdvice=rainWeek<15?"土が乾きやすいので、水やりに気をつけてください。"
+  :rainWeek>35?(wetLover?"湿り気が好きな"+name+"には向いていますが、水がたまる場所は避けてください。":"水はけのよい場所に植えてください。"):"";
+ const rainReason=(ok&&rainWeek>35&&!wetLover)?
+  (seasonChoice==="春"&&c.hmax<=25&&hdoy>=120&&hdoy<=215?"雨は多いですが、気温がちょうどよく、遅らすと収穫が梅雨や暑さにかかるため、この頃が最適です。"
+  :seasonChoice==="秋"?"雨は多いですが、気温がちょうどよく、遅らすと寒い時期にかかって育ちが遅れるため、この頃が最適です。"
+  :"雨は多いですが、気温がちょうどよく、遅らすと気温や収穫時期の条件が合わなくなるため、この頃が最適です。"):"";
+ const rainText=rainWhen+"雨が"+rainJudge+"（約"+rainWeek+"mm）です。"+rainReason+rainAdvice
+  +"湿度"+humWeek+"％"+(humWeek>c.hum?"（高め）":"")+"・風"+windWeek+"m/s"+(windWeek>4?"（強め）":"")+"・日照"+sunWeek+"時間/日"+(name==="みょうが"?"（半日陰でも可）":sunWeek<4?"（少なめ）":"")+"です。";
+ // 地温・土の水分・日射量も同じく、最適日（種まき・苗の植え付け・種いも等）から7日間の平均。いつの値か日付で出す（難しい地域では日付を出さない）
+ const soilWhen=ok?optimalPhrase(tempAct)+"（"+fmt(b.doy)+"ごろ）から1週間（"+fmt(b.doy)+"〜"+fmt(b.doy+6)+"ごろ、"+(usingFallback?"目安":"過去5年平均")+"）の平均です。":(tempAct.indexOf("を")>=0?tempAct+"日として":tempAct+"として")+"一番条件の良かった頃でも、その日から1週間（"+(usingFallback?"目安":"過去5年平均")+"）の平均です。";
+ const seedNote=(ok&&ex.kind==="both"&&ex.base!=="seed")?"種まきは"+fmt(datesFor(c,ex,b).seed)+"ごろで、室内・育苗場所で温かく育てる前提です。屋外の気温では計算していません。":"";
+ // 霜・寒さは、芽が出てから2週間（苗は植えてからem日後〜2週間）に最低気温が傷む目安（ft℃）未満になる日の割合
+ const plantAct=c.act.replace("植える","植えて");
+ const frostWhen=(ex.kind==="seed"||(ex.kind==="both"&&ex.base==="seed"))?"種をまいてから約"+c.em+"日で芽が出ます。芽が出てから2週間（種をまいてから約"+c.em+"日後〜"+(c.em+14)+"日後）":(ex.kind==="seedling"||ex.kind==="both")?"苗を植えてから約"+c.em+"日後〜"+(c.em+14)+"日後の2週間":plantAct+"から約"+c.em+"日で芽が出ます。芽が出てから2週間（"+plantAct+"から約"+c.em+"日後〜"+(c.em+14)+"日後）";
+ const frostText=frostWhen+"に、最低気温が約"+c.ft+"℃未満になる日は約"+Math.round(coldProp(c.ft,i+c.em,14)*100)+"％です。";
+ document.getElementById("result").innerHTML=
+  "<div class='resultPlace'>"+esc(placeName||"選んだ場所")+"<br>（"+elevText()+"）</div>"+
+  "<div class='resultCrop'>"+esc(name)+"</div>"+
+  seasonLines(c,ex,seasonChoice,b).map(function(s){return "<div class='resultMain'>"+esc(s)+"</div>";}).join("")+
+  (ok?"<div class='resultLine'>目安の幅："+fmt(b.lo)+"〜"+fmt(b.hi)+actLabel+"</div>"+
+  "<div class='resultLine'>黒マルチを使うと："+fmt(withM.doy)+"ごろ"+actLabel+"</div>"+
+  "<div class='resultLine'>使わないと："+fmt(without.doy)+"ごろ"+actLabel+"</div>"+
+  "<div class='resultLine'>収穫予定日：約"+c.days+"日後、"+fmt(hdoy)+"ごろ</div>"
+  :"");
+ document.getElementById("basis").textContent=usingFallback?
+  "⚠️ 気候データを取得できなかったため、海老名付近の目安で計算しています。実際の場所とは違うことがあります。":"";
+ updateWeatherAdvice(c,ex,b);
+ const cropTitle=document.getElementById("cropDataTitle");
+ cropTitle.textContent=name+"の最適日の計算をするために考慮した内容";
+ cropTitle.style.display=""; // 表と一緒に見出しを出す（計算前は隠す）
+ const src=usingFallback?"<br>（目安データ）":"<br>（情報源 Open-Meteo）";
+ const soilSrc=usingFallback?"<br>（目安データ）":(radSource.indexOf("ひまわり")>=0?"<br>（情報源 Open-Meteo、日射量はひまわり衛星（気象庁・JAXA））":"<br>（情報源 Open-Meteo）");
+ const rows=[
+ // 表は最適日への影響が大きい順（植える頃の気温→霜・寒さ→地温等→収穫時までの気温→雨量等→標高・建物の補正→黒マルチの前提）
+  ["植える頃の気温"+src,name+"の"+seasonChoice+"植え（"+tempAct+"）に適した平均気温は約"+c.t+"℃です。"+tempWhen+"（"+(usingFallback?"目安":"過去5年平均")+"）は平均気温"+r1(clim.mean[i]+mulchAdj)+"℃"+(mulch?"（黒マルチ補正後）":"")+"、最低気温"+r1(clim.min[i])+"℃です。"+seedNote],
+  ["芽が出た後の霜・寒さ"+src,frostText],
+  ["地温・土の水分・日射量"+soilSrc,(clim.soil0&&clim.moist0&&clim.rad)?soilWhen+"地温（土の温かさ）"+(mulch?"（黒マルチ補正後）":"")+"は、深さ0〜7cmで約"+r1(avg("soil0",i,7)+mulchAdj)+"℃、7〜28cmで約"+r1(avg("soil7",i,7)+mulchAdj7)+"℃です（目安は約"+(c.t+1)+"℃。土が温かいほど芽や根がよく伸びます）。土の水分は約"+Math.round(avg("moist0",i,7)*100)+"％です（乾きすぎ・湿りすぎを避けて計算）。"+radSource+"は1日平均約"+r1(avg("rad",i,7))+"MJ/m²です（1日に地面が受ける太陽の熱の量で、多いほど土が温まりやすく、よく育ちます）。":"この場所では地温・土の水分・日射量のデータが取れなかったため、計算に入れていません"],
+  ok?["種まき・植え付け最適日から収穫時までの気温"+src,"この期間の平均 約"+r1(avg("mean",i,c.days+1))+"℃・最高気温の平均 約"+r1(avg("max",i,c.days+1))+"℃。収穫ごろは平均 約"+r1(avg("mean",h,7))+"℃・最高 約"+r1(avg("max",h,7))+"℃（収穫に適した平均 "+c.hmin+"〜"+c.hmax+"℃、最高の上限 "+c.heat+"℃）で、暑すぎると枯れ・収穫量減のため避けて計算"]
+   :["収穫ごろの気温"+src,"平均 約"+r1(avg("mean",h,7))+"℃・最高 約"+r1(avg("max",h,7))+"℃（収穫に適した平均 "+c.hmin+"〜"+c.hmax+"℃、最高の上限 "+c.heat+"℃）"],
+  ["雨量・湿度・風速・日照時間"+src,rainText],
+  ["標高<br>（情報源 Open-Meteo）",elevAdjText()+gridInfo],
+  [buildingTableLabel(),buildingTableText()],
+  ["黒マルチの有無<br>（計算の前提）",ok?"黒マルチを使うと土が約1.2℃暖かくなるため、最適日が変わります":"黒マルチを使うと土が約1.2℃暖かくなるものとして計算していますが、難しいため最適日は出しません"]
+ ];
+ document.getElementById("cropData").innerHTML="<table>"+rows.map(function(r){return "<tr><th>"+r[0]+"</th><td>"+r[1]+"</td></tr>";}).join("")+"</table>";
+}
+const map=L.map("map",{zoomSnap:0.25});
+map.fitBounds([[24.0,122.5],[45.8,146.0]],{padding:[10,10]});
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors"}).addTo(map);
+L.control.scale({position:"bottomleft",metric:true,imperial:false,maxWidth:160}).addTo(map); // 縮尺バー（メートル・キロメートル）
+let marker=null,areaCircle=null;
+function smooth(a){return a.map(function(_,k){let s=0;for(let o=-7;o<=7;o++)s+=a[((k+o)%365+365)%365];return s/15;});}
+function buildClim(d,sat){
+ const keys={mean:"temperature_2m_mean",max:"temperature_2m_max",min:"temperature_2m_min",hum:"relative_humidity_2m_mean",wind:"wind_speed_10m_mean",rain:"precipitation_sum",sun:"sunshine_duration",soil0:"soil_temperature_0_to_7cm_mean",soil7:"soil_temperature_7_to_28cm_mean",moist0:"soil_moisture_0_to_7cm_mean",rad:"shortwave_radiation_sum"};
+ // ひまわり衛星の日射量が取れたら、再解析の日射量と差し替える
+ if(sat&&sat.shortwave_radiation_sum){d=Object.assign({},d);d.shortwave_radiation_sum=sat.shortwave_radiation_sum;radSource="ひまわり衛星の日射量";}
+ else radSource="日射量";
+ const sum={},cnt={};Object.keys(keys).forEach(function(k){sum[k]=Array(365).fill(0);cnt[k]=Array(365).fill(0);});
+ const minDaily=Array.from({length:365},function(){return [];});
+ for(let idx=0;idx<d.time.length;idx++){
+  const dt=new Date(d.time[idx]+"T00:00:00");
+  let doy=Math.floor((dt-new Date(dt.getFullYear(),0,0))/86400000);
+  if(dt.getMonth()===1&&dt.getDate()===29)doy=59;
+  else if(doy>59&&((dt.getFullYear()%4===0&&dt.getFullYear()%100!==0)||dt.getFullYear()%400===0))doy--;
+  const i=doy-1;
+  Object.keys(keys).forEach(function(k){
+   let v=d[keys[k]][idx]; if(v==null)return;
+   if(k==="wind")v=v/3.6; if(k==="sun")v=v/3600;
+   sum[k][i]+=v;cnt[k][i]++;
+  });
+  if(d.temperature_2m_min[idx]!=null)minDaily[i].push(d.temperature_2m_min[idx]+elevAdj); // 霜・寒さは標高補正後の最低気温を野菜ごとの目安で数える
+ }
+ climRaw={};
+ const labels={hum:"湿度",wind:"風速",rain:"雨量",sun:"日照時間",soil0:"地温",soil7:"地温",moist0:"土の水分",rad:"日射量"};
+ const missing=[];
+ Object.keys(keys).forEach(function(k){
+  const total=cnt[k].reduce(function(a,b){return a+b;},0);
+  if(!total){if(labels[k]&&missing.indexOf(labels[k])<0)missing.push(labels[k]);return;}
+  climRaw[k]=smooth(sum[k].map(function(s,i){return cnt[k][i]?s/cnt[k][i]:0;}));
+ });
+ climRaw.minDaily=minDaily;
+ applyBuilding();
+ return missing;
+}
+function fallbackClim(){
+ // 海老名付近の月平均目安から日ごとの値を補間（取得失敗時のみ）
+ const M={mean:[5.2,6.0,9.5,14.5,19,22.5,26,27,23.5,18,12.5,7.5],min:[0.2,0.3,2.8,8,12.5,16.5,21,22,18.5,13,6.5,1.5],max:[10,11,15,20,24,27,31,32,28,23,17,12],hum:[55,58,60,65,70,78,78,76,78,72,65,58],wind:[2.6,2.7,2.5,2.6,2.5,2.3,2.2,2.1,2.0,2.1,2.3,2.5],rain:[1.8,2.5,4.6,4.3,4.5,5.7,5.2,4.8,6.3,5.8,3.2,1.8],sun:[6.1,6.2,5.4,6.1,6.3,5.0,5.6,6.5,5.2,5.2,5.7,5.9],soil0:[6,7,11,16,19,23,28,29,26,19,13,8],soil7:[6,7,11,15,18,22,27,28,26,20,14,9],moist0:[0.27,0.26,0.31,0.30,0.32,0.33,0.28,0.27,0.30,0.32,0.29,0.28],rad:[9.7,12.6,14.7,17.3,17.8,18.2,19.9,19.1,15.4,11.4,10.2,9.2]};
+ climRaw={};
+ Object.keys(M).forEach(function(k){
+  const a=[];
+  for(let doy=1;doy<=365;doy++){
+   let m=0,acc=0;while(doy>acc+ML[m]){acc+=ML[m];m++;}
+   const frac=(doy-acc)/ML[m], cur=M[k][m], nxt=M[k][(m+1)%12];
+   a.push(cur+(nxt-cur)*Math.max(0,frac-0.5));
+  }
+  climRaw[k]=smooth(a);
+ });
+ applyBuilding();
+ usingFallback=true;
+ radSource="日射量（目安）";
+ gridInfo="";
+}
+async function loadClimate(token,signal){
+ if(lat==null||lon==null||token!==placeToken)return;
+ startClimateProgress(token);
+ try{
+  // elevation=nanで気象グリッドの標高のままの気温を取り、標高の差は自分で補正する（二重補正を避ける）
+  const url="https://archive-api.open-meteo.com/v1/archive?latitude="+lat+"&longitude="+lon+
+   "&start_date=2021-01-01&end_date=2025-12-31&daily=temperature_2m_mean,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,wind_speed_10m_mean,precipitation_sum,sunshine_duration,soil_temperature_0_to_7cm_mean,soil_temperature_7_to_28cm_mean,soil_moisture_0_to_7cm_mean,shortwave_radiation_sum&timezone=Asia%2FTokyo&elevation=nan";
+  // ひまわり衛星（JMA/JAXA）の日射量。衛星APIは返事が遅く、たまに失敗するので最大3回まで取り直す。
+  // それでも取れなければ再解析の日射量で代用し、画面に注意を出す
+  const satUrl="https://satellite-api.open-meteo.com/v1/archive?latitude="+lat+"&longitude="+lon+
+   "&start_date=2021-01-01&end_date=2025-12-31&daily=shortwave_radiation_sum&timezone=Asia%2FTokyo&models=jma_jaxa_himawari";
+  const cacheKey=lat.toFixed(2)+","+lon.toFixed(2);
+  let j,sat;
+  if(climateCache.has(cacheKey)){
+   const c=climateCache.get(cacheKey);j=c.j;sat=c.sat;
+  }else{
+   const satCtrl=("AbortController" in window)?new AbortController():null;
+   if(signal&&satCtrl)signal.addEventListener("abort",function(){satCtrl.abort();});
+   const satSignal=satCtrl?satCtrl.signal:signal;
+   const satPromise=(async function(){
+    for(let attempt=0;attempt<3;attempt++){
+     try{
+      const sj=await fetchJson(satUrl,satSignal);
+      const vals=sj.daily&&sj.daily.shortwave_radiation_sum;
+      if(sj.daily&&sj.daily.time&&vals&&vals.some(function(v){return v!=null;}))return sj.daily;
+      throw new Error("satellite no data");
+     }catch(e){
+      if(e.name==="AbortError"||e.status===429)return null; // 止めた時・混んでいる時は取り直さない
+      if(attempt<2){try{await sleepAbort(attempt===0?1500:3000,satSignal);}catch(e2){return null;}}
+     }
+    }
+    return null;
+   })();
+   try{j=await fetchJson(url,signal);}catch(e){if(satCtrl)satCtrl.abort();throw e;}
+   if(token!==placeToken)return;
+   if(!j.daily||!j.daily.time)throw new Error("no data");
+   sat=await satPromise;
+   if(token!==placeToken)return;
+   climateCache.set(cacheKey,{j:j,sat:sat});
+   if(climateCache.size>20)climateCache.delete(climateCache.keys().next().value);
+  }
+  gridLat=(j.latitude!=null)?j.latitude:null;
+  gridLon=(j.longitude!=null)?j.longitude:null;
+  await reverseGridPlace(token,signal);
+  if(token!==placeToken)return;
+  const satOk=!!(sat&&sat.time.length===j.daily.time.length);
+  usingFallback=false;
+  gridElev=(j.elevation!=null)?j.elevation:null;
+  elevAdj=(elevOk&&gridElev!=null)?(gridElev-elev)*0.0065:0;
+  const missing=buildClim(j.daily,satOk?sat:null);
+  gridInfo="／気温はこの場所を中心とする広い範囲の平均です";
+  if(!satOk)dataWarnings.push("ひまわり衛星の日射量を取得できなかったため、再解析の日射量で計算しています。");
+  if(missing.length)dataWarnings.push(missing.join("・")+"のデータが取れなかったため、その分は計算に入れていません。");
+ }catch(e){
+  if(token!==placeToken||e.name==="AbortError")return;
+  gridElev=null;gridLat=null;gridLon=null;gridPlaceName="";elevAdj=0;
+  fallbackClim();
+  dataWarnings.push(e.status===429?
+   "気候データの取得先が混んでいます。海老名付近の目安で計算しています。1分くらい待ってから、もう一度地図をタップしてください。":
+   "気候データを取得できなかったため、海老名付近の目安で計算しています。実際の場所とは違うことがあります。少し待ってから、もう一度地図をタップしてください。");
+ }
+ if(token!==placeToken)return;
+ stopClimateProgress();
+ placeLoading=false;
+ updateWarnings();
+ calc();
+}
+async function runPlace(token,signal){
+ loadBuilding();
+ const elevP=(async function(){
+  try{
+   const j=await fetchJson("https://api.open-meteo.com/v1/elevation?latitude="+lat+"&longitude="+lon,signal);
+   if(token!==placeToken)return;
+   if(j.elevation&&j.elevation[0]!=null){elev=j.elevation[0];elevOk=true;}
+   else dataWarnings.push("標高を調べられなかったため、標高による気温の補正はしていません。");
+  }catch(e){
+   if(token!==placeToken||e.name==="AbortError")return;
+   dataWarnings.push("標高を調べられなかったため、標高による気温の補正はしていません。");
+  }
+ })();
+ const nameP=(async function(){
+  try{
+   const j=await fetchJson("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+lat+"&lon="+lon+"&zoom=18&accept-language=ja",signal);
+   const a=j.address||{};
+   if(token!==placeToken)return;
+   placeName=[a.state,a.city||a.town||a.village,a.suburb||a.neighbourhood,a.road].filter(Boolean).join("")||j.display_name||"選んだ場所";
+  }catch(e){if(token!==placeToken||e.name==="AbortError")return;placeName="選んだ場所";}
+ })();
+ await Promise.all([elevP,nameP]);
+ if(token!==placeToken)return;
+ updateWarnings();
+ document.getElementById("place").innerHTML="<span class='note'>緯度 "+lat.toFixed(4)+" / 経度 "+lon.toFixed(4)+"</span>";
+ loadClimate(token,signal);
+}
+function setPlace(la,lo,immediate){
+ // 同じ場所をもう一度押しただけなら、取り直さず今の結果を出す（目安計算の時は取り直す）
+ if(!immediate&&clim&&!placeLoading&&!usingFallback&&lat!=null&&Math.abs(lat-la)<0.00005&&Math.abs(lon-lo)<0.00005){calc();return;}
+ const token=++placeToken;
+ if(placeCtrl){try{placeCtrl.abort();}catch(e){}} // 古いタップの通信を止める
+ placeCtrl=("AbortController" in window)?new AbortController():null;
+ if(placeTimer){clearTimeout(placeTimer);placeTimer=null;}
+ placeLoading=true;weatherToken++;
+ startClimateProgress(token);
+ document.getElementById("weatherAdvice").textContent="";
+ document.getElementById("cropDataTitle").style.display="none"; // 新しい場所の計算が終わるまで見出しと前の表を出さない
+ document.getElementById("cropData").innerHTML="";
+ document.getElementById("basis").textContent="";
+ lat=la;lon=lo;elev=null;gridElev=null;gridLat=null;gridLon=null;gridPlaceName="";elevAdj=0;elevOk=false;usingFallback=false;dataWarnings=[];updateWarnings();
+ if(marker)marker.setLatLng([lat,lon]);else marker=L.marker([lat,lon]).addTo(map);
+ if(areaCircle){areaCircle.setLatLng([lat,lon]);areaCircle.setRadius(100);}else areaCircle=L.circle([lat,lon],{radius:100,color:"#2e6b2e",weight:2,fillOpacity:0.08}).addTo(map); // 建物を数える半径100mの範囲
+ document.getElementById("place").innerHTML="調べています…<br><span class='note'>緯度 "+lat.toFixed(4)+" / 経度 "+lon.toFixed(4)+"</span>";
+ const signal=placeCtrl?placeCtrl.signal:null;
+ // 続けて押している間は待って、最後の場所だけ取得する
+ if(immediate)runPlace(token,signal);
+ else placeTimer=setTimeout(function(){placeTimer=null;if(token===placeToken)runPlace(token,signal);},650);
+}
+map.on("click",function(e){setPlace(e.latlng.lat,e.latlng.lng);});
+sel.addEventListener("change",calc);
+document.querySelectorAll(".mulchBtn").forEach(function(btn){btn.addEventListener("click",function(){
+ mulchChoice=btn.dataset.mulch;
+ document.querySelectorAll(".mulchBtn").forEach(function(b){const on=b===btn;b.classList.toggle("selected",on);b.setAttribute("aria-pressed",on?"true":"false");});
+ calc();
+});});
+document.querySelectorAll(".buildingBtn").forEach(function(btn){btn.addEventListener("click",function(){
+ buildingChoice=btn.dataset.value;
+ document.querySelectorAll(".buildingBtn").forEach(function(b){const on=b===btn;b.classList.toggle("selected",on);b.setAttribute("aria-pressed",on?"true":"false");});
+ loadBuilding();
+});});
+document.querySelectorAll(".seasonBtn").forEach(function(btn){btn.addEventListener("click",function(){
+ seasonChoice=btn.dataset.season;
+ selectSeasonButton(seasonChoice);
+ calc();
+});});
+function recalculate(){
+ // 設定を変えた後、同じタップ場所で計算し直して結果へ移動する
+ if(lat==null||lon==null){
+  document.getElementById("result").textContent="計算結果はここに表示されます。";
+  document.getElementById("map").scrollIntoView({behavior:"smooth",block:"start"});
+  return;
+ }
+ if(placeLoading){
+  document.getElementById("result").scrollIntoView({behavior:"smooth",block:"start"});
+  return;
+ }
+ if(!clim){setPlace(lat,lon,true);return;} // データが無い時は同じ場所で取り直す
+ if(buildingChoice==="auto"&&building.count==null&&building.status!=="loading"){
+  loadBuilding(); // 自動で調べる設定なら建物の多さも調べ直す（終わったら自動で再計算）
+ }else{
+  applyBuilding();calc();
+ }
+ document.getElementById("result").scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.getElementById("recalcBtn").addEventListener("click",recalculate);
+const SOWING_PLACES={"北海道":[["札幌市",43.06209,141.35439],["函館市",41.76864,140.72907],["小樽市",43.19071,140.99449],["旭川市",43.77083,142.365],["室蘭市",42.31521,140.97367],["釧路市",42.98492,144.38171],["帯広市",42.92406,143.19621],["北見市",43.80393,143.89579],["夕張市",43.05686,141.97409],["岩見沢市",43.19611,141.77583],["網走市",44.02064,144.27347],["留萌市",43.94101,141.63693],["苫小牧市",42.63417,141.60556],["稚内市",45.41564,141.67307],["美唄市",43.33302,141.85404],["芦別市",43.51821,142.18949],["江別市",43.10365,141.53607],["赤平市",43.55799,142.0442],["紋別市",44.35639,143.35417],["士別市",44.17858,142.40016],["名寄市",44.35591,142.46318],["三笠市",43.24566,141.87538],["根室市",43.33007,145.58287],["千歳市",42.82101,141.65101],["滝川市",43.55773,141.91039],["砂川市",43.49479,141.90348],["歌志内市",43.52167,142.03528],["深川市",43.72319,142.05351],["富良野市",43.34201,142.38315],["登別市",42.41278,141.10667],["恵庭市",42.88258,141.57777],["伊達市",42.47194,140.86472],["北広島市",42.98567,141.56355],["石狩市",43.17139,141.31556],["北斗市",41.82417,140.65306],["当別町",43.22382,141.51713],["新篠津村",43.22541,141.64928],["松前町",41.42997,140.11036],["福島町",41.48374,140.25129],["知内町",41.59833,140.41889],["木古内町",41.67833,140.43763],["七飯町",41.89572,140.69441],["鹿部町",42.02664,140.83167],["森町",42.10496,140.57642],["八雲町",42.25589,140.26519],["長万部町",42.5134,140.3802],["江差町",41.86929,140.12759],["上ノ国町",41.80111,140.12139],["厚沢部町",41.92095,140.22536],["乙部町",41.96855,140.13539],["奥尻町",42.17229,139.51414],["今金町",42.42937,140.00864],["せたな町",42.41694,139.88333],["島牧村",42.7005,140.06153],["寿都町",42.79105,140.22883],["黒松内町",42.66778,140.30778],["蘭越町",42.80924,140.52838],["ニセコ町",42.8048,140.68753],["真狩村",42.763,140.80367],["留寿都村",42.73731,140.87562],["喜茂別町",42.79543,140.93454],["京極町",42.85823,140.88411],["倶知安町",42.90171,140.75902],["共和町",42.98041,140.61143],["岩内町",42.97976,140.51477],["泊村",43.063,140.4989],["神恵内村",43.14381,140.43093],["積丹町",43.29875,140.59798],["古平町",43.26533,140.63895],["仁木町",43.15167,140.76611],["余市町",43.19532,140.78352],["赤井川村",43.08349,140.81363],["南幌町",43.06371,141.6503],["奈井江町",43.42528,141.88278],["上砂川町",43.48212,141.98353],["由仁町",42.99961,141.79028],["長沼町",43.01037,141.69542],["栗山町",43.0563,141.78409],["月形町",43.33839,141.66954],["浦臼町",43.43037,141.81874],["新十津川町",43.54848,141.8771],["妹背牛町",43.70017,141.96151],["秩父別町",43.76701,141.95785],["雨竜町",43.64397,141.88904],["北竜町",43.73139,141.87917],["沼田町",43.8067,141.93369],["鷹栖町",43.84333,142.35444],["東神楽町",43.69638,142.4515],["当麻町",43.82814,142.50839],["比布町",43.875,142.47768],["愛別町",43.90667,142.57782],["上川町",43.84712,142.77046],["東川町",43.6989,142.51016],["美瑛町",43.58833,142.46706],["上富良野町",43.45561,142.46712],["中富良野町",43.40583,142.42528],["南富良野町",43.16417,142.56833],["占冠村",42.97988,142.39854],["和寒町",44.02313,142.4134],["剣淵町",44.09576,142.36133],["下川町",44.30257,142.6352],["美深町",44.48102,142.34306],["音威子府村",44.72504,142.26221],["中川町",44.81139,142.07139],["幌加内町",44.0098,142.15383],["増毛町",43.85606,141.52491],["小平町",44.01546,141.66276],["苫前町",44.30614,141.65291],["羽幌町",44.36055,141.69732],["初山別村",44.53215,141.76632],["遠別町",44.72251,141.79233],["天塩町",44.88817,141.74535],["猿払村",45.33061,142.10897],["浜頓別町",45.12378,142.35973],["中頓別町",44.96976,142.28674],["枝幸町",44.93873,142.5814],["豊富町",45.10286,141.7775],["礼文町",45.30308,141.04775],["利尻町",45.18702,141.13958],["利尻富士町",45.2475,141.21472],["幌延町",45.01778,141.84944],["美幌町",43.82371,144.1072],["津別町",43.70633,144.0248],["斜里町",43.91139,144.67083],["清里町",43.83524,144.59468],["小清水町",43.85675,144.4621],["訓子府町",43.72537,143.74166],["置戸町",43.67639,143.58639],["佐呂間町",44.01785,143.77477],["遠軽町",44.06196,143.52805],["湧別町",44.1516,143.57304],["滝上町",44.19222,143.07778],["興部町",44.46985,143.12395],["西興部村",44.32881,142.94446],["雄武町",44.58248,142.96186],["大空町",43.91194,144.1725],["豊浦町",42.58341,140.71197],["壮瞥町",42.55211,140.88584],["白老町",42.55131,141.35587],["厚真町",42.72364,141.87789],["洞爺湖町",42.55112,140.76427],["安平町",42.76278,141.81806],["むかわ町",42.57475,141.92674],["日高町",42.48034,142.0743],["平取町",42.58514,142.1287],["新冠町",42.36244,142.31844],["浦河町",42.16834,142.7682],["様似町",42.12778,142.93389],["えりも町",42.01639,143.14833],["新ひだか町",42.34126,142.3686],["音更町",42.99414,143.19789],["士幌町",43.16805,143.24146],["上士幌町",43.23263,143.29618],["鹿追町",43.09888,142.98897],["新得町",43.07976,142.83891],["清水町",43.01144,142.88454],["芽室町",42.91194,143.05083],["中札内村",42.69786,143.1344],["更別村",42.65039,143.18784],["大樹町",42.4975,143.27889],["広尾町",42.28593,143.31163],["幕別町",42.9082,143.3561],["池田町",42.92901,143.44853],["豊頃町",42.80102,143.50589],["本別町",43.12467,143.61057],["足寄町",43.2448,143.55405],["陸別町",43.46889,143.74722],["浦幌町",42.80896,143.65858],["釧路町",42.99617,144.46608],["厚岸町",43.05194,144.8475],["浜中町",43.07629,145.13095],["標茶町",43.30335,144.60066],["弟子屈町",43.48521,144.45933],["鶴居村",43.23007,144.32119],["白糠町",42.95616,144.07173],["別海町",43.394,145.11733],["中標津町",43.5552,144.97139],["標津町",43.66127,145.13133],["羅臼町",44.02194,145.18944]],"青森県":[["青森市",40.82222,140.7475],["弘前市",40.60306,140.46417],["八戸市",40.51222,141.48833],["黒石市",40.64278,140.59444],["五所川原市",40.80783,140.44612],["十和田市",40.61278,141.20583],["三沢市",40.68333,141.36889],["むつ市",41.29306,141.18306],["つがる市",40.80889,140.38],["平川市",40.58417,140.56639],["平内町",40.92611,140.95611],["今別町",41.18194,140.48167],["蓬田村",40.97194,140.65583],["外ヶ浜町",41.04333,140.6325],["鰺ヶ沢町",40.78301,140.23391],["深浦町",40.64806,139.92778],["西目屋村",40.57694,140.29639],["藤崎町",40.65611,140.5025],["大鰐町",40.51833,140.56778],["田舎館村",40.63167,140.55],["板柳町",40.69611,140.4575],["鶴田町",40.75889,140.42861],["中泊町",40.96043,140.43412],["野辺地町",40.86444,141.12861],["七戸町",40.74472,141.15778],["六戸町",40.60972,141.32472],["横浜町",41.08333,141.2475],["東北町",40.72806,141.25778],["六ヶ所村",40.9675,141.37444],["おいらせ町",40.59917,141.39778],["大間町",41.52239,140.90483],["東通村",41.27806,141.32944],["風間浦村",41.4875,140.99556],["佐井村",41.42972,140.85917],["三戸町",40.37833,141.25861],["五戸町",40.53111,141.30778],["田子町",40.34,141.15194],["南部町",40.42034,141.33031],["階上町",40.4525,141.62111],["新郷村",40.46583,141.17333]],"岩手県":[["盛岡市",39.70194,141.15417],["宮古市",39.63955,141.94611],["大船渡市",39.08222,141.70833],["花巻市",39.38861,141.11667],["北上市",39.28667,141.11306],["久慈市",40.19028,141.77528],["遠野市",39.33101,141.53235],["一関市",38.93444,141.12639],["陸前高田市",39.02041,141.63332],["釜石市",39.27583,141.88556],["二戸市",40.27111,141.30472],["八幡平市",39.95651,141.07112],["奥州市",39.14444,141.13889],["滝沢市",39.73472,141.07694],["雫石町",39.69611,140.97556],["葛巻町",40.03972,141.43639],["岩手町",39.9725,141.2125],["紫波町",39.55454,141.1558],["矢巾町",39.60583,141.14306],["西和賀町",39.31778,140.77917],["金ケ崎町",39.19556,141.11611],["平泉町",38.98667,141.11417],["住田町",39.14194,141.57583],["大槌町",39.3582,141.89973],["山田町",39.4675,141.94889],["岩泉町",39.84306,141.79667],["田野畑村",39.93028,141.88889],["普代村",40.00528,141.88611],["軽米町",40.32667,141.46056],["野田村",40.11,141.81806],["九戸村",40.21139,141.41889],["洋野町",40.40861,141.71806],["一戸町",40.21306,141.29528]],"宮城県":[["仙台市",38.26806,140.86972],["石巻市",38.43417,141.30278],["塩竈市",38.31444,141.02222],["気仙沼市",38.90833,141.57],["白石市",38.00222,140.61972],["名取市",38.17167,140.89194],["角田市",37.97722,140.78194],["多賀城市",38.29389,141.00444],["岩沼市",38.10444,140.87],["登米市",38.69194,141.18778],["栗原市",38.73028,141.02139],["東松島市",38.42639,141.21056],["大崎市",38.57722,140.95556],["富谷市",38.4,140.89528],["蔵王町",38.09806,140.65889],["七ヶ宿町",37.99306,140.44167],["大河原町",38.04944,140.73083],["村田町",38.11861,140.7225],["柴田町",38.05639,140.76583],["川崎町",38.17778,140.64361],["丸森町",37.91139,140.76556],["亘理町",38.04426,140.86792],["山元町",37.9625,140.87778],["松島町",38.38015,141.06729],["七ヶ浜町",38.30472,141.05944],["利府町",38.33028,140.97556],["大和町",38.4375,140.88639],["大郷町",38.42444,141.00444],["大衡村",38.4675,140.88028],["色麻町",38.54889,140.85],["加美町",38.57194,140.855],["涌谷町",38.53972,141.12833],["美里町",38.54444,141.05694],["女川町",38.44539,141.44269],["南三陸町",38.68067,141.46249]],"秋田県":[["秋田市",39.71972,140.1025],["能代市",40.21222,140.02667],["横手市",39.31378,140.56664],["大館市",40.27167,140.56472],["男鹿市",39.88667,139.84778],["湯沢市",39.16389,140.495],["鹿角市",40.21583,140.78833],["由利本荘市",39.38583,140.04889],["潟上市",39.85729,140.01305],["大仙市",39.45306,140.47556],["北秋田市",40.22611,140.37083],["にかほ市",39.20306,139.90778],["仙北市",39.7,140.73056],["小坂町",40.33293,140.73619],["上小阿仁村",40.06333,140.29583],["藤里町",40.27833,140.26194],["三種町",40.10167,140.005],["八峰町",40.31889,140.03861],["五城目町",39.94417,140.11167],["八郎潟町",39.94944,140.07333],["井川町",39.91417,140.08167],["大潟村",40.01778,139.96],["美郷町",39.46167,140.5825],["羽後町",39.19944,140.41306],["東成瀬村",39.17889,140.64889]],"山形県":[["山形市",38.25556,140.33972],["米沢市",37.92222,140.11694],["鶴岡市",38.72722,139.82667],["酒田市",38.91444,139.83639],["新庄市",38.76472,140.30194],["寒河江市",38.38111,140.27611],["上山市",38.14972,140.26778],["村山市",38.48361,140.38056],["長井市",38.10609,140.03395],["天童市",38.36222,140.37833],["東根市",38.43139,140.39111],["尾花沢市",38.60083,140.40583],["南陽市",38.05528,140.14833],["山辺町",38.28917,140.2625],["中山町",38.33333,140.28306],["河北町",38.42639,140.31444],["西川町",38.42667,140.14778],["朝日町",38.29917,140.14583],["大江町",38.38083,140.20667],["大石田町",38.59389,140.37278],["金山町",38.88333,140.33944],["最上町",38.75861,140.51944],["舟形町",38.69167,140.32],["真室川町",38.85778,140.2525],["大蔵村",38.70417,140.23056],["鮭川村",38.79611,140.22167],["戸沢村",38.73778,140.14361],["高畠町",38.00278,140.18917],["川西町",38.0052,140.05318],["小国町",38.06139,139.74333],["白鷹町",38.18306,140.09861],["飯豊町",38.04583,139.9875],["三川町",38.79444,139.84972],["庄内町",38.84972,139.90472],["遊佐町",39.01484,139.90866]],"福島県":[["福島市",37.76083,140.47472],["会津若松市",37.49472,139.92972],["郡山市",37.40056,140.35972],["いわき市",37.05056,140.88778],["白河市",37.12639,140.21083],["須賀川市",37.28667,140.37278],["喜多方市",37.65111,139.87444],["相馬市",37.79667,140.91972],["二本松市",37.58472,140.43139],["田村市",37.44062,140.57631],["南相馬市",37.64222,140.95722],["伊達市",37.81889,140.56306],["本宮市",37.51333,140.39389],["桑折町",37.85472,140.52085],["国見町",37.87694,140.54944],["川俣町",37.665,140.59833],["大玉村",37.53444,140.37111],["鏡石町",37.25278,140.34361],["天栄村",37.25528,140.24722],["下郷町",37.25556,139.87222],["檜枝岐村",37.02417,139.38889],["只見町",37.34861,139.31583],["南会津町",37.20028,139.77333],["北塩原村",37.65583,139.93778],["西会津町",37.5874,139.6493],["磐梯町",37.56194,139.98833],["猪苗代町",37.55778,140.10472],["会津坂下町",37.56139,139.82167],["湯川村",37.56583,139.88667],["柳津町",37.52611,139.71944],["三島町",37.47028,139.64444],["金山町",37.45389,139.52472],["昭和村",37.33583,139.61056],["会津美里町",37.46498,139.83418],["西郷村",37.14194,140.15528],["泉崎村",37.15378,140.30336],["中島村",37.14861,140.35028],["矢吹町",37.20111,140.33861],["棚倉町",37.02972,140.37972],["矢祭町",36.87139,140.42472],["塙町",36.95722,140.40972],["鮫川村",37.0425,140.50972],["石川町",37.15707,140.44678],["玉川村",37.21083,140.40889],["平田村",37.22199,140.57566],["浅川町",37.08083,140.41278],["古殿町",37.08917,140.55583],["三春町",37.44111,140.49278],["小野町",37.28694,140.62639],["広野町",37.21444,140.99472],["楢葉町",37.2825,140.99361],["富岡町",37.34556,141.00861],["川内村",37.3375,140.80944],["大熊町",37.38209,140.95826],["双葉町",36.92186,140.80063],["浪江町",37.49472,141.00083],["葛尾村",37.50361,140.76444],["新地町",37.87611,140.91944],["飯舘村",37.67917,140.73556]],"茨城県":[["水戸市",36.36583,140.47139],["日立市",36.59917,140.65167],["土浦市",36.07839,140.20414],["古河市",36.17889,139.75583],["石岡市",36.19083,140.28722],["結城市",36.28963,139.87147],["龍ケ崎市",35.91167,140.18222],["下妻市",36.18444,139.9675],["常総市",36.02361,139.99389],["常陸太田市",36.53833,140.53111],["高萩市",36.71361,140.70972],["北茨城市",36.80194,140.75111],["笠間市",36.345,140.30417],["取手市",35.91139,140.05028],["牛久市",35.97944,140.14972],["つくば市",36.08361,140.07639],["ひたちなか市",36.39639,140.53444],["鹿嶋市",35.96583,140.645],["潮来市",35.94722,140.55528],["守谷市",35.95139,139.97556],["常陸大宮市",36.5425,140.41083],["那珂市",36.4575,140.48667],["筑西市",36.30526,139.97942],["坂東市",36.04833,139.88889],["稲敷市",35.97293,140.30358],["かすみがうら市",36.15194,140.23722],["桜川市",36.32722,140.09056],["神栖市",35.89,140.66472],["行方市",35.99028,140.48917],["鉾田市",36.15861,140.51639],["つくばみらい市",35.96306,140.03722],["小美玉市",36.23944,140.3525],["茨城町",36.28694,140.42472],["大洗町",36.31333,140.575],["城里町",36.47917,140.37639],["東海村",36.47306,140.56611],["大子町",36.76806,140.35528],["美浦村",36.00444,140.30194],["阿見町",36.03083,140.215],["河内町",35.88472,140.24444],["八千代町",36.18139,139.89139],["五霞町",36.11444,139.74528],["境町",36.10861,139.795],["利根町",35.85778,140.13944]],"栃木県":[["宇都宮市",36.55528,139.88278],["足利市",36.34028,139.44972],["栃木市",36.38241,139.73411],["佐野市",36.31444,139.57833],["鹿沼市",36.56722,139.745],["日光市",36.72,139.69833],["小山市",36.31472,139.80028],["真岡市",36.44028,140.01306],["大田原市",36.87083,140.01556],["矢板市",36.80667,139.92417],["那須塩原市",36.96167,140.04611],["さくら市",36.68528,139.96639],["那須烏山市",36.65694,140.15167],["下野市",36.39523,139.85192],["上三川町",36.43917,139.91],["益子町",36.4675,140.09306],["茂木町",36.53222,140.1875],["市貝町",36.54333,140.10222],["芳賀町",36.54806,140.05806],["壬生町",36.42722,139.80389],["野木町",36.23306,139.74083],["塩谷町",36.7775,139.85056],["高根沢町",36.63111,139.98667],["那須町",37.01972,140.12111],["那珂川町",36.73622,140.17282]],"群馬県":[["前橋市",36.38917,139.06361],["高崎市",36.32194,139.00361],["桐生市",36.40528,139.33056],["伊勢崎市",36.31139,139.19667],["太田市",36.29167,139.37583],["沼田市",36.64396,139.04278],["館林市",36.245,139.54222],["渋川市",36.48944,139.00056],["藤岡市",36.25861,139.07472],["富岡市",36.26,138.89],["安中市",36.32639,138.88722],["みどり市",36.39472,139.28111],["榛東村",36.43865,138.96712],["吉岡町",36.4475,139.01028],["上野村",36.08333,138.77722],["神流町",36.11611,138.91694],["下仁田町",36.2125,138.78917],["南牧村",36.15861,138.71139],["甘楽町",36.24306,138.92194],["中之条町",36.59,138.84111],["長野原町",36.54432,138.64984],["嬬恋村",36.51667,138.53028],["草津町",36.62056,138.59611],["高山村",36.62083,138.94361],["東吾妻町",36.57156,138.82057],["片品村",36.7725,139.22528],["川場村",36.69472,139.10667],["昭和村",36.63972,139.06583],["みなかみ町",36.67889,138.99917],["玉村町",36.30444,139.115],["板倉町",36.22596,139.60194],["明和町",36.21139,139.53417],["千代田町",36.21778,139.4425],["大泉町",36.24778,139.405],["邑楽町",36.2525,139.4625]],"埼玉県":[["さいたま市",35.86167,139.64528],["川越市",35.925,139.48583],["熊谷市",36.14722,139.38861],["川口市",35.80673,139.7234],["行田市",36.13889,139.45583],["秩父市",35.99167,139.08556],["所沢市",35.79944,139.46889],["飯能市",35.85583,139.32778],["加須市",36.13139,139.60194],["本庄市",36.24389,139.19028],["東松山市",36.04222,139.4],["春日部市",35.97528,139.7525],["狭山市",35.85306,139.41222],["羽生市",36.17278,139.54861],["鴻巣市",36.06583,139.52222],["深谷市",36.1975,139.28139],["上尾市",35.9775,139.59333],["草加市",35.82556,139.80556],["越谷市",35.89111,139.79083],["蕨市",35.82556,139.67944],["戸田市",35.8175,139.67778],["入間市",35.83583,139.39111],["朝霞市",35.79722,139.59361],["志木市",35.83667,139.58028],["和光市",35.78139,139.60583],["新座市",35.79333,139.56528],["桶川市",36.00278,139.55833],["久喜市",36.06222,139.66694],["北本市",36.02722,139.53028],["八潮市",35.82278,139.83917],["富士見市",35.85667,139.54917],["三郷市",35.83028,139.8725],["蓮田市",35.99417,139.66222],["坂戸市",35.95722,139.40306],["幸手市",36.07806,139.72583],["鶴ヶ島市",35.93444,139.39306],["日高市",35.90778,139.33917],["吉川市",35.89596,139.85565],["ふじみ野市",35.87944,139.51972],["白岡市",36.01889,139.67694],["伊奈町",36.0,139.62389],["三芳町",35.82833,139.52667],["毛呂山町",35.94167,139.31611],["越生町",35.96444,139.29417],["滑川町",36.06611,139.36083],["嵐山町",36.05667,139.32028],["小川町",36.05667,139.26194],["川島町",35.99249,139.48435],["吉見町",36.04,139.45389],["鳩山町",35.98167,139.33417],["ときがわ町",36.00861,139.29694],["横瀬町",35.98722,139.10028],["皆野町",36.07083,139.09889],["長瀞町",36.11472,139.11],["小鹿野町",36.01722,139.00861],["東秩父村",36.05806,139.19472],["美里町",36.17722,139.18139],["神川町",36.21389,139.10194],["上里町",36.25194,139.14472],["寄居町",36.11833,139.19306],["宮代町",36.0225,139.72278],["杉戸町",36.02556,139.73667],["松伏町",35.92583,139.81528]],"千葉県":[["千葉市",35.60722,140.10639],["銚子市",35.73472,140.82667],["市川市",35.72194,139.93111],["船橋市",35.69472,139.9825],["館山市",34.99667,139.87],["木更津市",35.38121,139.9249],["松戸市",35.78778,139.90306],["野田市",35.955,139.87472],["茂原市",35.42833,140.28806],["成田市",35.77667,140.31833],["佐倉市",35.72389,140.22389],["東金市",35.56,140.36611],["旭市",35.71612,140.64822],["習志野市",35.68083,140.02667],["柏市",35.86806,139.97639],["勝浦市",35.1525,140.32111],["市原市",35.49806,140.11556],["流山市",35.85611,139.9025],["八千代市",35.7225,140.09972],["我孫子市",35.86417,140.02833],["鴨川市",35.11417,140.09889],["鎌ケ谷市",35.77694,140.00083],["君津市",35.33056,139.9025],["富津市",35.30417,139.85694],["浦安市",35.65361,139.90167],["四街道市",35.67,140.16833],["袖ケ浦市",35.43,139.95472],["八街市",35.66583,140.31833],["印西市",35.83222,140.14583],["白井市",35.79167,140.05639],["富里市",35.72667,140.34306],["南房総市",35.04333,139.84028],["匝瑳市",35.70778,140.56444],["香取市",35.89778,140.49917],["山武市",35.60278,140.41361],["いすみ市",35.25389,140.38528],["大網白里市",35.52167,140.32111],["酒々井町",35.725,140.26944],["栄町",35.84083,140.24389],["神崎町",35.90167,140.40528],["多古町",35.73556,140.46778],["東庄町",35.83722,140.66889],["九十九里町",35.535,140.44056],["芝山町",35.69306,140.41417],["横芝光町",35.66556,140.50417],["一宮町",35.37278,140.36889],["睦沢町",35.36111,140.31917],["長生村",35.41222,140.35417],["白子町",35.45444,140.37444],["長柄町",35.43111,140.22694],["長南町",35.38667,140.23722],["大多喜町",35.285,140.24556],["御宿町",35.19167,140.34861],["鋸南町",35.11111,139.83556]],"東京都":[["千代田区",35.69389,139.75361],["中央区",35.67083,139.77222],["港区",35.65806,139.75167],["新宿区",35.69389,139.70361],["文京区",35.70806,139.75222],["台東区",35.71278,139.78],["墨田区",35.71056,139.80167],["江東区",35.67306,139.81722],["品川区",35.60889,139.73028],["目黒区",35.64139,139.69833],["大田区",35.56139,139.71611],["世田谷区",35.64611,139.65306],["渋谷区",35.66389,139.69806],["中野区",35.7075,139.66389],["杉並区",35.69944,139.63639],["豊島区",35.72612,139.71668],["北区",35.75278,139.73361],["荒川区",35.73611,139.78333],["板橋区",35.75111,139.70944],["練馬区",35.73556,139.65222],["足立区",35.775,139.80472],["葛飾区",35.74333,139.84722],["江戸川区",35.70667,139.86833],["八王子市",35.66667,139.31583],["立川市",35.71389,139.40778],["武蔵野市",35.71778,139.56611],["三鷹市",35.68333,139.55944],["青梅市",35.78778,139.27583],["府中市",35.66889,139.47778],["昭島市",35.70556,139.35361],["調布市",35.65056,139.54083],["町田市",35.54656,139.43853],["小金井市",35.69944,139.50306],["小平市",35.72861,139.4775],["日野市",35.67139,139.395],["東村山市",35.75472,139.46861],["国分寺市",35.71083,139.46222],["国立市",35.68389,139.44139],["福生市",35.73861,139.32667],["狛江市",35.63472,139.57861],["東大和市",35.74556,139.42667],["清瀬市",35.78583,139.52639],["東久留米市",35.75806,139.52972],["武蔵村山市",35.75472,139.3875],["多摩市",35.63694,139.44639],["稲城市",35.63806,139.50472],["羽村市",35.76722,139.31111],["あきる野市",35.72889,139.29417],["西東京市",35.72583,139.53861],["瑞穂町",35.77194,139.35389],["日の出町",35.74222,139.2575],["檜原村",35.72694,139.14889],["奥多摩町",35.80972,139.09639],["大島町",34.75,139.35583],["利島村",34.52944,139.28222],["新島村",34.37694,139.25722],["神津島村",34.20556,139.13472],["三宅村",34.07583,139.47972],["御蔵島村",33.89722,139.59583],["八丈町",33.1128,139.78906],["青ヶ島村",32.46694,139.76333],["小笠原村",27.09444,142.19194]],"神奈川県":[["横浜市",35.4502,139.6349],["川崎市",35.53083,139.70306],["相模原市",35.57139,139.37333],["横須賀市",35.28139,139.67222],["平塚市",35.33556,139.34972],["鎌倉市",35.31917,139.54694],["藤沢市",35.33917,139.49139],["小田原市",35.26472,139.15222],["茅ヶ崎市",35.33389,139.40472],["逗子市",35.29556,139.58028],["三浦市",35.14417,139.62056],["秦野市",35.37472,139.22028],["厚木市",35.44306,139.3625],["大和市",35.4875,139.45806],["伊勢原市",35.40278,139.315],["海老名市",35.44639,139.39083],["座間市",35.48861,139.4075],["南足柄市",35.32056,139.1],["綾瀬市",35.43722,139.42694],["葉山町",35.27194,139.58639],["寒川町",35.37306,139.38417],["大磯町",35.30694,139.31139],["二宮町",35.29944,139.25528],["中井町",35.33083,139.21889],["大井町",35.32667,139.15639],["松田町",35.34833,139.13944],["山北町",35.36056,139.08389],["開成町",35.33639,139.12333],["箱根町",35.2325,139.10694],["真鶴町",35.15833,139.13722],["湯河原町",35.14778,139.10833],["愛川町",35.52889,139.32167],["清川村",35.48222,139.27639]],"新潟県":[["新潟市",37.91611,139.03639],["長岡市",37.44659,138.85122],["三条市",37.63639,138.96167],["柏崎市",37.3649,138.55776],["新発田市",37.94795,139.32715],["小千谷市",37.31444,138.795],["加茂市",37.66639,139.04028],["十日町市",37.1275,138.75556],["見附市",37.53139,138.91278],["村上市",38.22417,139.48],["燕市",37.67315,138.88225],["糸魚川市",37.03889,137.86278],["妙高市",37.02527,138.25334],["五泉市",37.74472,139.1825],["上越市",37.14806,138.23611],["阿賀野市",37.83444,139.22583],["佐渡市",38.01806,138.36833],["魚沼市",37.23643,138.96377],["南魚沼市",37.06556,138.87611],["胎内市",38.05972,139.41028],["聖籠町",37.97444,139.27444],["弥彦村",37.69111,138.85528],["田上町",37.69889,139.05806],["阿賀町",37.67556,139.45861],["出雲崎町",37.53083,138.70944],["湯沢町",36.93389,138.8175],["津南町",37.01417,138.6525],["刈羽村",37.42222,138.6225],["関川村",38.08944,139.565],["粟島浦村",38.46833,139.25472]],"富山県":[["富山市",36.69583,137.21361],["高岡市",36.75417,137.02611],["魚津市",36.8275,137.40917],["氷見市",36.85598,136.97287],["滑川市",36.76444,137.34111],["黒部市",36.87151,137.44803],["砺波市",36.6475,136.96222],["小矢部市",36.67556,136.86861],["南砺市",36.55745,136.87543],["射水市",36.73048,137.0754],["舟橋村",36.70361,137.3075],["上市町",36.69833,137.3625],["立山町",36.66333,137.31361],["入善町",36.93361,137.50222],["朝日町",36.94639,137.56]],"石川県":[["金沢市",36.56083,136.65667],["七尾市",37.04306,136.96722],["小松市",36.40861,136.44556],["輪島市",37.39056,136.89917],["珠洲市",37.43639,137.26028],["加賀市",36.30278,136.315],["羽咋市",36.89361,136.77889],["かほく市",36.72,136.70667],["白山市",36.51444,136.56556],["能美市",36.44689,136.55403],["野々市市",36.51944,136.60972],["川北町",36.46861,136.54222],["津幡町",36.66861,136.72833],["内灘町",36.65361,136.645],["志賀町",37.00639,136.77806],["宝達志水町",36.86278,136.79778],["中能登町",36.98889,136.90167],["穴水町",37.23111,136.9125],["能登町",37.31041,137.14778]],"福井県":[["福井市",36.06417,136.21944],["敦賀市",35.64528,136.05556],["小浜市",35.49556,135.74667],["大野市",35.98056,136.4875],["勝山市",36.06083,136.50056],["鯖江市",35.95667,136.18444],["あわら市",36.21139,136.22889],["越前市",35.90333,136.16917],["坂井市",36.16694,136.23167],["永平寺町",36.09222,136.29861],["池田町",35.89028,136.34417],["南越前町",35.835,136.19444],["越前町",35.97417,136.12972],["美浜町",35.60056,135.94056],["高浜町",35.4879,135.54597],["おおい町",35.48111,135.61778],["若狭町",35.54889,135.90833]],"山梨県":[["甲府市",35.66222,138.56833],["富士吉田市",35.4875,138.80806],["都留市",35.55139,138.90556],["山梨市",35.69333,138.68722],["大月市",35.61056,138.94],["韮崎市",35.70889,138.44639],["南アルプス市",35.60833,138.465],["北杜市",35.77667,138.42361],["甲斐市",35.66083,138.51583],["笛吹市",35.64722,138.64],["上野原市",35.63028,139.10861],["甲州市",35.70417,138.72944],["中央市",35.59972,138.51722],["市川三郷町",35.56528,138.50222],["早川町",35.41278,138.36306],["身延町",35.4675,138.4425],["南部町",35.2425,138.48611],["富士川町",35.56111,138.46139],["昭和町",35.62806,138.535],["道志村",35.52806,139.03361],["西桂町",35.52417,138.84694],["忍野村",35.46,138.84778],["山中湖村",35.41056,138.86083],["鳴沢村",35.48139,138.70667],["富士河口湖町",35.49722,138.755],["小菅村",35.76028,138.94028],["丹波山村",35.78972,138.92222]],"長野県":[["長野市",36.64861,138.19444],["松本市",36.23806,137.97194],["上田市",36.40194,138.24917],["岡谷市",36.06694,138.04944],["飯田市",35.51472,137.82194],["諏訪市",36.03917,138.11417],["須坂市",36.65111,138.30694],["小諸市",36.32694,138.42611],["伊那市",35.8275,137.95389],["駒ヶ根市",35.72889,137.93389],["中野市",36.74194,138.36944],["大町市",36.50306,137.85083],["飯山市",36.85167,138.36556],["茅野市",35.99556,138.15889],["塩尻市",36.115,137.95361],["佐久市",36.24889,138.47694],["千曲市",36.53071,138.11489],["東御市",36.35944,138.33056],["安曇野市",36.30393,137.90575],["小海町",36.095,138.48361],["川上村",35.97556,138.57833],["南牧村",36.02083,138.49222],["南相木村",36.03611,138.54694],["北相木村",36.05917,138.55111],["佐久穂町",36.16111,138.48333],["軽井沢町",36.34833,138.59694],["御代田町",36.32273,138.50651],["立科町",36.27194,138.31611],["青木村",36.37,138.12861],["長和町",36.2699,138.25807],["下諏訪町",36.06972,138.08028],["富士見町",35.91472,138.24083],["原村",35.96444,138.2175],["辰野町",35.9825,137.9875],["箕輪町",35.915,137.98194],["飯島町",35.67639,137.91944],["南箕輪村",35.87278,137.97528],["中川村",35.63444,137.94611],["宮田村",35.76889,137.94444],["松川町",35.59722,137.90972],["高森町",35.55139,137.87861],["阿南町",35.32361,137.81611],["阿智村",35.44389,137.7475],["平谷村",35.32333,137.63028],["根羽村",35.2553,137.58178],["下條村",35.3975,137.78611],["売木村",35.27111,137.71111],["天龍村",35.27639,137.85444],["泰阜村",35.37722,137.84583],["喬木村",35.51389,137.87389],["豊丘村",35.55139,137.89583],["大鹿村",35.57833,138.03417],["上松町",35.78219,137.69323],["南木曽町",35.60361,137.60889],["木祖村",35.93639,137.78306],["王滝村",35.80944,137.55111],["大桑村",35.68278,137.665],["木曽町",35.8425,137.69167],["麻績村",36.45611,138.04528],["生坂村",36.42528,137.9275],["山形村",36.16806,137.87889],["朝日村",36.12911,137.86727],["筑北村",36.40265,138.01178],["池田町",36.42139,137.87472],["松川村",36.42417,137.85444],["白馬村",36.69833,137.86222],["小谷村",36.77917,137.90833],["坂城町",36.46194,138.18028],["小布施町",36.69778,138.31222],["高山村",36.67972,138.36306],["山ノ内町",36.74472,138.4125],["木島平村",36.85861,138.40667],["野沢温泉村",36.92278,138.44056],["信濃町",36.80639,138.20694],["小川村",36.61694,137.97444],["飯綱町",36.755,138.23556],["栄村",36.9875,138.5775]],"岐阜県":[["岐阜市",35.4262,136.75994],["大垣市",35.35944,136.61278],["高山市",36.14583,137.25222],["多治見市",35.33278,137.13222],["関市",35.49583,136.91778],["中津川市",35.4875,137.50056],["美濃市",35.54472,136.9075],["瑞浪市",35.36194,137.25444],["羽島市",35.32,136.70333],["恵那市",35.44944,137.41278],["美濃加茂市",35.44028,137.01556],["土岐市",35.3525,137.18333],["各務原市",35.39889,136.84861],["可児市",35.42583,137.06111],["山県市",35.50611,136.78139],["瑞穂市",35.39194,136.69083],["飛騨市",36.23833,137.18611],["本巣市",35.48306,136.67861],["郡上市",35.74861,136.96444],["下呂市",35.80583,137.24417],["海津市",35.22056,136.63667],["岐南町",35.38972,136.78278],["笠松町",35.36722,136.76333],["養老町",35.30833,136.56139],["垂井町",35.36627,136.53794],["関ケ原町",35.36528,136.46722],["神戸町",35.4175,136.60861],["輪之内町",35.285,136.6375],["安八町",35.33556,136.66556],["揖斐川町",35.48694,136.56806],["大野町",35.47056,136.6275],["池田町",35.44222,136.57306],["北方町",35.43572,136.68441],["坂祝町",35.42667,136.98528],["富加町",35.48472,136.97972],["川辺町",35.48667,137.07056],["七宗町",35.54389,137.12],["八百津町",35.47611,137.14167],["白川町",35.58222,137.18833],["東白川村",35.6425,137.32389],["御嵩町",35.43444,137.13083],["白川村",36.27083,136.89861]],"静岡県":[["静岡市",34.97556,138.38278],["浜松市",34.71083,137.72667],["沼津市",35.09556,138.86361],["熱海市",35.09611,139.07167],["三島市",35.11861,138.91861],["富士宮市",35.22222,138.62139],["伊東市",34.96583,139.10194],["島田市",34.83639,138.17611],["富士市",35.16139,138.67639],["磐田市",34.71778,137.85139],["焼津市",34.86694,138.32306],["掛川市",34.76861,137.99833],["藤枝市",34.8675,138.25778],["御殿場市",35.30861,138.935],["袋井市",34.75028,137.925],["下田市",34.67944,138.94528],["裾野市",35.17389,138.90667],["湖西市",34.71861,137.53167],["伊豆市",34.97667,138.94694],["御前崎市",34.63806,138.12806],["菊川市",34.75778,138.08417],["伊豆の国市",35.02778,138.92889],["牧之原市",34.74,138.22472],["東伊豆町",34.77278,139.04139],["河津町",34.75722,138.9875],["南伊豆町",34.65056,138.85917],["松崎町",34.75306,138.77889],["西伊豆町",34.77167,138.77528],["函南町",35.08889,138.95333],["清水町",35.09917,138.90278],["長泉町",35.13778,138.89722],["小山町",35.36,138.9875],["吉田町",34.77083,138.25194],["川根本町",35.04694,138.08167],["森町",34.83556,137.92722]],"愛知県":[["名古屋市",35.18167,136.90639],["豊橋市",34.76917,137.39139],["岡崎市",34.95472,137.17306],["一宮市",35.30417,136.8025],["瀬戸市",35.22333,137.08417],["半田市",34.8925,136.93778],["春日井市",35.2475,136.97222],["豊川市",34.82694,137.37583],["津島市",35.17722,136.74139],["碧南市",34.88472,136.99361],["刈谷市",34.98917,137.0025],["豊田市",35.08333,137.15639],["安城市",34.95861,137.08028],["西尾市",34.86194,137.06194],["蒲郡市",34.82639,137.21972],["犬山市",35.37861,136.94417],["常滑市",34.88667,136.8325],["江南市",35.33222,136.87083],["小牧市",35.29031,136.91095],["稲沢市",35.24806,136.78028],["新城市",34.89917,137.49861],["東海市",35.02306,136.9025],["大府市",35.01222,136.96333],["知多市",34.99667,136.86472],["知立市",35.00139,137.05056],["尾張旭市",35.21639,137.03528],["高浜市",34.9275,136.98778],["岩倉市",35.28,136.87139],["豊明市",35.05389,137.01278],["日進市",35.13194,137.03944],["田原市",34.66917,137.26361],["愛西市",35.15278,136.72833],["清須市",35.19972,136.85278],["北名古屋市",35.24556,136.86611],["弥富市",35.11,136.72472],["みよし市",35.08972,137.07444],["あま市",35.20056,136.78361],["長久手市",35.18417,137.04861],["東郷町",35.09694,137.0525],["豊山町",35.25083,136.91222],["大口町",35.3325,136.90778],["扶桑町",35.35917,136.91306],["大治町",35.175,136.82],["蟹江町",35.13222,136.78694],["飛島村",35.07889,136.79139],["阿久比町",34.9325,136.91556],["東浦町",34.97722,136.96556],["南知多町",34.71528,136.92972],["美浜町",34.77889,136.90833],["武豊町",34.85139,136.915],["幸田町",34.86472,137.16556],["設楽町",35.0973,137.57122],["東栄町",35.07694,137.69778],["豊根村",35.14639,137.71972]],"三重県":[["津市",34.71861,136.50556],["四日市市",34.965,136.62444],["伊勢市",34.4875,136.70944],["松阪市",34.57806,136.5275],["桑名市",35.06222,136.68389],["鈴鹿市",34.88222,136.58417],["名張市",34.6275,136.10833],["尾鷲市",34.07083,136.19111],["亀山市",34.85583,136.45167],["鳥羽市",34.48139,136.84361],["熊野市",33.88861,136.10028],["いなべ市",35.15843,136.5167],["志摩市",34.32833,136.82972],["伊賀市",34.74989,136.14229],["木曽岬町",35.07583,136.73111],["東員町",35.07417,136.58361],["菰野町",35.02,136.5075],["朝日町",35.03417,136.66444],["川越町",35.02306,136.67389],["多気町",34.49611,136.54611],["明和町",34.54778,136.62361],["大台町",34.39333,136.40806],["玉城町",34.49028,136.63083],["度会町",34.43889,136.6225],["大紀町",34.35806,136.41583],["南伊勢町",34.35194,136.70389],["紀北町",34.21146,136.33734],["御浜町",33.81444,136.04889],["紀宝町",33.73389,136.00972]],"滋賀県":[["大津市",35.01778,135.85472],["彦根市",35.27444,136.25972],["長浜市",35.38076,136.27838],["近江八幡市",35.12833,136.09806],["草津市",35.01306,135.96],["守山市",35.05889,135.99444],["栗東市",35.02167,135.99806],["甲賀市",34.96611,136.16722],["野洲市",35.0675,136.02583],["湖南市",35.00417,136.085],["高島市",35.35278,136.03556],["東近江市",35.11278,136.20778],["米原市",35.31505,136.2914],["日野町",35.01806,136.24611],["竜王町",35.06083,136.12444],["愛荘町",35.16889,136.2125],["豊郷町",35.20056,136.23],["甲良町",35.20417,136.26139],["多賀町",35.22194,136.29222]],"京都府":[["京都市",35.01167,135.76833],["福知山市",35.29667,135.12639],["舞鶴市",35.47472,135.38611],["綾部市",35.29889,135.25861],["宇治市",34.88444,135.79972],["宮津市",35.53556,135.19556],["亀岡市",35.01361,135.57389],["城陽市",34.85306,135.78],["向日市",34.94861,135.69833],["長岡京市",34.92667,135.69556],["八幡市",34.87556,135.70778],["京田辺市",34.81444,135.76778],["京丹後市",35.62417,135.06111],["南丹市",35.10722,135.47],["木津川市",34.73694,135.82083],["大山崎町",34.90278,135.68861],["久御山町",34.88139,135.73278],["井手町",34.79861,135.80333],["宇治田原町",34.84515,135.86824],["笠置町",34.76056,135.93944],["和束町",34.79583,135.905],["精華町",34.76083,135.78583],["南山城村",34.77278,135.99389],["京丹波町",35.17,135.41931],["伊根町",35.67528,135.27278],["与謝野町",35.56528,135.15278]],"大阪府":[["大阪市",34.69389,135.50222],["堺市",34.57333,135.48306],["岸和田市",34.46028,135.37111],["豊中市",34.78139,135.47],["池田市",34.82167,135.42861],["吹田市",34.75944,135.51694],["泉大津市",34.50444,135.41028],["高槻市",34.84611,135.61722],["貝塚市",34.43778,135.35861],["守口市",34.73581,135.56172],["枚方市",34.81444,135.65083],["茨木市",34.81639,135.56861],["八尾市",34.62694,135.60083],["泉佐野市",34.40667,135.3275],["富田林市",34.49917,135.59722],["寝屋川市",34.76611,135.62806],["河内長野市",34.45833,135.56417],["松原市",34.57806,135.55167],["大東市",34.71194,135.62333],["和泉市",34.48361,135.42361],["箕面市",34.82694,135.47056],["柏原市",34.57917,135.62861],["羽曳野市",34.55778,135.60611],["門真市",34.73917,135.58694],["摂津市",34.77722,135.56222],["高石市",34.52056,135.44222],["藤井寺市",34.57472,135.5975],["東大阪市",34.67944,135.60083],["泉南市",34.36583,135.27361],["四條畷市",34.74,135.63944],["交野市",34.78806,135.68],["大阪狭山市",34.50361,135.55556],["阪南市",34.35944,135.23972],["島本町",34.88389,135.66278],["豊能町",34.91889,135.49417],["能勢町",34.9725,135.41417],["忠岡町",34.48694,135.40111],["熊取町",34.40139,135.35611],["田尻町",34.39361,135.29111],["岬町",34.31694,135.14222],["太子町",34.51861,135.64806],["河南町",34.49167,135.62972],["千早赤阪村",34.46444,135.6225]],"兵庫県":[["神戸市",34.69,135.19556],["姫路市",34.81528,134.68556],["尼崎市",34.73333,135.40639],["明石市",34.64306,134.9975],["西宮市",34.73778,135.34194],["洲本市",34.3425,134.89556],["芦屋市",34.72694,135.30444],["伊丹市",34.78417,135.40083],["相生市",34.80361,134.46806],["豊岡市",35.54444,134.82],["加古川市",34.75694,134.84139],["赤穂市",34.755,134.39028],["西脇市",34.98343,134.97973],["宝塚市",34.8,135.36028],["三木市",34.79667,134.99],["高砂市",34.76583,134.79056],["川西市",34.83,135.41722],["小野市",34.85787,134.9398],["三田市",34.88944,135.22528],["加西市",34.92778,134.84194],["丹波篠山市",35.07583,135.21917],["養父市",35.40472,134.7675],["丹波市",35.17722,135.03583],["南あわじ市",34.29442,134.77995],["朝来市",35.33972,134.85306],["淡路市",34.44,134.91472],["宍粟市",35.00444,134.54944],["加東市",34.9175,134.97361],["たつの市",34.85806,134.54556],["猪名川町",34.895,135.37611],["多可町",35.05028,134.92333],["稲美町",34.74889,134.91361],["播磨町",34.71528,134.86806],["市川町",34.98944,134.76306],["福崎町",34.95028,134.76028],["神河町",35.06417,134.73944],["太子町",34.83325,134.57232],["上郡町",34.87361,134.35611],["佐用町",35.00417,134.35583],["香美町",35.63222,134.62917],["新温泉町",35.62333,134.44917]],"奈良県":[["奈良市",34.685,135.80472],["大和高田市",34.515,135.73639],["大和郡山市",34.64944,135.78278],["天理市",34.59667,135.83722],["橿原市",34.50917,135.7925],["桜井市",34.51861,135.84333],["五條市",34.35636,135.69556],["御所市",34.46333,135.74028],["生駒市",34.69194,135.70056],["香芝市",34.54139,135.69917],["葛城市",34.48917,135.72667],["宇陀市",34.52778,135.9525],["山添村",34.68139,136.04389],["平群町",34.62917,135.70056],["三郷町",34.60028,135.69556],["斑鳩町",34.60889,135.73056],["安堵町",34.60667,135.75667],["川西町",34.58444,135.77417],["三宅町",34.57361,135.77306],["田原本町",34.55667,135.795],["曽爾村",34.51056,136.12472],["御杖村",34.48806,136.16611],["高取町",34.44944,135.79306],["明日香村",34.47111,135.82056],["上牧町",34.56278,135.71667],["王寺町",34.59472,135.70694],["広陵町",34.54278,135.75083],["河合町",34.57833,135.73667],["吉野町",34.39611,135.85778],["大淀町",34.39056,135.79],["下市町",34.36111,135.79194],["黒滝村",34.30917,135.85222],["天川村",34.24194,135.85528],["野迫川村",34.16639,135.63306],["十津川村",33.98861,135.7925],["下北山村",34.005,135.95528],["上北山村",34.13444,136.00028],["川上村",34.33833,135.95444],["東吉野村",34.40361,135.96833]],"和歌山県":[["和歌山市",34.23056,135.17083],["海南市",34.15753,135.23968],["橋本市",34.31472,135.60528],["有田市",34.08306,135.12778],["御坊市",33.89139,135.1525],["田辺市",33.72806,135.37778],["新宮市",33.72417,135.9925],["紀の川市",34.26972,135.3625],["岩出市",34.25639,135.31111],["紀美野町",34.16694,135.30806],["かつらぎ町",34.29639,135.50417],["九度山町",34.28722,135.56222],["高野町",34.21611,135.58667],["湯浅町",34.02942,135.19043],["広川町",34.03,135.17306],["有田川町",34.0575,135.21611],["美浜町",33.89361,135.13333],["日高町",33.92556,135.14083],["由良町",33.95944,135.11833],["印南町",33.81953,135.22251],["みなべ町",33.7725,135.32167],["日高川町",33.91167,135.18611],["白浜町",33.67806,135.34806],["上富田町",33.69611,135.42889],["すさみ町",33.55028,135.49667],["那智勝浦町",33.62611,135.94083],["太地町",33.59417,135.94389],["古座川町",33.53194,135.81472],["北山村",33.93194,135.96944],["串本町",33.48569,135.78702]],"鳥取県":[["鳥取市",35.49438,134.22213],["米子市",35.42806,133.33111],["倉吉市",35.43,133.82556],["境港市",35.53972,133.23167],["岩美町",35.57583,134.33194],["若桜町",35.34,134.40083],["智頭町",35.265,134.22667],["八頭町",35.40917,134.25083],["三朝町",35.40861,133.8625],["湯梨浜町",35.49,133.86472],["琴浦町",35.49528,133.69278],["北栄町",35.49,133.75861],["日吉津村",35.44028,133.38056],["大山町",35.51083,133.49611],["南部町",35.34028,133.32667],["伯耆町",35.38528,133.4075],["日南町",35.16306,133.30611],["日野町",35.24083,133.44278],["江府町",35.27599,133.47896]],"島根県":[["松江市",35.46806,133.04861],["浜田市",34.89917,132.08],["出雲市",35.36694,132.75472],["益田市",34.675,131.84278],["大田市",35.19222,132.49972],["安来市",35.43167,133.25083],["江津市",35.01162,132.21775],["雲南市",35.30772,132.90034],["奥出雲町",35.1975,133.0025],["飯南町",35.0,132.71389],["川本町",34.99521,132.49585],["美郷町",35.07667,132.59111],["邑南町",34.89389,132.43778],["津和野町",34.54196,131.83508],["吉賀町",34.35361,131.935],["海士町",36.09667,133.09694],["西ノ島町",36.09183,133.01347],["知夫村",36.01417,133.03972],["隠岐の島町",36.21339,133.31182]],"岡山県":[["岡山市",34.655,133.91972],["倉敷市",34.585,133.77194],["津山市",35.06944,134.00444],["玉野市",34.49194,133.94583],["笠岡市",34.50722,133.50722],["井原市",34.59778,133.46389],["総社市",34.67278,133.74667],["高梁市",34.79139,133.61667],["新見市",34.97722,133.47028],["備前市",34.745,134.18806],["瀬戸内市",34.665,134.09278],["赤磐市",34.75528,134.01889],["真庭市",35.07556,133.75278],["美作市",35.00861,134.14861],["浅口市",34.52778,133.585],["和気町",34.80278,134.1575],["早島町",34.60056,133.82833],["里庄町",34.51361,133.55694],["矢掛町",34.62778,133.58722],["新庄村",35.17944,133.56778],["鏡野町",35.09194,133.93306],["勝央町",35.04194,134.11611],["奈義町",35.12306,134.1775],["西粟倉村",35.17139,134.33639],["久米南町",34.92917,133.96083],["美咲町",34.99778,133.95833],["吉備中央町",34.8625,133.69389]],"広島県":[["広島市",34.38528,132.45528],["呉市",34.24917,132.56583],["竹原市",34.34167,132.90694],["三原市",34.3975,133.07861],["尾道市",34.40889,133.205],["福山市",34.48583,133.3625],["府中市",34.56833,133.23639],["三次市",34.80583,132.85167],["庄原市",34.85778,133.01667],["大竹市",34.23806,132.22222],["東広島市",34.42694,132.74361],["廿日市市",34.34861,132.33167],["安芸高田市",34.66639,132.70389],["江田島市",34.1749,132.46229],["府中町",34.3925,132.50444],["海田町",34.37222,132.53611],["熊野町",34.33583,132.58444],["坂町",34.34139,132.51389],["安芸太田町",34.57667,132.22694],["北広島町",34.67444,132.53833],["大崎上島町",34.26972,132.91528],["世羅町",34.58667,133.05667],["神石高原町",34.70361,133.25165]],"山口県":[["下関市",33.95778,130.94139],["宇部市",33.95167,131.24667],["山口市",34.17833,131.47389],["萩市",34.40806,131.39917],["防府市",34.05194,131.56278],["下松市",34.015,131.87028],["岩国市",34.16694,132.21972],["光市",33.96167,131.94222],["長門市",34.37111,131.18222],["柳井市",33.96389,132.10167],["美祢市",34.16667,131.20583],["周南市",34.05528,131.80611],["山陽小野田市",34.00333,131.18194],["周防大島町",33.9275,132.19528],["和木町",34.20222,132.22028],["上関町",33.83083,132.11083],["田布施町",33.95472,132.04139],["平生町",33.93806,132.07333],["阿武町",34.50333,131.47111]],"徳島県":[["徳島市",34.07028,134.55472],["鳴門市",34.1725,134.60889],["小松島市",34.00472,134.59056],["阿南市",33.92167,134.65944],["吉野川市",34.06639,134.35861],["阿波市",34.10214,134.29746],["美馬市",34.05333,134.17],["三好市",34.02583,133.80722],["勝浦町",33.93139,134.51139],["上勝町",33.88889,134.40194],["佐那河内村",33.99306,134.45333],["石井町",34.07472,134.44056],["神山町",33.96722,134.35056],["那賀町",33.85722,134.49583],["牟岐町",33.66833,134.42083],["美波町",33.73472,134.53556],["海陽町",33.60194,134.35194],["松茂町",34.13389,134.58028],["北島町",34.12556,134.54694],["藍住町",34.12667,134.495],["板野町",34.14417,134.4625],["上板町",34.12139,134.405],["つるぎ町",34.03722,134.06417],["東みよし町",34.03667,133.93694]],"香川県":[["高松市",34.34278,134.04667],["丸亀市",34.28944,133.79778],["坂出市",34.31639,133.86056],["善通寺市",34.22833,133.78722],["観音寺市",34.12722,133.66167],["さぬき市",34.32528,134.17222],["東かがわ市",34.24389,134.35889],["三豊市",34.18278,133.715],["土庄町",34.48665,134.18863],["小豆島町",34.47971,134.30888],["三木町",34.26833,134.13444],["直島町",34.46,133.99556],["宇多津町",34.31056,133.82556],["綾川町",34.24944,133.92306],["琴平町",34.19139,133.82333],["多度津町",34.2725,133.75361],["まんのう町",34.19222,133.84139]],"愛媛県":[["松山市",33.83917,132.76556],["今治市",34.06611,132.99778],["宇和島市",33.22333,132.56056],["八幡浜市",33.46306,132.42333],["新居浜市",33.96028,133.28333],["西条市",33.91972,133.18111],["大洲市",33.50639,132.54472],["伊予市",33.7575,132.70389],["四国中央市",33.98083,133.54917],["西予市",33.36306,132.51111],["東温市",33.79111,132.87194],["上島町",34.2575,133.20444],["久万高原町",33.65556,132.90167],["松前町",33.7875,132.71139],["砥部町",33.74917,132.79222],["内子町",33.53306,132.65806],["伊方町",33.48833,132.35417],["松野町",33.22722,132.71083],["鬼北町",33.25583,132.68417],["愛南町",32.96222,132.58333]],"高知県":[["高知市",33.55889,133.53139],["室戸市",33.29,134.15194],["安芸市",33.5025,133.90722],["南国市",33.57556,133.64139],["土佐市",33.49611,133.42528],["須崎市",33.40083,133.28306],["宿毛市",32.93889,132.72611],["土佐清水市",32.78139,132.955],["四万十市",32.99139,132.93389],["香南市",33.56417,133.70056],["香美市",33.60389,133.68611],["東洋町",33.52806,134.28],["奈半利町",33.42417,134.02111],["田野町",33.42778,134.00833],["安田町",33.43833,133.98111],["北川村",33.44778,134.04222],["馬路村",33.55528,134.04806],["芸西村",33.52694,133.80917],["本山町",33.75694,133.59167],["大豊町",33.76859,133.64296],["土佐町",33.73694,133.53222],["大川村",33.78361,133.46667],["いの町",33.54861,133.42778],["仁淀川町",33.57529,133.171],["中土佐町",33.32927,133.22478],["佐川町",33.50083,133.28667],["越知町",33.53278,133.25194],["檮原町",33.39194,132.92694],["日高村",33.53472,133.37333],["津野町",33.44667,133.19944],["四万十町",33.21161,133.13704],["大月町",32.84139,132.70694],["三原村",32.90611,132.84722],["黒潮町",33.02497,133.00416]],"福岡県":[["北九州市",33.88333,130.87528],["福岡市",33.59,130.40167],["大牟田市",33.03028,130.44611],["久留米市",33.31944,130.50833],["直方市",33.74389,130.72972],["飯塚市",33.64583,130.69139],["田川市",33.63889,130.80611],["柳川市",33.16306,130.40611],["八女市",33.21194,130.55778],["筑後市",33.21222,130.50222],["大川市",33.20667,130.38389],["行橋市",33.72861,130.98306],["豊前市",33.61167,131.13028],["中間市",33.81667,130.70917],["小郡市",33.39639,130.55556],["筑紫野市",33.48739,130.52601],["春日市",33.53278,130.47028],["大野城市",33.53639,130.47889],["宗像市",33.80556,130.54056],["太宰府市",33.51278,130.52389],["古賀市",33.72889,130.47],["福津市",33.76694,130.49111],["うきは市",33.34722,130.755],["宮若市",33.72361,130.66667],["嘉麻市",33.59842,130.71922],["朝倉市",33.42333,130.66556],["みやま市",33.1525,130.47472],["糸島市",33.55722,130.19556],["那珂川市",33.49944,130.42222],["宇美町",33.56778,130.51111],["篠栗町",33.62389,130.52639],["志免町",33.59139,130.47972],["須恵町",33.58722,130.50722],["新宮町",33.71528,130.44667],["久山町",33.64667,130.5],["粕屋町",33.61083,130.48056],["芦屋町",33.89389,130.66389],["水巻町",33.85472,130.69472],["岡垣町",33.85361,130.61139],["遠賀町",33.84806,130.66833],["小竹町",33.69678,130.70778],["鞍手町",33.79194,130.67417],["桂川町",33.57889,130.67806],["筑前町",33.45694,130.59528],["東峰村",33.39722,130.87],["大刀洗町",33.3725,130.6225],["大木町",33.21056,130.43972],["広川町",33.24139,130.55139],["香春町",33.66806,130.84722],["添田町",33.57167,130.85417],["糸田町",33.65278,130.77917],["川崎町",33.6,130.81528],["大任町",33.61216,130.85374],["赤村",33.61667,130.87083],["福智町",33.68333,130.78],["苅田町",33.77611,130.98056],["みやこ町",33.69917,130.92056],["吉富町",33.60278,131.17611],["上毛町",33.57833,131.16444],["築上町",33.65611,131.05611]],"佐賀県":[["佐賀市",33.26333,130.30083],["唐津市",33.45,129.96861],["鳥栖市",33.37778,130.50611],["多久市",33.28861,130.11028],["伊万里市",33.26472,129.88083],["武雄市",33.19487,130.02156],["鹿島市",33.10417,130.09861],["小城市",33.27378,130.21728],["嬉野市",33.12778,130.06],["神埼市",33.31142,130.37166],["吉野ヶ里町",33.32111,130.39889],["基山町",33.42694,130.52306],["上峰町",33.31944,130.42611],["みやき町",33.325,130.45444],["玄海町",33.47222,129.87472],["有田町",33.21056,129.84917],["大町町",33.21389,130.11611],["江北町",33.22056,130.15722],["白石町",33.18083,130.14333],["太良町",33.01944,130.17917]],"長崎県":[["長崎市",32.75028,129.87778],["佐世保市",33.18,129.71556],["島原市",32.78806,130.37056],["諫早市",32.84417,130.05361],["大村市",32.9,129.95833],["平戸市",33.36806,129.55389],["松浦市",33.34111,129.70917],["対馬市",34.20278,129.2875],["壱岐市",33.75,129.69111],["五島市",32.69556,128.84083],["西海市",32.93306,129.64306],["雲仙市",32.835,130.1875],["南島原市",32.65972,130.29778],["長与町",32.82528,129.875],["時津町",32.82889,129.84861],["東彼杵町",33.03694,129.91722],["川棚町",33.07278,129.86139],["波佐見町",33.13806,129.89556],["小値賀町",33.19111,129.05917],["佐々町",33.23833,129.65056],["新上五島町",32.98444,129.07333]],"熊本県":[["熊本市",32.80333,130.70806],["八代市",32.5075,130.60194],["人吉市",32.21689,130.73939],["荒尾市",32.98667,130.43333],["水俣市",32.21194,130.40889],["玉名市",32.93527,130.56288],["山鹿市",33.01667,130.69139],["菊池市",32.97972,130.81306],["宇土市",32.68723,130.65864],["上天草市",32.5875,130.43056],["宇城市",32.64778,130.68417],["阿蘇市",32.95222,131.12139],["天草市",32.45861,130.19306],["合志市",32.88583,130.78972],["美里町",32.63972,130.78889],["玉東町",32.91889,130.62861],["南関町",33.06167,130.54139],["長洲町",32.92972,130.45278],["和水町",32.97806,130.60583],["大津町",32.87889,130.86833],["菊陽町",32.8625,130.82861],["南小国町",33.09833,131.07083],["小国町",33.12139,131.06833],["産山村",32.99556,131.21694],["高森町",32.82722,131.12194],["西原村",32.83472,130.90306],["南阿蘇村",32.84505,131.01788],["御船町",32.71444,130.80194],["嘉島町",32.74,130.75722],["益城町",32.80061,130.81701],["甲佐町",32.65139,130.81167],["山都町",32.685,130.99],["氷川町",32.5825,130.67361],["芦北町",32.29889,130.49306],["津奈木町",32.23389,130.44028],["錦町",32.20111,130.84111],["多良木町",32.26417,130.93583],["湯前町",32.27611,130.98111],["水上村",32.31444,131.00944],["相良村",32.23528,130.79806],["五木村",32.39694,130.82778],["山江村",32.24639,130.76722],["球磨村",32.25278,130.65139],["あさぎり町",32.24028,130.89806],["苓北町",32.51306,130.05472]],"大分県":[["大分市",33.23944,131.60972],["別府市",33.28472,131.49111],["中津市",33.59833,131.18833],["日田市",33.32111,130.94139],["佐伯市",32.96028,131.89944],["臼杵市",33.12583,131.80472],["津久見市",33.0725,131.86111],["竹田市",32.97306,131.39833],["豊後高田市",33.5562,131.44693],["杵築市",33.41694,131.61611],["宇佐市",33.53194,131.34944],["豊後大野市",32.97806,131.585],["由布市",33.18,131.42667],["国東市",33.56333,131.73226],["姫島村",33.72444,131.64528],["日出町",33.36944,131.5325],["九重町",33.22833,131.18889],["玖珠町",33.28333,131.15139]],"宮崎県":[["宮崎市",31.90778,131.42028],["都城市",31.71972,131.06167],["延岡市",32.58222,131.665],["日南市",31.60194,131.37889],["小林市",31.99667,130.97278],["日向市",32.42278,131.62389],["串間市",31.46472,131.22861],["西都市",32.10861,131.40139],["えびの市",32.04556,130.81111],["三股町",31.73083,131.125],["高原町",31.92833,131.00778],["国富町",31.99056,131.32361],["綾町",31.99917,131.25306],["高鍋町",32.12833,131.50333],["新富町",32.06889,131.48778],["西米良村",32.22639,131.15444],["木城町",32.16389,131.47333],["川南町",32.19194,131.52583],["都農町",32.25667,131.55972],["門川町",32.47091,131.64647],["諸塚村",32.51222,131.33028],["椎葉村",32.46667,131.1575],["美郷町",32.44028,131.42333],["高千穂町",32.71167,131.30778],["日之影町",32.65946,131.38091],["五ヶ瀬町",32.68306,131.19611]],"鹿児島県":[["鹿児島市",31.59694,130.55722],["鹿屋市",31.37833,130.85222],["枕崎市",31.27278,130.29694],["阿久根市",32.01444,130.19278],["出水市",32.09056,130.35278],["指宿市",31.25278,130.63306],["西之表市",30.7325,130.9975],["垂水市",31.49278,130.70111],["薩摩川内市",31.81333,130.30417],["日置市",31.63361,130.40222],["曽於市",31.65361,131.01917],["霧島市",31.74111,130.76306],["いちき串木野市",31.71472,130.27194],["南さつま市",31.41667,130.32333],["志布志市",31.4775,131.09984],["奄美市",28.37722,129.49389],["南九州市",31.37833,130.44167],["伊佐市",32.05722,130.61306],["姶良市",31.72833,130.62778],["三島村",31.59444,130.56083],["十島村",31.59306,130.56056],["さつま町",31.90639,130.45528],["長島町",32.19917,130.17694],["湧水町",31.95167,130.72111],["大崎町",31.42917,131.00583],["東串良町",31.38583,130.97333],["錦江町",31.24361,130.78778],["南大隅町",31.21722,130.76833],["肝付町",31.34472,130.94528],["中種子町",30.53306,130.95861],["南種子町",30.41361,130.90083],["屋久島町",30.38989,130.65112],["大和村",28.35806,129.39528],["宇検村",28.28083,129.2975],["瀬戸内町",28.14639,129.31472],["龍郷町",28.41306,129.58944],["喜界町",28.31694,129.94],["徳之島町",27.72667,129.01861],["天城町",27.81166,128.89775],["伊仙町",27.67361,128.9375],["和泊町",27.39222,128.65528],["知名町",27.33361,128.57361],["与論町",27.0449,128.42167]],"沖縄県":[["那覇市",26.2123,127.67922],["宜野湾市",26.28167,127.77833],["石垣市",24.34442,124.18525],["浦添市",26.24583,127.72194],["名護市",26.59167,127.9775],["糸満市",26.12361,127.66583],["沖縄市",26.33417,127.80556],["豊見城市",26.17714,127.68122],["うるま市",26.37917,127.8575],["宮古島市",24.78997,125.29475],["南城市",26.16319,127.77062],["国頭村",26.74583,128.17806],["大宜味村",26.70167,128.12028],["東村",26.63333,128.15694],["今帰仁村",26.6825,127.97278],["本部町",26.65806,127.89806],["恩納村",26.4975,127.85361],["宜野座村",26.48167,127.97556],["金武町",26.45611,127.92611],["伊江村",26.71333,127.80722],["読谷村",26.39611,127.74444],["嘉手納町",26.36167,127.75528],["北谷町",26.32,127.76389],["北中城村",26.30111,127.79306],["中城村",26.26201,127.78962],["西原町",26.22286,127.75882],["与那原町",26.19944,127.75472],["南風原町",26.19111,127.72861],["渡嘉敷村",26.1975,127.36444],["座間味村",26.22889,127.30333],["粟国村",26.5825,127.22722],["渡名喜村",26.37222,127.14111],["南大東村",25.82889,131.23194],["北大東村",25.94583,131.29889],["伊平屋村",27.03917,127.96861],["伊是名村",26.92833,127.94111],["久米島町",26.34083,126.805],["八重瀬町",26.15834,127.71865],["多良間村",24.66944,124.70167],["竹富町",24.33972,124.15444],["与那国町",24.46806,123.00472]]};
+const SOWING_WARDS={"札幌市":[["中央区",43.05539,141.34097],["北区",43.09079,141.34088],["東区",43.07611,141.36361],["白石区",43.04757,141.40522],["豊平区",43.03134,141.38006],["南区",42.99001,141.3534],["西区",43.07445,141.3009],["厚別区",43.03639,141.47476],["手稲区",43.12187,141.24578],["清田区",42.99952,141.44379]],"仙台市":[["青葉区",38.26917,140.87056],["宮城野区",38.26639,140.91028],["若林区",38.24417,140.90083],["太白区",38.22444,140.87722],["泉区",38.32639,140.88139]],"さいたま市":[["西区",35.925,139.57972],["北区",35.93083,139.62],["大宮区",35.90611,139.62861],["見沼区",35.93528,139.65444],["中央区",35.88389,139.62611],["桜区",35.85694,139.60944],["浦和区",35.86167,139.64528],["南区",35.84639,139.64806],["緑区",35.87111,139.68389],["岩槻区",35.94972,139.69417]],"千葉市":[["中央区",35.60889,140.12472],["花見川区",35.66278,140.06917],["稲毛区",35.63639,140.10722],["若葉区",35.63417,140.15556],["緑区",35.56028,140.17639],["美浜区",35.64028,140.06306]],"横浜市":[["鶴見区",35.50833,139.6825],["神奈川区",35.47694,139.62944],["西区",35.45361,139.61694],["中区",35.44472,139.64222],["南区",35.43139,139.60889],["保土ケ谷区",35.46,139.59611],["磯子区",35.40222,139.61889],["金沢区",35.3375,139.62444],["港北区",35.51889,139.63306],["戸塚区",35.39639,139.5325],["港南区",35.40056,139.59139],["旭区",35.47472,139.54472],["緑区",35.5125,139.53806],["瀬谷区",35.46639,139.49917],["栄区",35.36444,139.55417],["泉区",35.41778,139.48861],["青葉区",35.55278,139.53722],["都筑区",35.54472,139.57056]],"川崎市":[["川崎区",35.52972,139.70389],["幸区",35.54444,139.6875],["中原区",35.57611,139.65583],["高津区",35.59944,139.60806],["多摩区",35.61972,139.56194],["宮前区",35.58917,139.57861],["麻生区",35.60389,139.50583]],"相模原市":[["緑区",35.59611,139.345],["中央区",35.57139,139.37333],["南区",35.53028,139.43028]],"新潟市":[["北区",37.91639,139.21861],["東区",37.92478,139.09259],["中央区",37.91611,139.03639],["江南区",37.86778,139.09417],["秋葉区",37.78861,139.11444],["南区",37.76583,139.01917],["西区",37.87389,138.97167],["西蒲区",37.76056,138.88917]],"静岡市":[["葵区",34.97528,138.38306],["駿河区",34.96056,138.40417],["清水区",35.01583,138.48972]],"浜松市":[["中区",34.71111,137.72667],["東区",34.74139,137.79167],["西区",34.69278,137.64528],["南区",34.66722,137.75222],["北区",34.80611,137.65111],["浜北区",34.79306,137.79],["天竜区",34.87278,137.81611]],"名古屋市":[["千種区",35.16639,136.94639],["東区",35.17944,136.92611],["北区",35.19417,136.91167],["西区",35.18917,136.89],["中村区",35.16861,136.87306],["中区",35.16861,136.91028],["昭和区",35.15028,136.93417],["瑞穂区",35.13167,136.935],["熱田区",35.12833,136.91056],["中川区",35.14167,136.855],["港区",35.10778,136.88556],["南区",35.095,136.93111],["守山区",35.20333,136.97667],["緑区",35.07083,136.95222],["名東区",35.17583,137.01028],["天白区",35.12278,136.975]],"京都市":[["北区",35.04111,135.75417],["上京区",35.02972,135.75667],["左京区",35.0486,135.77854],["中京区",35.01,135.75139],["東山区",34.99694,135.77639],["下京区",34.9875,135.75556],["南区",34.97667,135.74667],["右京区",35.01028,135.71583],["伏見区",34.93611,135.76139],["山科区",34.9725,135.81361],["西京区",34.985,135.69333]],"大阪市":[["都島区",34.70139,135.52806],["福島区",34.69222,135.47222],["此花区",34.68306,135.45222],["西区",34.67639,135.48611],["港区",34.66389,135.46083],["大正区",34.65028,135.47278],["天王寺区",34.65778,135.51944],["浪速区",34.65944,135.49972],["西淀川区",34.71139,135.45611],["東淀川区",34.74111,135.52944],["東成区",34.67,135.54111],["生野区",34.65361,135.53444],["旭区",34.72139,135.54417],["城東区",34.70194,135.54611],["阿倍野区",34.63861,135.51861],["住吉区",34.60361,135.50056],["東住吉区",34.62194,135.52694],["西成区",34.635,135.49444],["淀川区",34.72111,135.48667],["鶴見区",34.70444,135.57417],["住之江区",34.60944,135.48278],["平野区",34.62111,135.54611],["北区",34.70556,135.51],["中央区",34.68111,135.50972]],"堺市":[["堺区",34.57333,135.48306],["中区",34.52833,135.49889],["東区",34.53806,135.53639],["西区",34.535,135.46389],["南区",34.48639,135.49028],["北区",34.56556,135.51722],["美原区",34.53861,135.56083]],"神戸市":[["東灘区",34.72028,135.26556],["灘区",34.7125,135.23944],["兵庫区",34.68056,135.16528],["長田区",34.66556,135.15083],["須磨区",34.65028,135.13028],["垂水区",34.63056,135.05694],["北区",34.72722,135.14444],["中央区",34.695,135.19778],["西区",34.68306,134.98167]],"岡山市":[["北区",34.655,133.91972],["中区",34.67083,133.94306],["東区",34.65833,134.03639],["南区",34.54389,133.86528]],"広島市":[["中区",34.38611,132.45528],["東区",34.39528,132.48278],["南区",34.38,132.46917],["西区",34.39389,132.43444],["安佐南区",34.45194,132.47167],["安佐北区",34.51833,132.50778],["安芸区",34.37167,132.52556],["佐伯区",34.36444,132.36083]],"北九州市":[["門司区",33.94111,130.95972],["若松区",33.90556,130.81111],["戸畑区",33.89333,130.82972],["小倉北区",33.88083,130.87361],["小倉南区",33.84639,130.88472],["八幡東区",33.86361,130.81194],["八幡西区",33.86139,130.76028]],"福岡市":[["東区",33.61778,130.4175],["博多区",33.59139,130.415],["中央区",33.58917,130.39306],["南区",33.56167,130.42667],["西区",33.58278,130.32306],["城南区",33.57583,130.37],["早良区",33.58194,130.34833]],"熊本市":[["中央区",32.80328,130.70813],["東区",32.78027,130.76726],["西区",32.77649,130.64755],["南区",32.71526,130.67891],["北区",32.90362,130.69425]]};
+
+// トップページと同じ都道府県・市区町村（大きな市は区も）プルダウンで場所を選ぶ
+(function(){
+ const prefSel=document.getElementById("sowingPref");
+ const citySel=document.getElementById("sowingCity");
+ const wardRow=document.getElementById("sowingWardRow");
+ const wardSel=document.getElementById("sowingWard");
+ function addOption(sel,value,text){const o=document.createElement("option");o.value=value;o.textContent=text;sel.append(o);}
+ Object.keys(SOWING_PLACES).forEach(function(pref){addOption(prefSel,pref,pref);});
+ function fillCities(){
+  citySel.innerHTML="";addOption(citySel,"","市区町村を選ぶ");
+  (SOWING_PLACES[prefSel.value]||[]).forEach(function(c){addOption(citySel,c[0],c[0]);});
+  wardRow.hidden=true;wardSel.innerHTML="";
+ }
+ function fillWards(){
+  const wards=SOWING_WARDS[citySel.value]||[];
+  wardRow.hidden=!wards.length;
+  wardSel.innerHTML="";addOption(wardSel,"","（市全体）");
+  wards.forEach(function(w){addOption(wardSel,w[0],w[0]);});
+ }
+ function goToSelected(){
+  const city=(SOWING_PLACES[prefSel.value]||[]).find(function(c){return c[0]===citySel.value;});
+  if(!city)return;
+  let la=city[1],lo=city[2];
+  if(wardSel.value){
+   const ward=(SOWING_WARDS[citySel.value]||[]).find(function(w){return w[0]===wardSel.value;});
+   if(ward){la=ward[1];lo=ward[2];}
+  }
+  map.setView([la,lo],11);
+  setPlace(la,lo,true);
+ }
+ prefSel.addEventListener("change",fillCities);
+ citySel.addEventListener("change",function(){fillWards();goToSelected();});
+ wardSel.addEventListener("change",goToSelected);
+ // 地図を直接タップしたら、プルダウンの表示と場所がずれないよう選択を戻す
+ map.on("click",function(){
+  prefSel.value="";citySel.innerHTML="";addOption(citySel,"","市区町村を選ぶ");
+  wardRow.hidden=true;wardSel.innerHTML="";
+ });
+})();
+loadBuilding();
+</script><script>
+document.getElementById("buildingHelpBtn").addEventListener("click",function(){var h=document.getElementById("buildingHelp");h.hidden=!h.hidden;this.setAttribute("aria-expanded",String(!h.hidden));});
+</script>
+</body></html>
