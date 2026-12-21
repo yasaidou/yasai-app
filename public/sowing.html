@@ -39,6 +39,11 @@ select{width:calc(100% - 1em);margin:8px 0 8px 1em;box-sizing:border-box}
 .allCrop{border-top:1px solid #cfe0c8;padding:8px 0}
 .allCropName{font-size:22px;font-weight:bold;color:#2e6b2e}
 .allCropLine{font-size:20px;line-height:1.55}
+.summaryTitle{font-size:24px;font-weight:bold;color:#2e6b2e;line-height:1.5;margin:18px 0 6px}
+.summaryIntro,.summaryNote{font-size:20px;line-height:1.65;margin:6px 0}
+.summaryList{font-size:20px;line-height:1.65;margin:6px 0;padding-left:1.4em}
+.summaryList li{margin:4px 0}
+#cropSummary:empty{display:none}
 label{font-size:22px}
 .control{display:block;margin:16px 0}
 .control label{display:block;margin-bottom:6px}
@@ -107,7 +112,7 @@ th{background:#eef6e8;width:42%}
 <button type="button" id="calcBtn" class="calcBtn">最適日を計算する</button>
 <p class="note">場所と条件を選んで、このボタンを押してください。条件を変更した場合は、もう一度押して再計算してください。</p>
 <div class="card"><p id="dataWarning" class="warn" role="alert"></p><div id="result">計算結果はここに表示されます。</div><p id="weatherAdvice" style="font-size:20px;white-space:pre-line"></p><p id="basis"></p><div id="allCrops"></div>
-<h3 id="cropDataTitle" style="display:none">この野菜の最適日の計算をするために考慮した内容</h3>
+<div id="cropSummary"></div>
 <div id="cropData"></div>
 </div>
 <p class="note">※近年の気候変動を考え、30年平均ではなく直近5年（2021〜2025年）の再解析データを用いています。ただし5年は年の変動の影響を受けやすく、結果は目安です。気温・地温・土の水分は、表の「標高」行に書いた気象データの場所を中心とする広い範囲の平均（再解析の計算値）で、畑その場所の実測とは少し違うことがあります。日射量はひまわり衛星の観測（約5kmの格子）から求めた値です。品種・土・日当たり・その年の天気で変わります。種袋も確認してください。</p>
@@ -746,9 +751,41 @@ function calc(){
  document.getElementById("basis").textContent=usingFallback?
   "⚠️ 気候データを取得できなかったため、海老名付近の目安で計算しています。実際の場所とは違うことがあります。":"";
  updateWeatherAdvice(c,ex,b);
- const cropTitle=document.getElementById("cropDataTitle");
- cropTitle.textContent=name+"の最適日の計算をするために考慮した内容";
- cropTitle.style.display=""; // 表と一緒に見出しを出す（計算前は隠す）
+ // 表の上に、決定理由の要約を正式な言い回しで出す（数値は実際の計算値を使う）
+ const meanTemp=r1(clim.mean[i]+mulchAdj), tempDiff=Math.abs(meanTemp-c.t);
+ const frostPct=Math.round(coldProp(c.ft,i+c.em,14)*100);
+ const harvestMean=r1(avg("mean",h,7)), harvestMax=r1(avg("max",h,7));
+ const summaryBullets=[];
+ summaryBullets.push("植える頃の平均気温は"+meanTemp+"℃であり、適温とされる約"+c.t+"℃"+(tempDiff<=1.5?"に近い値です。":"に対して"+(tempDiff<=4?"やや":"大きく")+(meanTemp>c.t?"高め":"低め")+(ok?"ですが、候補日の中では条件のよい時期です。":"です。")));
+ if(clim.soil0){
+  const soilTemp=r1(avg("soil0",i,7)+mulchAdj), soilDiff=Math.abs(soilTemp-(c.t+1));
+  summaryBullets.push("地温（深さ0〜7cm）は約"+soilTemp+"℃であり、目安とされる約"+(c.t+1)+"℃"+(soilDiff<=1.5?"に近い値です。":"に対して"+(soilDiff<=4?"やや":"大きく")+(soilTemp>c.t+1?"高め":"低め")+"です。"));
+ }
+ summaryBullets.push("生育初期の2週間に最低気温が約"+c.ft+"℃未満となる日は約"+frostPct+"％であり、寒さによる障害の危険は"+(frostPct<=5?"低いと判断しました。":frostPct<=20?"比較的低いと判断しました。":"残りますが、候補日の中では小さい方です。"));
+ const harvestInRange=harvestMean>=c.hmin&&harvestMean<=c.hmax;
+ summaryBullets.push("収穫ごろの平均気温は約"+harvestMean+"℃、最高気温は約"+harvestMax+"℃であり、適した平均気温の範囲（"+c.hmin+"〜"+c.hmax+"℃）"+(harvestInRange?"の中にあります。":ok?"をやや外れますが、候補日の中では条件のよい時期です。":"から外れています。"));
+ if(ok&&rainWeek>35&&!wetLover)summaryBullets.push(rainReason);
+ else summaryBullets.push(afterAct+"1週間の雨量は約"+rainWeek+"mmであり、"+(rainWeek<15?"少なめです。水やりに注意が必要です。":rainWeek<=35?"過湿の心配は比較的小さいと判断しました。":wetLover?"湿り気を好む"+name+"には向いていますが、水がたまる場所は避ける必要があります。":"多めです。水はけのよい場所に植える必要があります。"));
+ if(ok&&ex.kind==="both")summaryBullets.push("種まきは"+fmt(datesFor(c,ex,b).seed)+"ごろ、苗の植え付けは"+fmt(datesFor(c,ex,b).seedling)+"ごろです。");
+ const seasonNote=seasonChoice==="秋"
+  ?"早すぎる場合は気温が高く、遅すぎる場合は寒さにより生育が遅れるおそれがあります。"
+  :"早すぎる場合は気温や地温が低く、遅すぎる場合は収穫時期の気温条件が合いにくくなります。";
+ const summaryTitle=ok?name+"の最適日を"+fmt(b.doy)+"に決定した理由（要約）":name+"の最適日を決定しなかった理由（要約）";
+ const summaryIntro=ok
+  ?fmt(b.doy)+"は、候補日の中で総合評価が最も高かったため、最適日として決定しました。"
+  :"条件を満たす候補日がなかったため、この季節は難しい地域と判断しました。以下は、一番条件の良かった頃の値です。";
+ const summaryClosing=ok
+  ?seasonNote+"そのため、目安の幅は"+(b.lo===b.hi?fmt(b.lo)+"ごろ":fmt(b.lo)+"〜"+fmt(b.hi))+"とし、その中心となる"+fmt(b.doy)+"ごろを最適日としました。"
+  :seasonNote+"そのため、この季節の最適日は表示していません。";
+ const detailLine=ok
+  ?name+"の最適日を"+fmt(b.doy)+"に決定した理由の詳細は下表のとおりです。"
+  :name+"の判断理由の詳細は下表のとおりです。";
+ document.getElementById("cropSummary").innerHTML=
+  "<h3 class='summaryTitle'>"+esc(summaryTitle)+"</h3>"+
+  "<p class='summaryIntro'>"+esc(summaryIntro)+"</p>"+
+  "<ul class='summaryList'>"+summaryBullets.map(function(s){return "<li>"+esc(s)+"</li>";}).join("")+"</ul>"+
+  "<p class='summaryNote'>"+esc(summaryClosing)+"</p>"+
+  "<p class='summaryNote'>"+esc(detailLine)+"</p>";
  const src=usingFallback?"<br>（目安データ）":"<br>（情報源 Open-Meteo）";
  const soilSrc=usingFallback?"<br>（目安データ）":(radSource.indexOf("ひまわり")>=0?"<br>（情報源 Open-Meteo、日射量はひまわり衛星（気象庁・JAXA））":"<br>（情報源 Open-Meteo）");
  const rows=[
@@ -947,7 +984,7 @@ function clearResultDisplay(){
  document.getElementById("result").textContent="計算結果はここに表示されます。";
  document.getElementById("weatherAdvice").textContent="";
  document.getElementById("basis").textContent="";
- document.getElementById("cropDataTitle").style.display="none";
+ document.getElementById("cropSummary").innerHTML="";
  document.getElementById("cropData").innerHTML="";
  document.getElementById("allCrops").innerHTML="";
  const warn=document.getElementById("dataWarning");
