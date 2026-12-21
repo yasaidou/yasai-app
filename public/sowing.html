@@ -66,13 +66,13 @@ th{background:#eef6e8;width:42%}
 <h1>🌱 野菜のタネまき時期診断</h1>
 <p style="margin-bottom:0">選択した場所の過去5年の気温・霜、地温・土の水分、ひまわり衛星の日射量、収穫時期の気温、雨量・湿度・風速・日照時間、標高、建物の多さから適切な種まき・植え付けの最適日を計算します。</p>
 <p class="note" style="font-size:14px;margin-top:0">※当サイトを利用して算出した最適日はあくまでも目安であり、実際の栽培の成功を保証するものではありません。</p>
-<div class="control"><label>・場所をプルダウンで選ぶ</label>
+<div class="control"><label>・場所をプルダウンで選ぶ（地図のタップで、より細かく選択できます）</label>
 <div class="placePick">
 <div><label for="sowingPref">都道府県</label><select id="sowingPref"><option value="">都道府県を選ぶ</option></select></div>
 <div><label for="sowingCity">市区町村</label><select id="sowingCity"><option value="">市区町村を選ぶ</option></select></div>
 </div>
 <div id="sowingWardRow" hidden><label for="sowingWard">区（大きな市だけ）</label><select id="sowingWard"></select></div>
-<p class="note" style="margin:4px 0 0 1em">プルダウンで選ぶと、その市区町村の中心で計算します。畑の場所は、地図をタップして細かく選べます。</p>
+<p class="note" style="margin:4px 0 0 1em">プルダウンだけで選んだ場合、その市区町村の中心位置となります。</p>
 </div>
 <div id="map" role="application" aria-label="場所を選ぶ地図。タップするとその場所の種まき・植え付けの最適日を計算します"></div>
 <p id="place"></p>
@@ -338,7 +338,7 @@ async function loadBuilding(){
  if(lat==null||lon==null){
   const lv=selB==="auto"?1:parseInt(selB,10);
   building={status:"ok",count:null,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:"manual"};
-  document.getElementById("buildingInfo").textContent=selB==="auto"?"地図で場所を選ぶと、周りの建物の多さを自動で調べます。":"「"+BLEVELS[lv].name+"」を選んでいます。地図で場所を選ぶと計算します。";
+  document.getElementById("buildingInfo").textContent="";
   return;
  }
  if(selB!=="auto"){
