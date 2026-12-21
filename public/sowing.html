@@ -59,12 +59,13 @@ th{background:#eef6e8;width:42%}
 #sowingWardRow{margin:0 0 8px 1em}
 #sowingWardRow label{display:block;font-size:18px;margin:0 0 4px}
 #sowingWardRow select{width:100%;margin:0;font-size:20px}
+#weatherAdvice:empty{display:none}
 .warn{display:none;background:#fff3cd;border:2px solid #e0a800;color:#664d03;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:18px;font-weight:bold;line-height:1.6}
 </style></head><body><main>
 <p><a href="index.html">← トップへもどる</a></p>
 <h1>🌱 種まき・植え付けの最適日</h1>
-<p>畑の場所を、地図のタップかプルダウンで選んで、野菜を選んでください。その場所の過去5年の気候などから計算した種まき・植え付けの最適日が表示されます。</p>
-<p class="note" style="font-size:14px">※当サイトを利用して算出した最適日はあくまでも目安であり、実際の栽培の成功を保証するものではありません。</p>
+<p style="margin-bottom:0">畑の場所を、地図のタップかプルダウンで選んで、野菜を選んでください。その場所の過去5年の気候などから計算した種まき・植え付けの最適日が表示されます。</p>
+<p class="note" style="font-size:14px;margin-top:0">※当サイトを利用して算出した最適日はあくまでも目安であり、実際の栽培の成功を保証するものではありません。</p>
 <div class="control"><label>・場所をプルダウンで選ぶ</label>
 <div class="placePick">
 <div><label for="sowingPref">都道府県</label><select id="sowingPref"><option value="">都道府県を選ぶ</option></select></div>
@@ -86,7 +87,7 @@ th{background:#eef6e8;width:42%}
 ふつう：住宅がまばら<br>
 多い：住宅地<br>
 とても多い：マンション・ビルが多い街中<br>
-自動で調べる：半径300m（直径600mの円の中）の建物数で判定（75棟未満＝少ない、300棟未満＝ふつう、600棟未満＝多い、それ以上＝とても多い）。地図の緑の円がその範囲です
+自動で調べる：半径100mの建物数で判定（10棟未満＝少ない、35棟未満＝ふつう、70棟未満＝多い、それ以上＝とても多い）。地図の緑の円がその範囲です
 </div>
 <div class="buildingBtns" id="buildingBtns">
 <button type="button" class="buildingBtn" data-value="auto" aria-pressed="false">自動で調べる</button>
@@ -281,8 +282,8 @@ function selectSeasonButton(v){
 }
 let buildingCtrls=[];
 let buildingTick=null;
-// 畑のすぐ周り（半径300m）で判定する。目安は半径500mの時から面積比（0.36倍）で換算し、切りのいい数に丸めた
-function levelFromCount(c){return c<75?0:c<300?1:c<600?2:3;}
+// 畑のすぐ周り（半径100m）で判定する。目安は半径300mの時から面積比（1/9倍）で換算し、切りのいい数に丸めた
+function levelFromCount(c){return c<10?0:c<35?1:c<70?2:3;}
 function applyBuilding(){
  if(!climRaw)return;
  clim={};
@@ -299,12 +300,23 @@ function buildingText(){
  if(building.status==="fail")return "自動で調べられませんでした。上のボタンで手で選んでください。今は「ふつう」で計算しています。";
  if(building.source==="manual")return "「"+BLEVELS[building.level].name+"」を選んでいます。平均+"+building.adjMean+"℃、最低+"+building.adjMin+"℃で補正（目安）。周りに合わせて変えられます。";
  const head=building.source==="cache"?"前に自動で調べた結果です：":"自動で調べました：";
- return head+"半径300m（直径600mの円の中、地図の緑の円）に約"+building.count+"棟（住宅1軒ずつ数えています）、「"+BLEVELS[building.level].name+"」です。平均+"+building.adjMean+"℃、最低+"+building.adjMin+"℃で補正（目安）。";
+ return head+"半径100mに約"+building.count+"棟（住宅1軒ずつ数えています）、「"+BLEVELS[building.level].name+"」です。平均+"+building.adjMean+"℃、最低+"+building.adjMin+"℃で補正（目安）。";
+}
+function buildingTableText(){
+ const adj=(building.adjMean===0&&building.adjMin===0)?"気温は補正していません。":"建物が多いと夜も冷えにくいため、平均気温に+"+building.adjMean+"℃、最低気温に+"+building.adjMin+"℃補正して計算しています（目安）。";
+ if(building.status==="loading")return "周りの建物の多さを自動で調べています。終わるまでは「ふつう」で計算しています。"+adj;
+ if(building.status==="fail")return "自動で調べられませんでした。今は手選びの「ふつう」で計算しています。"+adj;
+ if(building.source==="manual")return "手で「"+BLEVELS[building.level].name+"」を選んでいます。"+adj;
+ const head=building.source==="cache"?"前に自動で調べた結果です。":"自動で調べました。";
+ return head+"畑の中心から半径100mに約"+building.count+"棟（住宅1軒ずつ数えています）で、「"+BLEVELS[building.level].name+"」です。"+adj;
+}
+function buildingTableLabel(){
+ return "建物の多さ<br>"+((building.status==="ok"&&(building.source==="auto"||building.source==="cache"))?"（情報源 OpenStreetMap）":"（計算の前提）");
 }
 function selectBuildingButton(v){
  document.querySelectorAll(".buildingBtn").forEach(function(b){const on=b.dataset.value===String(v);b.classList.toggle("selected",on);b.setAttribute("aria-pressed",on?"true":"false");});
 }
-function buildingCacheKey(){return "building4:"+lat.toFixed(3)+","+lon.toFixed(3);} // 半径300mに変えたので、古い半径500mの保存結果は使わない
+function buildingCacheKey(){return "building5:"+lat.toFixed(3)+","+lon.toFixed(3);} // 半径100mに変えたので、古い保存結果は使わない
 function readBuildingCache(){
  try{
   const j=JSON.parse(localStorage.getItem(buildingCacheKey())||"null");
@@ -348,7 +360,7 @@ async function loadBuilding(){
  };
  showProgress();buildingTick=setInterval(showProgress,500);
  applyBuilding();calc();
- const q="[out:json][timeout:25];way[\"building\"][\"building\"!~\"^(roof|shed|garage|carport|hut)$\"](around:300,"+lat+","+lon+");out center;"; // 物置・車庫・屋根だけは数えない。中心が円の中の建物だけ数える
+ const q="[out:json][timeout:25];way[\"building\"][\"building\"!~\"^(roof|shed|garage|carport|hut)$\"](around:100,"+lat+","+lon+");out center;"; // 物置・車庫・屋根だけは数えない。中心が円の中の建物だけ数える
  // 公開Overpassは過負荷・故障が多いので、運営の違う接続先を同時に試し、全部だめならもう1回だけ試す
  const endpoints=["https://maps.vk.com/osm/tools/overpass/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter","https://overpass.private.coffee/api/interpreter","https://overpass-api.de/api/interpreter"];
  const ctrls=[];
@@ -371,7 +383,7 @@ async function loadBuilding(){
       j.elements.forEach(function(e){
        if(!e.center)return;
        const dx=(e.center.lon-lon)*111320*Math.cos(lat*Math.PI/180), dy=(e.center.lat-lat)*111320, d=Math.sqrt(dx*dx+dy*dy);
-       if(d<=300)total++;
+       if(d<=100)total++;
       });
       resolve({count:total});
      },function(){clearTimeout(to);if(++fails===endpoints.length)reject(new Error("all failed"));});
@@ -386,8 +398,8 @@ async function loadBuilding(){
     await new Promise(function(r){setTimeout(r,1000);});
     const r2=await tryOnce(20000);total=r2.count;
    }catch(e2){
-    // 最後の手段: OpenStreetMap本体から半径300m四方の建物を数える（四角い範囲なので円の面積に直す）
-    const dLat=300/111320, dLon=300/(111320*Math.cos(lat*Math.PI/180));
+    // 最後の手段: OpenStreetMap本体から半径100m四方の建物を数える（四角い範囲なので円の面積に直す）
+    const dLat=100/111320, dLon=100/(111320*Math.cos(lat*Math.PI/180));
     const bbox=(lon-dLon)+","+(lat-dLat)+","+(lon+dLon)+","+(lat+dLat);
     const c=new AbortController();ctrls.push(c);
     const to=setTimeout(function(){try{c.abort();}catch(e){}},30000);
@@ -553,8 +565,7 @@ function planWeatherAdvice(targets,today){
   .sort(function(a,b){return a.daysUntil-b.daysUntil;});
  const passed=items.filter(function(x){return x.daysAgo>=1&&x.daysAgo<=14;})
   .sort(function(a,b){return a.daysAgo-b.daysAgo;});
- const nearest=items.slice().sort(function(a,b){return a.daysUntil-b.daysUntil;})[0];
- return {items:items,upcoming:upcoming,passed:passed,nearest:nearest};
+ return {items:items,upcoming:upcoming,passed:passed};
 }
 function fmtDate(d){return (d.getMonth()+1)+"月"+d.getDate()+"日";}
 function optimalPhrase(label){return label.indexOf("を")>=0?label+"最適日":label+"の最適日";}
@@ -598,12 +609,6 @@ function passedWeatherText(days,item,today){
  if(dry)return head+(dayDiff(dry.date,today)===0?"今日":"雨の少ない"+fmtDate(dry.date))+"がおすすめです（"+forecastText(dry)+"）。";
  return head+"近くに雨の少ない日が見つかりません。直前にまた見てください。";
 }
-function farWeatherText(plan,today){
- // まだ先の時: 次の最適日が来年なら、来年と分かるように出す
- const n=plan.nearest;
- const when=n.next.getFullYear()>today.getFullYear()?"来年"+fmtDate(n.next):fmtDate(n.next);
- return "☔☀️ 次の"+optimalPhrase(n.label)+"は"+when+"ごろです。最適日の 1週間前には天気予報を参照し、雨を避ける設定となります。";
-}
 function loadForecast(){
  const key=lat.toFixed(3)+","+lon.toFixed(3)+","+isoDate(new Date());
  if(forecastCache.key===key)return forecastCache.promise;
@@ -630,7 +635,7 @@ function updateWeatherAdvice(c,ex,b){
  const today=new Date();
  const plan=planWeatherAdvice(weatherTargets(c,ex,b),today);
  if(!plan.upcoming.length&&!plan.passed.length){
-  el.textContent=farWeatherText(plan,today);
+  el.textContent="";
   return;
  }
  el.textContent="☔ 天気予報を調べています…";
@@ -697,19 +702,21 @@ function calc(){
   :"");
  document.getElementById("basis").textContent=usingFallback?
   "⚠️ 気候データを取得できなかったため、海老名付近の目安で計算しています。実際の場所とは違うことがあります。":
-  "過去5年の気温・霜・雨量・湿度・風速・日照時間、地温・土の水分、"+radSource+"、"+((elevOk&&gridElev!=null)?"標高、":"")+"建物の多さ、収穫ごろの気温から計算しました。";
+  "過去5年の気温・霜、地温・土の水分、"+radSource+"、収穫ごろの気温、雨量・湿度・風速・日照時間、"+((elevOk&&gridElev!=null)?"標高、":"")+"建物の多さから計算しました。";
  updateWeatherAdvice(c,ex,b);
  document.getElementById("cropDataTitle").textContent=name+"の最適日の計算をするために考慮した内容";
  const src=usingFallback?"<br>（目安データ）":"<br>（情報源 Open-Meteo）";
  const soilSrc=usingFallback?"<br>（目安データ）":(radSource.indexOf("ひまわり")>=0?"<br>（情報源 Open-Meteo、日射量はひまわり衛星（気象庁・JAXA））":"<br>（情報源 Open-Meteo）");
  const rows=[
-  ["標高<br>（情報源 Open-Meteo）",elevAdjText()+gridInfo],
+ // 表は最適日への影響が大きい順（植える頃の気温→霜・寒さ→地温等→収穫時までの気温→雨量等→標高・建物の補正→黒マルチの前提）
   ["植える頃の気温"+src,name+"の"+seasonChoice+"植え（"+tempAct+"）に適した平均気温は約"+c.t+"℃です。"+tempWhen+"（"+(usingFallback?"目安":"過去5年平均")+"）は平均気温"+r1(clim.mean[i]+mulchAdj)+"℃"+(mulch?"（黒マルチ補正後）":"")+"、最低気温"+r1(clim.min[i])+"℃です。"+seedNote],
   ["芽が出た後の霜・寒さ"+src,frostText],
-  ["雨量・湿度・風速・日照時間"+src,rainText],
   ["地温・土の水分・日射量"+soilSrc,(clim.soil0&&clim.moist0&&clim.rad)?soilWhen+"地温（土の温かさ）"+(mulch?"（黒マルチ補正後）":"")+"は、深さ0〜7cmで約"+r1(avg("soil0",i,7)+mulchAdj)+"℃、7〜28cmで約"+r1(avg("soil7",i,7)+mulchAdj7)+"℃です（目安は約"+(c.t+1)+"℃。土が温かいほど芽や根がよく伸びます）。土の水分は約"+Math.round(avg("moist0",i,7)*100)+"％です（乾きすぎ・湿りすぎを避けて計算）。"+radSource+"は1日平均約"+r1(avg("rad",i,7))+"MJ/m²です（1日に地面が受ける太陽の熱の量で、多いほど土が温まりやすく、よく育ちます）。":"この場所では地温・土の水分・日射量のデータが取れなかったため、計算に入れていません"],
   ok?["種まき・植え付け最適日から収穫時までの気温"+src,"この期間の平均 約"+r1(avg("mean",i,c.days+1))+"℃・最高気温の平均 約"+r1(avg("max",i,c.days+1))+"℃。収穫ごろは平均 約"+r1(avg("mean",h,7))+"℃・最高 約"+r1(avg("max",h,7))+"℃（収穫に適した平均 "+c.hmin+"〜"+c.hmax+"℃、最高の上限 "+c.heat+"℃）で、暑すぎると枯れ・収穫量減のため避けて計算"]
    :["収穫ごろの気温"+src,"平均 約"+r1(avg("mean",h,7))+"℃・最高 約"+r1(avg("max",h,7))+"℃（収穫に適した平均 "+c.hmin+"〜"+c.hmax+"℃、最高の上限 "+c.heat+"℃）"],
+  ["雨量・湿度・風速・日照時間"+src,rainText],
+  ["標高<br>（情報源 Open-Meteo）",elevAdjText()+gridInfo],
+  [buildingTableLabel(),buildingTableText()],
   ["黒マルチの有無<br>（計算の前提）",ok?"黒マルチを使うと土が約1.2℃暖かくなるため、最適日が変わります":"黒マルチを使うと土が約1.2℃暖かくなるものとして計算していますが、難しいため最適日は出しません"]
  ];
  document.getElementById("cropData").innerHTML="<table>"+rows.map(function(r){return "<tr><th>"+r[0]+"</th><td>"+r[1]+"</td></tr>";}).join("")+"</table>";
@@ -876,7 +883,7 @@ function setPlace(la,lo,immediate){
  document.getElementById("weatherAdvice").textContent="";
  lat=la;lon=lo;elev=null;gridElev=null;gridLat=null;gridLon=null;gridPlaceName="";elevAdj=0;elevOk=false;usingFallback=false;dataWarnings=[];updateWarnings();
  if(marker)marker.setLatLng([lat,lon]);else marker=L.marker([lat,lon]).addTo(map);
- if(areaCircle){areaCircle.setLatLng([lat,lon]);areaCircle.setRadius(300);}else areaCircle=L.circle([lat,lon],{radius:300,color:"#2e6b2e",weight:2,fillOpacity:0.08}).addTo(map); // 建物を数える半径300mの範囲
+ if(areaCircle){areaCircle.setLatLng([lat,lon]);areaCircle.setRadius(100);}else areaCircle=L.circle([lat,lon],{radius:100,color:"#2e6b2e",weight:2,fillOpacity:0.08}).addTo(map); // 建物を数える半径100mの範囲
  document.getElementById("place").innerHTML="調べています…<br><span class='note'>緯度 "+lat.toFixed(4)+" / 経度 "+lon.toFixed(4)+"</span>";
  const signal=placeCtrl?placeCtrl.signal:null;
  // 続けて押している間は待って、最後の場所だけ取得する
