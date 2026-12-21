@@ -86,7 +86,7 @@ th{background:#eef6e8;width:42%}
 ふつう：住宅がまばら<br>
 多い：住宅地<br>
 とても多い：マンション・ビルが多い街中<br>
-自動で調べる：半径500mの建物数で判定
+自動で調べる：半径500m（直径1kmの円の中）の建物数で判定（200棟未満＝少ない、800棟未満＝ふつう、1600棟未満＝多い、それ以上＝とても多い）。地図の緑の円がその範囲です
 </div>
 <div class="buildingBtns" id="buildingBtns">
 <button type="button" class="buildingBtn" data-value="auto" aria-pressed="false">自動で調べる</button>
@@ -98,7 +98,7 @@ th{background:#eef6e8;width:42%}
 <p class="note" id="buildingInfo">「ふつう」で計算しています。周りに合わせて上のボタンで変えられます。</p>
 <button type="button" id="recalcBtn" class="recalcBtn">再計算する</button>
 <p class="note">野菜・植える時期・黒マルチ・建物の多さを変えたら、このボタンを押してください。同じ場所で計算し直して、結果へ移動します。</p>
-<div class="card"><p id="dataWarning" class="warn" role="alert"></p><div id="result">野菜を選んで、地図で畑のある場所をタップしてください。最適日が表示されます。</div><p id="weatherAdvice" style="font-size:20px;white-space:pre-line"></p><p id="basis"></p>
+<div class="card"><p id="dataWarning" class="warn" role="alert"></p><div id="result">畑の場所を地図のタップかプルダウンで選んで、野菜を選んでください。最適日が表示されます。</div><p id="weatherAdvice" style="font-size:20px;white-space:pre-line"></p><p id="basis"></p>
 <h3 id="cropDataTitle">この野菜の最適日の計算をするために考慮した内容</h3>
 <div id="cropData"></div>
 </div>
@@ -281,7 +281,8 @@ function selectSeasonButton(v){
 }
 let buildingCtrls=[];
 let buildingTick=null;
-function levelFromCount(c){return c<80?0:c<400?1:c<1000?2:3;}
+// 日本の住宅地は半径500mに1000棟以上あるのが普通なので、実測に合わせて判定する
+function levelFromCount(c){return c<200?0:c<800?1:c<1600?2:3;}
 function applyBuilding(){
  if(!climRaw)return;
  clim={};
@@ -298,12 +299,12 @@ function buildingText(){
  if(building.status==="fail")return "自動で調べられませんでした。上のボタンで手で選んでください。今は「ふつう」で計算しています。";
  if(building.source==="manual")return "「"+BLEVELS[building.level].name+"」を選んでいます。平均+"+building.adjMean+"℃、最低+"+building.adjMin+"℃で補正（目安）。周りに合わせて変えられます。";
  const head=building.source==="cache"?"前に自動で調べた結果です：":"自動で調べました：";
- return head+"半径500mに約"+building.count+"棟、「"+BLEVELS[building.level].name+"」です。平均+"+building.adjMean+"℃、最低+"+building.adjMin+"℃で補正（目安）。";
+ return head+"半径500m（直径1kmの円の中、地図の緑の円）に約"+building.count+"棟（住宅1軒ずつ数えています）、「"+BLEVELS[building.level].name+"」です。平均+"+building.adjMean+"℃、最低+"+building.adjMin+"℃で補正（目安）。";
 }
 function selectBuildingButton(v){
  document.querySelectorAll(".buildingBtn").forEach(function(b){const on=b.dataset.value===String(v);b.classList.toggle("selected",on);b.setAttribute("aria-pressed",on?"true":"false");});
 }
-function buildingCacheKey(){return "building:"+lat.toFixed(3)+","+lon.toFixed(3);}
+function buildingCacheKey(){return "building2:"+lat.toFixed(3)+","+lon.toFixed(3);}
 function readBuildingCache(){
  try{
   const j=JSON.parse(localStorage.getItem(buildingCacheKey())||"null");
@@ -347,7 +348,7 @@ async function loadBuilding(){
  };
  showProgress();buildingTick=setInterval(showProgress,500);
  applyBuilding();calc();
- const q="[out:json][timeout:25];way[\"building\"](around:500,"+lat+","+lon+");out count;";
+ const q="[out:json][timeout:25];way[\"building\"][\"building\"!~\"^(roof|shed|garage|carport|hut)$\"](around:500,"+lat+","+lon+");out count;"; // 物置・車庫・屋根だけの小さな建物は数えない
  // 公開Overpassは過負荷・故障が多いので、運営の違う接続先を同時に試し、全部だめならもう1回だけ試す
  const endpoints=["https://maps.vk.com/osm/tools/overpass/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter","https://overpass.private.coffee/api/interpreter","https://overpass-api.de/api/interpreter"];
  const ctrls=[];
@@ -390,7 +391,7 @@ async function loadBuilding(){
      if(!r.ok)throw new Error("osm "+r.status);
      const txt=await r.text();
      const ways=txt.match(/<way [\s\S]*?<\/way>/g)||[];
-     let n=0;ways.forEach(function(w){if(w.indexOf('k="building"')>=0)n++;});
+     let n=0;ways.forEach(function(w){const m=w.match(/k="building" v="([^"]*)"/);if(m&&!/^(roof|shed|garage|carport|hut)$/.test(m[1]))n++;});
      total=Math.round(n*Math.PI/4);
     }finally{clearTimeout(to);}
    }
@@ -712,7 +713,7 @@ const map=L.map("map",{zoomSnap:0.25});
 map.fitBounds([[24.0,122.5],[45.8,146.0]],{padding:[10,10]});
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors"}).addTo(map);
 L.control.scale({position:"bottomleft",metric:true,imperial:false,maxWidth:160}).addTo(map); // 縮尺バー（メートル・キロメートル）
-let marker=null;
+let marker=null,areaCircle=null;
 function smooth(a){return a.map(function(_,k){let s=0;for(let o=-7;o<=7;o++)s+=a[((k+o)%365+365)%365];return s/15;});}
 function buildClim(d,sat){
  const keys={mean:"temperature_2m_mean",max:"temperature_2m_max",min:"temperature_2m_min",hum:"relative_humidity_2m_mean",wind:"wind_speed_10m_mean",rain:"precipitation_sum",sun:"sunshine_duration",soil0:"soil_temperature_0_to_7cm_mean",soil7:"soil_temperature_7_to_28cm_mean",moist0:"soil_moisture_0_to_7cm_mean",rad:"shortwave_radiation_sum"};
@@ -870,6 +871,7 @@ function setPlace(la,lo,immediate){
  document.getElementById("weatherAdvice").textContent="";
  lat=la;lon=lo;elev=null;gridElev=null;gridLat=null;gridLon=null;gridPlaceName="";elevAdj=0;elevOk=false;usingFallback=false;dataWarnings=[];updateWarnings();
  if(marker)marker.setLatLng([lat,lon]);else marker=L.marker([lat,lon]).addTo(map);
+ if(areaCircle)areaCircle.setLatLng([lat,lon]);else areaCircle=L.circle([lat,lon],{radius:500,color:"#2e6b2e",weight:2,fillOpacity:0.08}).addTo(map); // 建物を数える半径500mの範囲
  document.getElementById("place").innerHTML="調べています…<br><span class='note'>緯度 "+lat.toFixed(4)+" / 経度 "+lon.toFixed(4)+"</span>";
  const signal=placeCtrl?placeCtrl.signal:null;
  // 続けて押している間は待って、最後の場所だけ取得する
@@ -896,7 +898,7 @@ document.querySelectorAll(".seasonBtn").forEach(function(btn){btn.addEventListen
 function recalculate(){
  // 設定を変えた後、同じタップ場所で計算し直して結果へ移動する
  if(lat==null||lon==null){
-  document.getElementById("result").textContent="野菜を選んで、地図で畑のある場所をタップしてください。最適日が表示されます。";
+  document.getElementById("result").textContent="畑の場所を地図のタップかプルダウンで選んで、野菜を選んでください。最適日が表示されます。";
   document.getElementById("map").scrollIntoView({behavior:"smooth",block:"start"});
   return;
  }
