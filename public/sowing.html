@@ -75,7 +75,7 @@ th{background:#eef6e8;width:42%}
 <p class="note" style="margin:4px 0 0 1em">プルダウンで選ぶと、その市区町村の中心で計算します。畑の場所は、地図をタップして細かく選べます。</p>
 </div>
 <div id="map" role="application" aria-label="場所を選ぶ地図。タップするとその場所の種まき・植え付けの最適日を計算します"></div>
-<p id="place">地図をタップして、畑のある場所を選んでください。</p>
+<p id="place"></p>
 <label for="crop">・野菜を選ぶ</label>
 <select id="crop"></select>
 <div class="control seasonBtns">・植える時期<button type="button" class="seasonBtn selected" data-season="春" aria-pressed="true">春植え</button><button type="button" class="seasonBtn" data-season="秋" aria-pressed="false">秋植え</button></div>
@@ -98,7 +98,7 @@ th{background:#eef6e8;width:42%}
 </div></div>
 <p class="note" id="buildingInfo">「ふつう」で計算しています。周りに合わせて上のボタンで変えられます。</p>
 <button type="button" id="recalcBtn" class="recalcBtn">再計算する</button>
-<p class="note">野菜・植える時期・黒マルチ・建物の多さを変えたら、このボタンを押してください。同じ場所で計算し直して、結果へ移動します。</p>
+<p class="note">条件を変更した場合は、このボタンを押して再計算してください。</p>
 <div class="card"><p id="dataWarning" class="warn" role="alert"></p><div id="result">畑の場所をプルダウン又は地図のタップで選択した後、野菜を選択してください。最適日が表示されます。</div><p id="weatherAdvice" style="font-size:20px;white-space:pre-line"></p><p id="basis"></p>
 <h3 id="cropDataTitle">この野菜の最適日の計算をするために考慮した内容</h3>
 <div id="cropData"></div>
