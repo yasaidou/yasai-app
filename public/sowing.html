@@ -86,7 +86,7 @@ th{background:#eef6e8;width:42%}
 ふつう：住宅がまばら<br>
 多い：住宅地<br>
 とても多い：マンション・ビルが多い街中<br>
-自動で調べる：半径500m（直径1kmの円の中）の建物数で判定（200棟未満＝少ない、800棟未満＝ふつう、1600棟未満＝多い、それ以上＝とても多い）。地図の緑の円がその範囲です
+自動で調べる：半径300m（直径600mの円の中）の建物数で判定（75棟未満＝少ない、300棟未満＝ふつう、600棟未満＝多い、それ以上＝とても多い）。地図の緑の円がその範囲です
 </div>
 <div class="buildingBtns" id="buildingBtns">
 <button type="button" class="buildingBtn" data-value="auto" aria-pressed="false">自動で調べる</button>
@@ -281,8 +281,8 @@ function selectSeasonButton(v){
 }
 let buildingCtrls=[];
 let buildingTick=null;
-// 日本の住宅地は半径500mに1000棟以上あるのが普通なので、実測に合わせて判定する
-function levelFromCount(c){return c<200?0:c<800?1:c<1600?2:3;}
+// 畑のすぐ周り（半径300m）で判定する。目安は半径500mの時から面積比（0.36倍）で換算し、切りのいい数に丸めた
+function levelFromCount(c){return c<75?0:c<300?1:c<600?2:3;}
 function applyBuilding(){
  if(!climRaw)return;
  clim={};
@@ -299,16 +299,16 @@ function buildingText(){
  if(building.status==="fail")return "自動で調べられませんでした。上のボタンで手で選んでください。今は「ふつう」で計算しています。";
  if(building.source==="manual")return "「"+BLEVELS[building.level].name+"」を選んでいます。平均+"+building.adjMean+"℃、最低+"+building.adjMin+"℃で補正（目安）。周りに合わせて変えられます。";
  const head=building.source==="cache"?"前に自動で調べた結果です：":"自動で調べました：";
- return head+"半径500m（直径1kmの円の中、地図の緑の円）に約"+building.count+"棟（住宅1軒ずつ数えています）、「"+BLEVELS[building.level].name+"」です。平均+"+building.adjMean+"℃、最低+"+building.adjMin+"℃で補正（目安）。";
+ return head+"半径300m（直径600mの円の中、地図の緑の円）に約"+building.count+"棟（住宅1軒ずつ数えています）、「"+BLEVELS[building.level].name+"」です。平均+"+building.adjMean+"℃、最低+"+building.adjMin+"℃で補正（目安）。";
 }
 function selectBuildingButton(v){
  document.querySelectorAll(".buildingBtn").forEach(function(b){const on=b.dataset.value===String(v);b.classList.toggle("selected",on);b.setAttribute("aria-pressed",on?"true":"false");});
 }
-function buildingCacheKey(){return "building2:"+lat.toFixed(3)+","+lon.toFixed(3);}
+function buildingCacheKey(){return "building4:"+lat.toFixed(3)+","+lon.toFixed(3);} // 半径300mに変えたので、古い半径500mの保存結果は使わない
 function readBuildingCache(){
  try{
   const j=JSON.parse(localStorage.getItem(buildingCacheKey())||"null");
-  if(j&&typeof j.count==="number"&&Date.now()-j.t<180*24*3600*1000)return j.count;
+  if(j&&typeof j.count==="number"&&Date.now()-j.t<180*24*3600*1000)return j;
  }catch(e){}
  return null;
 }
@@ -334,8 +334,8 @@ async function loadBuilding(){
  }
  const cached=readBuildingCache();
  if(cached!=null){
-  const lv=levelFromCount(cached);
-  building={status:"ok",count:cached,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:"cache"};
+  const lv=levelFromCount(cached.count);
+  building={status:"ok",count:cached.count,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:"cache"};
   updateBuildingInfo();applyBuilding();calc();return;
  }
  // 自動は押した時だけ。終わるまでは「ふつう」で計算し、最大1分くらいで必ず終わる
@@ -348,7 +348,7 @@ async function loadBuilding(){
  };
  showProgress();buildingTick=setInterval(showProgress,500);
  applyBuilding();calc();
- const q="[out:json][timeout:25];way[\"building\"][\"building\"!~\"^(roof|shed|garage|carport|hut)$\"](around:500,"+lat+","+lon+");out count;"; // 物置・車庫・屋根だけの小さな建物は数えない
+ const q="[out:json][timeout:25];way[\"building\"][\"building\"!~\"^(roof|shed|garage|carport|hut)$\"](around:300,"+lat+","+lon+");out center;"; // 物置・車庫・屋根だけは数えない。中心が円の中の建物だけ数える
  // 公開Overpassは過負荷・故障が多いので、運営の違う接続先を同時に試し、全部だめならもう1回だけ試す
  const endpoints=["https://maps.vk.com/osm/tools/overpass/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter","https://overpass.private.coffee/api/interpreter","https://overpass-api.de/api/interpreter"];
  const ctrls=[];
@@ -366,23 +366,28 @@ async function loadBuilding(){
       clearTimeout(to);
       let j;try{j=JSON.parse(txt);}catch(e){throw new Error("not json");}
       if(j.remark&&/error/i.test(j.remark))throw new Error(j.remark);
-      const n=j.elements&&j.elements[0]&&j.elements[0].tags?parseInt(j.elements[0].tags.total,10):NaN;
-      if(isNaN(n))throw new Error("no count");
-      resolve(n);
+      if(!j.elements)throw new Error("no elements");
+      let total=0;
+      j.elements.forEach(function(e){
+       if(!e.center)return;
+       const dx=(e.center.lon-lon)*111320*Math.cos(lat*Math.PI/180), dy=(e.center.lat-lat)*111320, d=Math.sqrt(dx*dx+dy*dy);
+       if(d<=300)total++;
+      });
+      resolve({count:total});
      },function(){clearTimeout(to);if(++fails===endpoints.length)reject(new Error("all failed"));});
    });
   });
  };
  try{
   let total;
-  try{total=await tryOnce(20000);}
+  try{const r1=await tryOnce(20000);total=r1.count;}
   catch(e1){
    try{
     await new Promise(function(r){setTimeout(r,1000);});
-    total=await tryOnce(20000);
+    const r2=await tryOnce(20000);total=r2.count;
    }catch(e2){
-    // 最後の手段: OpenStreetMap本体から半径500m四方の建物を数える（四角い範囲なので円の面積に直す）
-    const dLat=500/111320, dLon=500/(111320*Math.cos(lat*Math.PI/180));
+    // 最後の手段: OpenStreetMap本体から半径300m四方の建物を数える（四角い範囲なので円の面積に直す）
+    const dLat=300/111320, dLon=300/(111320*Math.cos(lat*Math.PI/180));
     const bbox=(lon-dLon)+","+(lat-dLat)+","+(lon+dLon)+","+(lat+dLat);
     const c=new AbortController();ctrls.push(c);
     const to=setTimeout(function(){try{c.abort();}catch(e){}},30000);
@@ -871,7 +876,7 @@ function setPlace(la,lo,immediate){
  document.getElementById("weatherAdvice").textContent="";
  lat=la;lon=lo;elev=null;gridElev=null;gridLat=null;gridLon=null;gridPlaceName="";elevAdj=0;elevOk=false;usingFallback=false;dataWarnings=[];updateWarnings();
  if(marker)marker.setLatLng([lat,lon]);else marker=L.marker([lat,lon]).addTo(map);
- if(areaCircle)areaCircle.setLatLng([lat,lon]);else areaCircle=L.circle([lat,lon],{radius:500,color:"#2e6b2e",weight:2,fillOpacity:0.08}).addTo(map); // 建物を数える半径500mの範囲
+ if(areaCircle){areaCircle.setLatLng([lat,lon]);areaCircle.setRadius(300);}else areaCircle=L.circle([lat,lon],{radius:300,color:"#2e6b2e",weight:2,fillOpacity:0.08}).addTo(map); // 建物を数える半径300mの範囲
  document.getElementById("place").innerHTML="調べています…<br><span class='note'>緯度 "+lat.toFixed(4)+" / 経度 "+lon.toFixed(4)+"</span>";
  const signal=placeCtrl?placeCtrl.signal:null;
  // 続けて押している間は待って、最後の場所だけ取得する
