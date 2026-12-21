@@ -64,7 +64,7 @@ th{background:#eef6e8;width:42%}
 </style></head><body><main>
 <p><a href="index.html">← トップへもどる</a></p>
 <h1>🌱 種まき・植え付けの最適日</h1>
-<p style="margin-bottom:0">畑の場所を、地図のタップかプルダウンで選んで、野菜を選んでください。その場所の過去5年の気候などから計算した種まき・植え付けの最適日が表示されます。</p>
+<p style="margin-bottom:0">畑の場所をプルダウン又は地図のタップで選択した後、野菜を選択してください。その場所の過去5年の気候などから計算した種まき・植え付けの最適日が表示されます。</p>
 <p class="note" style="font-size:14px;margin-top:0">※当サイトを利用して算出した最適日はあくまでも目安であり、実際の栽培の成功を保証するものではありません。</p>
 <div class="control"><label>・場所をプルダウンで選ぶ</label>
 <div class="placePick">
@@ -99,7 +99,7 @@ th{background:#eef6e8;width:42%}
 <p class="note" id="buildingInfo">「ふつう」で計算しています。周りに合わせて上のボタンで変えられます。</p>
 <button type="button" id="recalcBtn" class="recalcBtn">再計算する</button>
 <p class="note">野菜・植える時期・黒マルチ・建物の多さを変えたら、このボタンを押してください。同じ場所で計算し直して、結果へ移動します。</p>
-<div class="card"><p id="dataWarning" class="warn" role="alert"></p><div id="result">畑の場所を地図のタップかプルダウンで選んで、野菜を選んでください。最適日が表示されます。</div><p id="weatherAdvice" style="font-size:20px;white-space:pre-line"></p><p id="basis"></p>
+<div class="card"><p id="dataWarning" class="warn" role="alert"></p><div id="result">畑の場所をプルダウン又は地図のタップで選択した後、野菜を選択してください。最適日が表示されます。</div><p id="weatherAdvice" style="font-size:20px;white-space:pre-line"></p><p id="basis"></p>
 <h3 id="cropDataTitle">この野菜の最適日の計算をするために考慮した内容</h3>
 <div id="cropData"></div>
 </div>
@@ -282,7 +282,7 @@ function selectSeasonButton(v){
 }
 let buildingCtrls=[];
 let buildingTick=null;
-// 畑のすぐ周り（半径100m）で判定する。目安は半径300mの時から面積比（1/9倍）で換算し、切りのいい数に丸めた
+// 畑のすぐ周り（半径100m）で判定する
 function levelFromCount(c){return c<10?0:c<35?1:c<70?2:3;}
 function applyBuilding(){
  if(!climRaw)return;
@@ -295,20 +295,22 @@ function applyBuilding(){
  if(climRaw.soil0)clim.soil0=climRaw.soil0.map(function(v){return v+building.adjMean*0.5+elevAdj;});
  if(climRaw.soil7)clim.soil7=climRaw.soil7.map(function(v){return v+building.adjMean*0.5+elevAdj;});
 }
+function buildingAutoText(){
+ const adj=(building.adjMean===0&&building.adjMin===0)?"気温は補正していません":"平均気温を+"+building.adjMean.toFixed(1)+"℃、最低気温を+"+building.adjMin.toFixed(1)+"℃で補正しました";
+ return "自動検知の結果、この場所は「"+BLEVELS[building.level].name+"」と判断されました（半径100m（地図の緑の円）に約"+building.count+"棟あります。"+adj+"）。";
+}
 function buildingText(){
  if(building.status==="loading")return "自動で調べています…（最大1分くらい。終わるまでは「ふつう」で計算）";
  if(building.status==="fail")return "自動で調べられませんでした。上のボタンで手で選んでください。今は「ふつう」で計算しています。";
  if(building.source==="manual")return "「"+BLEVELS[building.level].name+"」を選んでいます。平均+"+building.adjMean+"℃、最低+"+building.adjMin+"℃で補正（目安）。周りに合わせて変えられます。";
- const head=building.source==="cache"?"前に自動で調べた結果です：":"自動で調べました：";
- return head+"半径100mに約"+building.count+"棟（住宅1軒ずつ数えています）、「"+BLEVELS[building.level].name+"」です。平均+"+building.adjMean+"℃、最低+"+building.adjMin+"℃で補正（目安）。";
+ return buildingAutoText();
 }
 function buildingTableText(){
  const adj=(building.adjMean===0&&building.adjMin===0)?"気温は補正していません。":"建物が多いと夜も冷えにくいため、平均気温に+"+building.adjMean+"℃、最低気温に+"+building.adjMin+"℃補正して計算しています（目安）。";
  if(building.status==="loading")return "周りの建物の多さを自動で調べています。終わるまでは「ふつう」で計算しています。"+adj;
  if(building.status==="fail")return "自動で調べられませんでした。今は手選びの「ふつう」で計算しています。"+adj;
  if(building.source==="manual")return "手で「"+BLEVELS[building.level].name+"」を選んでいます。"+adj;
- const head=building.source==="cache"?"前に自動で調べた結果です。":"自動で調べました。";
- return head+"畑の中心から半径100mに約"+building.count+"棟（住宅1軒ずつ数えています）で、「"+BLEVELS[building.level].name+"」です。"+adj;
+ return buildingAutoText();
 }
 function buildingTableLabel(){
  return "建物の多さ<br>"+((building.status==="ok"&&(building.source==="auto"||building.source==="cache"))?"（情報源 OpenStreetMap）":"（計算の前提）");
@@ -316,7 +318,7 @@ function buildingTableLabel(){
 function selectBuildingButton(v){
  document.querySelectorAll(".buildingBtn").forEach(function(b){const on=b.dataset.value===String(v);b.classList.toggle("selected",on);b.setAttribute("aria-pressed",on?"true":"false");});
 }
-function buildingCacheKey(){return "building5:"+lat.toFixed(3)+","+lon.toFixed(3);} // 半径100mに変えたので、古い保存結果は使わない
+function buildingCacheKey(){return "building6:"+lat.toFixed(3)+","+lon.toFixed(3);} // 古い保存結果は使わない
 function readBuildingCache(){
  try{
   const j=JSON.parse(localStorage.getItem(buildingCacheKey())||"null");
@@ -910,7 +912,7 @@ document.querySelectorAll(".seasonBtn").forEach(function(btn){btn.addEventListen
 function recalculate(){
  // 設定を変えた後、同じタップ場所で計算し直して結果へ移動する
  if(lat==null||lon==null){
-  document.getElementById("result").textContent="畑の場所を地図のタップかプルダウンで選んで、野菜を選んでください。最適日が表示されます。";
+  document.getElementById("result").textContent="畑の場所をプルダウン又は地図のタップで選択した後、野菜を選択してください。最適日が表示されます。";
   document.getElementById("map").scrollIntoView({behavior:"smooth",block:"start"});
   return;
  }
