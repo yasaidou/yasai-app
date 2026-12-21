@@ -99,7 +99,7 @@ th{background:#eef6e8;width:42%}
 <p class="note" id="buildingInfo">「ふつう」で計算しています。周りに合わせて上のボタンで変えられます。</p>
 <button type="button" id="recalcBtn" class="recalcBtn">再計算する</button>
 <p class="note">条件を変更した場合は、このボタンを押して再計算してください。</p>
-<div class="card"><p id="dataWarning" class="warn" role="alert"></p><div id="result">畑の場所をプルダウン又は地図のタップで選択した後、野菜を選択してください。最適日が表示されます。</div><p id="weatherAdvice" style="font-size:20px;white-space:pre-line"></p><p id="basis"></p>
+<div class="card"><p id="dataWarning" class="warn" role="alert"></p><div id="result">計算結果はここに表示されます。</div><p id="weatherAdvice" style="font-size:20px;white-space:pre-line"></p><p id="basis"></p>
 <h3 id="cropDataTitle">この野菜の最適日の計算をするために考慮した内容</h3>
 <div id="cropData"></div>
 </div>
@@ -912,7 +912,7 @@ document.querySelectorAll(".seasonBtn").forEach(function(btn){btn.addEventListen
 function recalculate(){
  // 設定を変えた後、同じタップ場所で計算し直して結果へ移動する
  if(lat==null||lon==null){
-  document.getElementById("result").textContent="畑の場所をプルダウン又は地図のタップで選択した後、野菜を選択してください。最適日が表示されます。";
+  document.getElementById("result").textContent="計算結果はここに表示されます。";
   document.getElementById("map").scrollIntoView({behavior:"smooth",block:"start"});
   return;
  }
