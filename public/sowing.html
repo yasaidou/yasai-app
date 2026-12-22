@@ -50,7 +50,7 @@ label{font-size:22px}
 .note{font-size:17px;color:#555}
 table{border-collapse:collapse;width:100%;font-size:18px}
 th,td{border:1px solid #cfe0c8;padding:8px;text-align:left;vertical-align:top}
-th{background:#eef6e8;width:42%}
+th{background:#eef6e8}
 .buildingBtns{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 8px 1em}
 .buildingBtn{flex:0 1 auto;max-width:100%;box-sizing:border-box;height:54px;min-height:54px;font-size:18px;padding:6px 12px;background:#fff;border:2px solid #7aa66a;color:#222;cursor:pointer;border-radius:8px}
 .buildingBtn.selected{background:#2e6b2e;border-color:#2e6b2e;color:#fff;font-weight:bold}
@@ -78,13 +78,13 @@ th{background:#eef6e8;width:42%}
 <h1>🌱 野菜のタネまき時期診断</h1>
 <p style="margin-bottom:0">選択した場所の過去5年の気温・霜、地温・土の水分、ひまわり衛星の日射量、収穫時期の気温、雨量・湿度・風速・日照時間、標高、建物の多さから適切な種まき・植え付けの最適日を計算します。</p>
 <p class="note" style="font-size:14px;margin-top:0">※当サイトを利用して算出した最適日はあくまでも目安であり、実際の栽培の成功を保証するものではありません。</p>
-<div class="control"><label>・場所をプルダウンで選ぶ（地図のタップで、より細かく選択できます）</label>
+<div class="control"><label>・場所をプルダウンで選ぶ<br><span style="font-size:18px">（地図のタップで、より細かく選択できます）</span></label>
 <div class="placePick">
 <div><label for="sowingPref">都道府県</label><select id="sowingPref"><option value="">都道府県を選ぶ</option></select></div>
 <div><label for="sowingCity">市区町村</label><select id="sowingCity"><option value="">市区町村を選ぶ</option></select></div>
 </div>
 <div id="sowingWardRow" hidden><label for="sowingWard">区（大きな市だけ）</label><select id="sowingWard"></select></div>
-<p class="note" style="margin:4px 0 0 1em">プルダウンだけで選んだ場合、その市区町村の中心位置となります。</p>
+<p class="note" style="margin:4px 0 0 1em;font-size:15px">プルダウンだけで選んだ場合、その市区町村の中心位置となります。</p>
 </div>
 <div id="map" role="application" aria-label="場所を選ぶ地図。タップして畑の場所を選んでください"></div>
 <p id="place"></p>
@@ -110,7 +110,7 @@ th{background:#eef6e8;width:42%}
 </div></div>
 <p class="note" id="buildingInfo">「ふつう」で計算しています。周りに合わせて上のボタンで変えられます。</p>
 <button type="button" id="calcBtn" class="calcBtn">最適日を計算する</button>
-<p class="note">場所と条件を選んで、このボタンを押してください。条件を変更した場合は、もう一度押して再計算してください。</p>
+<p class="note">条件を変更した時は、もう一度押してください。</p>
 <div class="card"><p id="dataWarning" class="warn" role="alert"></p><div id="result">計算結果はここに表示されます。</div><p id="weatherAdvice" style="font-size:20px;white-space:pre-line"></p><p id="basis"></p><div id="allCrops"></div>
 <div id="cropSummary"></div>
 <div id="cropData"></div>
@@ -800,7 +800,7 @@ function calc(){
   [buildingTableLabel(),buildingTableText()],
   ["黒マルチの有無<br>（計算の前提）",ok?"黒マルチを使うと土が約1.2℃暖かくなるため、最適日が変わります":"黒マルチを使うと土が約1.2℃暖かくなるものとして計算していますが、難しいため最適日は出しません"]
  ];
- document.getElementById("cropData").innerHTML="<table>"+rows.map(function(r){return "<tr><th>"+r[0]+"</th><td>"+r[1]+"</td></tr>";}).join("")+"</table>";
+ document.getElementById("cropData").innerHTML="<table>"+rows.map(function(r){return "<tr><th>"+r[0]+"</th></tr><tr><td>"+r[1]+"</td></tr>";}).join("")+"</table>";
  hasCalculated=true;calcDirty=false;updateCalcButton();updateWarnings();finishCalculationIfDone();
  return true;
 }
