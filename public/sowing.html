@@ -245,12 +245,12 @@ function startClimateProgress(token){
 function elevText(){return elev==null?"標高は調べられませんでした":"標高およそ"+Math.round(elev)+"m";}
 function gridPlaceText(){
  if(gridLat==null||gridLon==null||gridElev==null)return "";
- return "気象データの場所：緯度"+gridLat.toFixed(4)+"・経度"+gridLon.toFixed(4)+"（"+(gridPlaceName?gridPlaceName+"付近、":"")+"標高およそ"+Math.round(gridElev)+"m）。";
+ return "気象データの場所は、緯度"+gridLat.toFixed(4)+"・経度"+gridLon.toFixed(4)+"（"+(gridPlaceName?gridPlaceName+"付近、":"")+"標高およそ"+Math.round(gridElev)+"m）です。";
 }
 function elevAdjText(){
- if(gridElev==null)return "気候データが取れなかったため、標高による気温の補正はしていません";
- if(!elevOk)return gridPlaceText()+"畑の標高が調べられなかったため、標高による気温の補正はしていません";
- return gridPlaceText()+"その標高と畑の標高の差で、気温・地温を"+(elevAdj>0?"+":"")+r1(elevAdj)+"℃補正して計算（標高100mで約0.65℃）";
+ if(gridElev==null)return "気候データが取れなかったため、標高による気温の補正はしていません。";
+ if(!elevOk)return gridPlaceText()+"畑の標高が調べられなかったため、標高による気温の補正はしていません。";
+ return gridPlaceText()+"畑との標高の差で、気温・地温を"+(elevAdj>0?"+":"")+r1(elevAdj)+"℃補正しています（標高100mで約0.65℃）。";
 }
 async function reverseGridPlace(token,signal){
  gridPlaceName="";
@@ -322,10 +322,10 @@ function buildingText(){
  return buildingAutoText();
 }
 function buildingTableText(){
- const adjPending="建物が多いと夜も冷えにくいため、平均気温に+"+building.adjMean+"℃、最低気温に+"+building.adjMin+"℃補正して計算しています（目安）。";
- if(building.status==="pending")return "周りの建物の多さは、計算ボタンを押した時に自動で調べます。終わるまでは「ふつう」で計算しています。"+adjPending;
- const adj=(building.adjMean===0&&building.adjMin===0)?"気温は補正していません。":"建物が多いと夜も冷えにくいため、平均気温に+"+building.adjMean+"℃、最低気温に+"+building.adjMin+"℃補正して計算しています（目安）。";
- if(building.status==="loading")return "周りの建物の多さを自動で調べています。終わるまでは「ふつう」で計算しています。"+adj;
+ const adjPending="建物が多いと夜も冷えにくいため、平均気温+"+building.adjMean+"℃、最低気温+"+building.adjMin+"℃で補正しています（目安）。";
+ if(building.status==="pending")return "建物の多さは計算ボタンを押した時に自動で調べます。終わるまでは「ふつう」で計算しています。"+adjPending;
+ const adj=(building.adjMean===0&&building.adjMin===0)?"気温は補正していません。":"建物が多いと夜も冷えにくいため、平均気温+"+building.adjMean+"℃、最低気温+"+building.adjMin+"℃で補正しています（目安）。";
+ if(building.status==="loading")return "建物の多さを自動で調べています。終わるまでは「ふつう」で計算しています。"+adj;
  if(building.status==="fail")return "自動で調べられませんでした。今は手選びの「ふつう」で計算しています。"+adj;
  if(building.source==="manual")return "手で「"+BLEVELS[building.level].name+"」を選んでいます。"+adj;
  return buildingAutoText();
@@ -713,30 +713,29 @@ function calc(){
  const actLabel=baseActionLabel(ex);
  // 気温の行が、種まき・苗の植え付け・種いも等のどの日の気温か分かるようにする
  const tempAct=(ex.kind==="seed"||(ex.kind==="both"&&ex.base==="seed"))?"種まき":(ex.kind==="seedling"||ex.kind==="both")?"苗の植え付け":c.act;
- const tempWhen=ok?optimalPhrase(tempAct)+"の頃":(tempAct.indexOf("を")>=0?tempAct+"日として":tempAct+"として")+"一番条件の良かった頃でも";
+ const tempWhen=ok?"最適日の頃":"一番条件の良かった頃でも";
  // 種と苗の両方ある野菜（長ネギ以外）は、種まき日は苗の日から育苗期間を引いた日で、室内・育苗場所で温かく育てる前提。屋外の気温では計算していないことを明記する
  // 雨量・湿度・風速・日照時間は最適日から7日間の平均。長くならないよう4文まで（難しい地域では日付を出さない）
  // 雨が多い時は、それでもこの頃が最適な理由を一言添える（湿り気が好きな野菜と難しい地域では出さない）
  const rainWeek=Math.round(avg("rain",i,7)*7), humWeek=Math.round(avg("hum",i,7)), windWeek=r1(avg("wind",i,7)), sunWeek=r1(avg("sun",i,7));
  const wetLover=["さといも","しょうが","みょうが","オクラ"].indexOf(name)>=0;
  const afterAct=(ex.kind==="seed"||(ex.kind==="both"&&ex.base==="seed"))?"まいた後":"植えた後";
- const rainWhen=(ok?"":"一番条件の良かった頃でも、")+afterAct+"1週間（"+(ok?fmt(b.doy)+"〜"+fmt(b.doy+6)+"ごろ、":"")+(usingFallback?"目安":"過去5年平均")+"）は";
+ const rainWhen=(ok?"":"一番条件の良かった頃でも、")+afterAct+"1週間（"+(ok?fmt(b.doy)+"〜"+fmt(b.doy+6)+"ごろ、":"")+(usingFallback?"目安":"過去5年平均")+"）";
  const rainJudge=rainWeek<15?"少なめ":rainWeek<=35?"ほどほど":rainWeek>60?"かなり多め":"多め";
  const rainAdvice=rainWeek<15?"土が乾きやすいので、水やりに気をつけてください。"
-  :rainWeek>35?(wetLover?"湿り気が好きな"+name+"には向いていますが、水がたまる場所は避けてください。":"水はけのよい場所に植えてください。"):"";
+  :rainWeek>35?(wetLover?name+"は湿り気が好きですが、水がたまる場所は避けてください。":"水はけのよい場所に植えてください。"):"";
  const rainReason=(ok&&rainWeek>35&&!wetLover)?
-  (seasonChoice==="春"&&c.hmax<=25&&hdoy>=120&&hdoy<=215?"雨は多いですが、気温がちょうどよく、遅らすと収穫が梅雨や暑さにかかるため、この頃が最適です。"
-  :seasonChoice==="秋"?"雨は多いですが、気温がちょうどよく、遅らすと寒い時期にかかって育ちが遅れるため、この頃が最適です。"
-  :"雨は多いですが、気温がちょうどよく、遅らすと気温や収穫時期の条件が合わなくなるため、この頃が最適です。"):"";
- const rainText=rainWhen+"雨が"+rainJudge+"（約"+rainWeek+"mm）です。"+rainReason+rainAdvice
-  +"湿度"+humWeek+"％"+(humWeek>c.hum?"（高め）":"")+"・風"+windWeek+"m/s"+(windWeek>4?"（強め）":"")+"・日照"+sunWeek+"時間/日"+(name==="みょうが"?"（半日陰でも可）":sunWeek<4?"（少なめ）":"")+"です。";
+  (seasonChoice==="春"&&c.hmax<=25&&hdoy>=120&&hdoy<=215?"雨は多めですが、遅らすと収穫が梅雨や暑さにかかるため、この頃が最適です。"
+  :seasonChoice==="秋"?"雨は多めですが、遅らすと寒くなって育ちが遅れるため、この頃が最適です。"
+  :"雨は多めですが、遅らすと気温や収穫の頃の条件が合わなくなるため、この頃が最適です。"):"";
+ const rainText=rainWhen+"<br>・雨：約"+rainWeek+"mm（"+rainJudge+"）<br>・湿度："+humWeek+"％"+(humWeek>c.hum?"（高め）":"")+"　・風："+windWeek+"m/s"+(windWeek>4?"（強め）":"")+"　・日照："+sunWeek+"時間/日"+(name==="みょうが"?"（半日陰でも可）":sunWeek<4?"（少なめ）":"")+((rainReason||rainAdvice)?"<br>"+rainReason+rainAdvice:"");
  // 地温・土の水分・日射量も同じく、最適日（種まき・苗の植え付け・種いも等）から7日間の平均。いつの値か日付で出す（難しい地域では日付を出さない）
- const soilWhen=ok?optimalPhrase(tempAct)+"（"+fmt(b.doy)+"ごろ）から1週間（"+fmt(b.doy)+"〜"+fmt(b.doy+6)+"ごろ、"+(usingFallback?"目安":"過去5年平均")+"）の平均です。":(tempAct.indexOf("を")>=0?tempAct+"日として":tempAct+"として")+"一番条件の良かった頃でも、その日から1週間（"+(usingFallback?"目安":"過去5年平均")+"）の平均です。";
- const seedNote=(ok&&ex.kind==="both"&&ex.base!=="seed")?"種まきは"+fmt(datesFor(c,ex,b).seed)+"ごろで、室内・育苗場所で温かく育てる前提です。屋外の気温では計算していません。":"";
+ const soilWhen=ok?fmt(b.doy)+"〜"+fmt(b.doy+6)+"ごろの1週間の平均です（"+(usingFallback?"目安":"過去5年平均")+"）。":"一番条件の良かった頃から1週間の平均です（"+(usingFallback?"目安":"過去5年平均")+"）。";
+ const seedNote=(ok&&ex.kind==="both"&&ex.base!=="seed")?"種まきは"+fmt(datesFor(c,ex,b).seed)+"ごろで、室内や育苗場所で温かく育てる前提です。":"";
  // 霜・寒さは、芽が出てから2週間（苗は植えてからem日後〜2週間）に最低気温が傷む目安（ft℃）未満になる日の割合
  const plantAct=c.act.replace("植える","植えて");
- const frostWhen=(ex.kind==="seed"||(ex.kind==="both"&&ex.base==="seed"))?"種をまいてから約"+c.em+"日で芽が出ます。芽が出てから2週間（種をまいてから約"+c.em+"日後〜"+(c.em+14)+"日後）":(ex.kind==="seedling"||ex.kind==="both")?"苗を植えてから約"+c.em+"日後〜"+(c.em+14)+"日後の2週間":plantAct+"から約"+c.em+"日で芽が出ます。芽が出てから2週間（"+plantAct+"から約"+c.em+"日後〜"+(c.em+14)+"日後）";
- const frostText=frostWhen+"に、最低気温が約"+c.ft+"℃未満になる日は約"+Math.round(coldProp(c.ft,i+c.em,14)*100)+"％です。";
+ const frostWhen=(ex.kind==="seed"||(ex.kind==="both"&&ex.base==="seed"))?"種をまいて約"+c.em+"日で芽が出ます。その後2週間":(ex.kind==="seedling"||ex.kind==="both")?"苗を植えて約"+c.em+"〜"+(c.em+14)+"日後の2週間":plantAct+"から約"+c.em+"日で芽が出ます。その後2週間";
+ const frostText=frostWhen+"に、最低気温が"+c.ft+"℃未満になる日は約"+Math.round(coldProp(c.ft,i+c.em,14)*100)+"％です。";
  document.getElementById("result").innerHTML=
   "<div class='resultPlace'>"+esc(placeName||"選んだ場所")+"<button type='button' id='allCropsBtn' class='allCropsBtn' aria-expanded='false'>全野菜の最適日を見る</button><br>（"+elevText()+"）</div>"+
   "<div class='resultCrop'>"+esc(name)+"</div>"+
@@ -756,30 +755,28 @@ function calc(){
  const frostPct=Math.round(coldProp(c.ft,i+c.em,14)*100);
  const harvestMean=r1(avg("mean",h,7)), harvestMax=r1(avg("max",h,7));
  const summaryBullets=[];
- summaryBullets.push("植える頃の平均気温は"+meanTemp+"℃であり、適温とされる約"+c.t+"℃"+(tempDiff<=1.5?"に近い値です。":"に対して"+(tempDiff<=4?"やや":"大きく")+(meanTemp>c.t?"高め":"低め")+(ok?"ですが、候補日の中では条件のよい時期です。":"です。")));
+ summaryBullets.push("気温：植える頃は平均"+meanTemp+"℃（適温 約"+c.t+"℃）で、"+(tempDiff<=1.5?"近いです。":(tempDiff<=4?"やや":"大きく")+(meanTemp>c.t?"高め":"低め")+(ok?"ですが、候補の中では条件のよい頃です。":"です。")));
  if(clim.soil0){
   const soilTemp=r1(avg("soil0",i,7)+mulchAdj), soilDiff=Math.abs(soilTemp-(c.t+1));
-  summaryBullets.push("地温（深さ0〜7cm）は約"+soilTemp+"℃であり、目安とされる約"+(c.t+1)+"℃"+(soilDiff<=1.5?"に近い値です。":"に対して"+(soilDiff<=4?"やや":"大きく")+(soilTemp>c.t+1?"高め":"低め")+"です。"));
+  summaryBullets.push("地温：約"+soilTemp+"℃（目安 約"+(c.t+1)+"℃）で、"+(soilDiff<=1.5?"近いです。":(soilDiff<=4?"やや":"大きく")+(soilTemp>c.t+1?"高め":"低め")+"です。"));
  }
- summaryBullets.push("生育初期の2週間に最低気温が約"+c.ft+"℃未満となる日は約"+frostPct+"％であり、寒さによる障害の危険は"+(frostPct<=5?"低いと判断しました。":frostPct<=20?"比較的低いと判断しました。":"残りますが、候補日の中では小さい方です。"));
+ summaryBullets.push("寒さ：最初の2週間で最低気温が"+c.ft+"℃未満の日は約"+frostPct+"％です。"+(frostPct<=5?"危険は低いです。":frostPct<=20?"危険は比較的低いです。":"危険は残りますが、候補の中では小さい方です。"));
  const harvestInRange=harvestMean>=c.hmin&&harvestMean<=c.hmax;
- summaryBullets.push("収穫ごろの平均気温は約"+harvestMean+"℃、最高気温は約"+harvestMax+"℃であり、適した平均気温の範囲（"+c.hmin+"〜"+c.hmax+"℃）"+(harvestInRange?"の中にあります。":ok?"をやや外れますが、候補日の中では条件のよい時期です。":"から外れています。"));
+ summaryBullets.push("収穫ごろ：平均約"+harvestMean+"℃・最高約"+harvestMax+"℃（適した平均 "+c.hmin+"〜"+c.hmax+"℃）で、"+(harvestInRange?"範囲内です。":ok?"範囲をやや外れますが、候補の中では条件のよい頃です。":"範囲から外れています。"));
  if(ok&&rainWeek>35&&!wetLover)summaryBullets.push(rainReason);
- else summaryBullets.push(afterAct+"1週間の雨量は約"+rainWeek+"mmであり、"+(rainWeek<15?"少なめです。水やりに注意が必要です。":rainWeek<=35?"過湿の心配は比較的小さいと判断しました。":wetLover?"湿り気を好む"+name+"には向いていますが、水がたまる場所は避ける必要があります。":"多めです。水はけのよい場所に植える必要があります。"));
+ else summaryBullets.push("雨："+afterAct+"1週間で約"+rainWeek+"mmと、"+(rainWeek<15?"少なめです。水やりに気をつけてください。":rainWeek<=35?"ほどほどです。":wetLover?name+"は湿り気が好きですが、水がたまる場所は避けてください。":"多めです。水はけのよい場所に植えてください。"));
  if(ok&&ex.kind==="both")summaryBullets.push("種まきは"+fmt(datesFor(c,ex,b).seed)+"ごろ、苗の植え付けは"+fmt(datesFor(c,ex,b).seedling)+"ごろです。");
  const seasonNote=seasonChoice==="秋"
-  ?"早すぎる場合は気温が高く、遅すぎる場合は寒さにより生育が遅れるおそれがあります。"
-  :"早すぎる場合は気温や地温が低く、遅すぎる場合は収穫時期の気温条件が合いにくくなります。";
+  ?"早すぎると暑く、遅すぎると寒さで育ちが遅くなります。"
+  :"早すぎると寒く、遅すぎると収穫の頃の気温が合いにくくなります。";
  const summaryTitle=ok?name+"の最適日を"+fmt(b.doy)+"に決定した理由（要約）":name+"の最適日を決定しなかった理由（要約）";
  const summaryIntro=ok
-  ?fmt(b.doy)+"は、候補日の中で総合評価が最も高かったため、最適日として決定しました。"
-  :"条件を満たす候補日がなかったため、この季節は難しい地域と判断しました。以下は、一番条件の良かった頃の値です。";
+  ?fmt(b.doy)+"が一番条件が良かったため、最適日としました。"
+  :"条件に合う日がなかったため、この季節は難しい地域です。以下は一番条件の良かった頃の値です。";
  const summaryClosing=ok
-  ?seasonNote+"そのため、目安の幅は"+(b.lo===b.hi?fmt(b.lo)+"ごろ":fmt(b.lo)+"〜"+fmt(b.hi))+"とし、その中心となる"+fmt(b.doy)+"ごろを最適日としました。"
-  :seasonNote+"そのため、この季節の最適日は表示していません。";
- const detailLine=ok
-  ?name+"の最適日を"+fmt(b.doy)+"に決定した理由の詳細は下表のとおりです。"
-  :name+"の判断理由の詳細は下表のとおりです。";
+  ?seasonNote+(b.lo===b.hi?"目安は"+fmt(b.lo)+"ごろです。":"目安は"+fmt(b.lo)+"〜"+fmt(b.hi)+"で、中心の"+fmt(b.doy)+"ごろを最適日としました。")
+  :seasonNote+"そのため、この季節の最適日は出していません。";
+ const detailLine="詳細は下表のとおりです。";
  document.getElementById("cropSummary").innerHTML=
   "<h3 class='summaryTitle'>"+esc(summaryTitle)+"</h3>"+
   "<p class='summaryIntro'>"+esc(summaryIntro)+"</p>"+
@@ -790,15 +787,15 @@ function calc(){
  const soilSrc=usingFallback?"<br>（目安データ）":(radSource.indexOf("ひまわり")>=0?"<br>（情報源 Open-Meteo、日射量はひまわり衛星（気象庁・JAXA））":"<br>（情報源 Open-Meteo）");
  const rows=[
  // 表は最適日への影響が大きい順（植える頃の気温→霜・寒さ→地温等→収穫時までの気温→雨量等→標高・建物の補正→黒マルチの前提）
-  ["植える頃の気温"+src,name+"の"+seasonChoice+"植え（"+tempAct+"）に適した平均気温は約"+c.t+"℃です。"+tempWhen+"（"+(usingFallback?"目安":"過去5年平均")+"）は平均気温"+r1(clim.mean[i]+mulchAdj)+"℃"+(mulch?"（黒マルチ補正後）":"")+"、最低気温"+r1(clim.min[i])+"℃です。"+seedNote],
+  ["植える頃の気温"+src,name+"の"+seasonChoice+"植え（"+tempAct+"）の適温は平均約"+c.t+"℃です。"+tempWhen+"（"+(usingFallback?"目安":"過去5年平均")+"）は平均"+r1(clim.mean[i]+mulchAdj)+"℃"+(mulch?"（黒マルチ補正後）":"")+"、最低"+r1(clim.min[i])+"℃です。"+seedNote],
   ["芽が出た後の霜・寒さ"+src,frostText],
-  ["地温・土の水分・日射量"+soilSrc,(clim.soil0&&clim.moist0&&clim.rad)?soilWhen+"地温（土の温かさ）"+(mulch?"（黒マルチ補正後）":"")+"は、深さ0〜7cmで約"+r1(avg("soil0",i,7)+mulchAdj)+"℃、7〜28cmで約"+r1(avg("soil7",i,7)+mulchAdj7)+"℃です（目安は約"+(c.t+1)+"℃。土が温かいほど芽や根がよく伸びます）。土の水分は約"+Math.round(avg("moist0",i,7)*100)+"％です（乾きすぎ・湿りすぎを避けて計算）。"+radSource+"は1日平均約"+r1(avg("rad",i,7))+"MJ/m²です（1日に地面が受ける太陽の熱の量で、多いほど土が温まりやすく、よく育ちます）。":"この場所では地温・土の水分・日射量のデータが取れなかったため、計算に入れていません"],
-  ok?["種まき・植え付け最適日から収穫時までの気温"+src,"この期間の平均 約"+r1(avg("mean",i,c.days+1))+"℃・最高気温の平均 約"+r1(avg("max",i,c.days+1))+"℃。収穫ごろは平均 約"+r1(avg("mean",h,7))+"℃・最高 約"+r1(avg("max",h,7))+"℃（収穫に適した平均 "+c.hmin+"〜"+c.hmax+"℃、最高の上限 "+c.heat+"℃）で、暑すぎると枯れ・収穫量減のため避けて計算"]
-   :["収穫ごろの気温"+src,"平均 約"+r1(avg("mean",h,7))+"℃・最高 約"+r1(avg("max",h,7))+"℃（収穫に適した平均 "+c.hmin+"〜"+c.hmax+"℃、最高の上限 "+c.heat+"℃）"],
+  ["地温・土の水分・日射量"+soilSrc,(clim.soil0&&clim.moist0&&clim.rad)?soilWhen+"<br>・地温"+(mulch?"（黒マルチ補正後）":"")+"：深さ0〜7cm 約"+r1(avg("soil0",i,7)+mulchAdj)+"℃、7〜28cm 約"+r1(avg("soil7",i,7)+mulchAdj7)+"℃（目安 約"+(c.t+1)+"℃）<br>・土の水分：約"+Math.round(avg("moist0",i,7)*100)+"％<br>・"+radSource+"：1日平均 約"+r1(avg("rad",i,7))+"MJ/m²（太陽の熱の量。多いほど土が温まります）":"地温・土の水分・日射量のデータが取れなかったため、計算に入れていません。"],
+  ok?["種まき・植え付け最適日から収穫時までの気温"+src,"・植えてから収穫まで：平均約"+r1(avg("mean",i,c.days+1))+"℃、最高気温の平均約"+r1(avg("max",i,c.days+1))+"℃<br>・収穫ごろ：平均約"+r1(avg("mean",h,7))+"℃、最高約"+r1(avg("max",h,7))+"℃<br>・収穫に適した平均："+c.hmin+"〜"+c.hmax+"℃（最高の上限 "+c.heat+"℃）<br>暑すぎると枯れたり収穫量が減るため、避けて計算しています。"]
+   :["収穫ごろの気温"+src,"・収穫ごろ：平均約"+r1(avg("mean",h,7))+"℃、最高約"+r1(avg("max",h,7))+"℃<br>・適した平均："+c.hmin+"〜"+c.hmax+"℃（最高の上限 "+c.heat+"℃）"],
   ["雨量・湿度・風速・日照時間"+src,rainText],
   ["標高<br>（情報源 Open-Meteo）",elevAdjText()+gridInfo],
   [buildingTableLabel(),buildingTableText()],
-  ["黒マルチの有無<br>（計算の前提）",ok?"黒マルチを使うと土が約1.2℃暖かくなるため、最適日が変わります":"黒マルチを使うと土が約1.2℃暖かくなるものとして計算していますが、難しいため最適日は出しません"]
+  ["黒マルチの有無<br>（計算の前提）",ok?"黒マルチを使うと土が約1.2℃暖かくなるため、最適日が変わります。":"黒マルチで土が約1.2℃暖かくなる前提で計算していますが、難しい地域のため最適日は出していません。"]
  ];
  document.getElementById("cropData").innerHTML="<table>"+rows.map(function(r){return "<tr><th>"+r[0]+"</th></tr><tr><td>"+r[1]+"</td></tr>";}).join("")+"</table>";
  hasCalculated=true;calcDirty=false;updateCalcButton();updateWarnings();finishCalculationIfDone();
@@ -910,7 +907,7 @@ async function loadClimate(token,signal){
   gridElev=(j.elevation!=null)?j.elevation:null;
   elevAdj=(elevOk&&gridElev!=null)?(gridElev-elev)*0.0065:0;
   const missing=buildClim(j.daily,satOk?sat:null);
-  gridInfo="／気温はこの場所を中心とする広い範囲の平均です";
+  gridInfo="<br>気温は、この場所を中心とする広い範囲の平均です。";
   if(!satOk)dataWarnings.push("ひまわり衛星の日射量を取得できなかったため、再解析の日射量で計算しています。");
   if(missing.length)dataWarnings.push(missing.join("・")+"のデータが取れなかったため、その分は計算に入れていません。");
  }catch(e){
