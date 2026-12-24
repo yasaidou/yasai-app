@@ -832,9 +832,9 @@ function calc(){
   ok?["種まき・植え付け最適日から収穫時までの気温（重要度 約15％）"+src,"・植えてから収穫まで：平均約"+r1(avg("mean",i,c.days+1))+"℃、最高気温の平均約"+r1(avg("max",i,c.days+1))+"℃<br>・収穫時期：平均約"+r1(avg("mean",h,7))+"℃、最高約"+r1(avg("max",h,7))+"℃<br>・収穫に適した平均："+c.hmin+"〜"+c.hmax+"℃（最高の上限 "+c.heat+"℃）<br>暑すぎると枯れたり収穫量が減るため、避けて計算しています。"]
    :["収穫時期の気温（重要度 約15％）"+src,"・収穫時期：平均約"+r1(avg("mean",h,7))+"℃、最高約"+r1(avg("max",h,7))+"℃<br>・適した平均："+c.hmin+"〜"+c.hmax+"℃（最高の上限 "+c.heat+"℃）"],
   ["雨量・湿度・風速・日照時間（重要度 約5％）"+src,rainText],
+  ["黒マルチの有無（重要度 約5％）<br>（計算の前提）",ok?"黒マルチを使うと土が約1.2℃暖かくなるため、最適日が変わります。":"黒マルチで土が約1.2℃暖かくなる前提で計算していますが、難しい地域のため最適日は出していません。"],
   ["標高（重要度 約3％）<br>（情報源 Open-Meteo）",elevAdjText()+gridInfo],
-  [buildingTableLabel().replace("<br>","（重要度 約2％）<br>"),buildingTableText()],
-  ["黒マルチの有無（重要度 約5％）<br>（計算の前提）",ok?"黒マルチを使うと土が約1.2℃暖かくなるため、最適日が変わります。":"黒マルチで土が約1.2℃暖かくなる前提で計算していますが、難しい地域のため最適日は出していません。"]
+  [buildingTableLabel().replace("<br>","（重要度 約2％）<br>"),buildingTableText()]
  ];
  document.getElementById("cropData").innerHTML="<p class='summaryNote'>重要度は、最適日を決める時に各項目をどれくらい重く見ているかの目安です。場所や野菜によって実際の影響は変わります。</p><table>"+rows.map(function(r){return "<tr><th>"+r[0]+"</th></tr><tr><td>"+r[1]+"</td></tr>";}).join("")+"</table>";
  hasCalculated=true;calcDirty=false;updateCalcButton();updateWarnings();finishCalculationIfDone();
