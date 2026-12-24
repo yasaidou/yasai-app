@@ -76,7 +76,7 @@ th{background:#eef6e8}
 </style></head><body><main>
 <p><a href="index.html">← トップへもどる</a></p>
 <h1>🌱 あなたの畑の種まき日</h1>
-<p style="margin-bottom:0">選択した場所の過去5年の気温・霜、地温・土の水分、ひまわり衛星の日射量、収穫時期の気温、雨量・湿度・風速・日照時間、標高、建物の多さから適切な種まき・植え付けの最適日を計算します。</p>
+<p style="margin-bottom:0">あなたが選択した畑の過去5年の気温・霜、地温・土の水分、ひまわり衛星の日射量、収穫時期の気温、雨量・湿度・風速・日照時間、標高、建物の多さから適切な種まき・植え付けの最適日を計算します。</p>
 <p class="note" style="font-size:14px;margin-top:0">※当サイトを利用して算出した最適日はあくまでも目安であり、実際の栽培の成功を保証するものではありません。</p>
 <div class="control"><label style="line-height:1.25">・場所をプルダウンで選ぶ<br><span style="font-size:18px">（地図のタップで、より細かく選択できます）</span></label>
 <div class="placePick">
@@ -503,6 +503,31 @@ function score(c,doy,mulch){
  if(c.win[0]<=4)s-=(doy-(ML.slice(0,c.win[0]-1).reduce(function(a,b){return a+b;},0)+1))*0.08;
  return s;
 }
+function penaltyParts(c,doy,mulch){
+ const i=doy-1, mean=clim.mean[i]+(mulch?1.2:0), diff=mean-c.t;
+ const temp=diff>=0?Math.abs(diff)*3:Math.abs(diff)*8;
+ const fp=coldProp(c.ft,i+c.em,14), mn=avg("min",i+c.em,14);
+ const frost=fp*(c.ft>=0?60:25)+Math.max(0,c.ft-mn)*5;
+ let soil=0;
+ if(clim.soil0){
+  const sd0=(avg("soil0",i,7)+(mulch?1.2:0))-(c.t+1);
+  soil+=sd0>=0?Math.abs(sd0)*1.2:Math.abs(sd0)*3;
+  const sd7=(avg("soil7",i,7)+(mulch?0.6:0))-(c.t+0.5);
+  soil+=sd7>=0?Math.abs(sd7)*0.6:Math.abs(sd7)*1.5;
+ }
+ if(clim.moist0){
+  const mo=avg("moist0",i,7);
+  soil+=Math.max(0,0.15-mo)*80+Math.max(0,mo-0.42)*60*(c.rhw>=1?1.5:1);
+ }
+ const h=i+c.days, hm=avg("mean",h,7), hx=avg("max",h,7), hr=avg("rain",h,7)*7;
+ const harvest=Math.max(0,hm-c.hmax)*4+Math.max(0,c.hmin-hm)*4+Math.max(0,hx-c.heat)*3+Math.max(0,hr-35)*0.12*c.rhw;
+ let rain=Math.max(0,avg("rain",i,7)*7-35)*0.12;
+ if(clim.hum)rain+=Math.max(0,clim.hum[i]-c.hum)*0.4;
+ if(clim.wind)rain+=Math.max(0,clim.wind[i]-4)*1.5;
+ const total=temp+frost+soil+harvest+rain;
+ const pct=function(v){return total>0?Math.round(v/total*100):0;};
+ return {temp:pct(temp),frost:pct(frost),soil:pct(soil),harvest:pct(harvest),rain:pct(rain)};
+}
 function bestDate(c,mulch){
  const start=ML.slice(0,c.win[0]-1).reduce(function(a,b){return a+b;},0)+1;
  const end=ML.slice(0,c.win[1]).reduce(function(a,b){return a+b;},0);
@@ -741,9 +766,9 @@ function calc(){
   "<div class='resultCrop'>"+esc(name)+"</div>"+
   seasonLines(c,ex,seasonChoice,b).map(function(s){return "<div class='resultMain'>"+esc(s)+"</div>";}).join("")+
   (ok?"<div class='resultLine'>目安の幅："+fmt(b.lo)+"〜"+fmt(b.hi)+actLabel+"</div>"+
-  "<div class='resultLine'>黒マルチを使うと："+fmt(withM.doy)+"ごろ"+actLabel+"</div>"+
-  "<div class='resultLine'>使わないと："+fmt(without.doy)+"ごろ"+actLabel+"</div>"+
-  "<div class='resultLine'>収穫予定日：約"+c.days+"日後、"+fmt(hdoy)+"ごろ</div>"
+  "<div class='resultLine'>黒マルチ使う："+fmt(withM.doy)+"頃"+actLabel+"</div>"+
+  "<div class='resultLine'>黒マルチ使わない："+fmt(without.doy)+"頃"+actLabel+"</div>"+
+  "<div class='resultLine'>収穫予定日：約"+c.days+"日後、"+fmt(hdoy)+"頃</div>"
   :"");
  document.getElementById("allCrops").innerHTML="";
  document.getElementById("allCropsBtn").addEventListener("click",showAllCrops);
@@ -785,14 +810,15 @@ function calc(){
   "<p class='summaryNote'>"+esc(detailLine)+"</p>";
  const src=usingFallback?"<br>（目安データ）":"<br>（情報源 Open-Meteo）";
  const soilSrc=usingFallback?"<br>（目安データ）":(radSource.indexOf("ひまわり")>=0?"<br>（情報源 Open-Meteo、日射量はひまわり衛星（気象庁・JAXA））":"<br>（情報源 Open-Meteo）");
+ const pen=penaltyParts(c,b.doy,mulch);
  const rows=[
  // 表は最適日への影響が大きい順（植える頃の気温→霜・寒さ→地温等→収穫時までの気温→雨量等→標高・建物の補正→黒マルチの前提）
-  ["植える頃の気温"+src,name+"の"+seasonChoice+"植え（"+tempAct+"）の適温は平均約"+c.t+"℃です。"+tempWhen+"（"+(usingFallback?"目安":"過去5年平均")+"）は平均"+r1(clim.mean[i]+mulchAdj)+"℃"+(mulch?"（黒マルチ補正後）":"")+"、最低"+r1(clim.min[i])+"℃です。"+seedNote],
-  ["芽が出た後の霜・寒さ"+src,frostText],
-  ["地温・土の水分・日射量"+soilSrc,(clim.soil0&&clim.moist0&&clim.rad)?soilWhen+"<br>・地温"+(mulch?"（黒マルチ補正後）":"")+"：深さ0〜7cm 約"+r1(avg("soil0",i,7)+mulchAdj)+"℃、7〜28cm 約"+r1(avg("soil7",i,7)+mulchAdj7)+"℃（目安 約"+(c.t+1)+"℃）<br>・土の水分：約"+Math.round(avg("moist0",i,7)*100)+"％<br>・"+radSource+"：1日平均 約"+r1(avg("rad",i,7))+"MJ/m²（太陽の熱の量。多いほど土が温まります）":"地温・土の水分・日射量のデータが取れなかったため、計算に入れていません。"],
-  ok?["種まき・植え付け最適日から収穫時までの気温"+src,"・植えてから収穫まで：平均約"+r1(avg("mean",i,c.days+1))+"℃、最高気温の平均約"+r1(avg("max",i,c.days+1))+"℃<br>・収穫時期：平均約"+r1(avg("mean",h,7))+"℃、最高約"+r1(avg("max",h,7))+"℃<br>・収穫に適した平均："+c.hmin+"〜"+c.hmax+"℃（最高の上限 "+c.heat+"℃）<br>暑すぎると枯れたり収穫量が減るため、避けて計算しています。"]
-   :["収穫時期の気温"+src,"・収穫時期：平均約"+r1(avg("mean",h,7))+"℃、最高約"+r1(avg("max",h,7))+"℃<br>・適した平均："+c.hmin+"〜"+c.hmax+"℃（最高の上限 "+c.heat+"℃）"],
-  ["雨量・湿度・風速・日照時間"+src,rainText],
+  ["植える頃の気温（影響 約"+pen.temp+"％）"+src,name+"の"+seasonChoice+"植え（"+tempAct+"）の適温は平均約"+c.t+"℃です。"+tempWhen+"（"+(usingFallback?"目安":"過去5年平均")+"）は平均"+r1(clim.mean[i]+mulchAdj)+"℃"+(mulch?"（黒マルチ補正後）":"")+"、最低"+r1(clim.min[i])+"℃です。"+seedNote],
+  ["芽が出た後の霜・寒さ（影響 約"+pen.frost+"％）"+src,frostText],
+  ["地温・土の水分・日射量（影響 約"+pen.soil+"％）"+soilSrc,(clim.soil0&&clim.moist0&&clim.rad)?soilWhen+"<br>・地温"+(mulch?"（黒マルチ補正後）":"")+"：深さ0〜7cm 約"+r1(avg("soil0",i,7)+mulchAdj)+"℃、7〜28cm 約"+r1(avg("soil7",i,7)+mulchAdj7)+"℃（目安 約"+(c.t+1)+"℃）<br>・土の水分：約"+Math.round(avg("moist0",i,7)*100)+"％<br>・"+radSource+"：1日平均 約"+r1(avg("rad",i,7))+"MJ/m²（太陽の熱の量。多いほど土が温まります）":"地温・土の水分・日射量のデータが取れなかったため、計算に入れていません。"],
+  ok?["種まき・植え付け最適日から収穫時までの気温（影響 約"+pen.harvest+"％）"+src,"・植えてから収穫まで：平均約"+r1(avg("mean",i,c.days+1))+"℃、最高気温の平均約"+r1(avg("max",i,c.days+1))+"℃<br>・収穫時期：平均約"+r1(avg("mean",h,7))+"℃、最高約"+r1(avg("max",h,7))+"℃<br>・収穫に適した平均："+c.hmin+"〜"+c.hmax+"℃（最高の上限 "+c.heat+"℃）<br>暑すぎると枯れたり収穫量が減るため、避けて計算しています。"]
+   :["収穫時期の気温（影響 約"+pen.harvest+"％）"+src,"・収穫時期：平均約"+r1(avg("mean",h,7))+"℃、最高約"+r1(avg("max",h,7))+"℃<br>・適した平均："+c.hmin+"〜"+c.hmax+"℃（最高の上限 "+c.heat+"℃）"],
+  ["雨量・湿度・風速・日照時間（影響 約"+pen.rain+"％）"+src,rainText],
   ["標高<br>（情報源 Open-Meteo）",elevAdjText()+gridInfo],
   [buildingTableLabel(),buildingTableText()],
   ["黒マルチの有無<br>（計算の前提）",ok?"黒マルチを使うと土が約1.2℃暖かくなるため、最適日が変わります。":"黒マルチで土が約1.2℃暖かくなる前提で計算していますが、難しい地域のため最適日は出していません。"]
