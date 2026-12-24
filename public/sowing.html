@@ -751,7 +751,7 @@ function renderAllCrops(box,btn,mulch,sort){
   "<div class='allCropsTitle'>全野菜の最適日（"+Object.keys(CROPS).length+"種類）</div>"+
   "<p class='note' style='margin:0 0 6px'>"+esc(placeName||"選んだ場所")+"・"+seasonChoice+"植え・黒マルチを"+(mulch?"使う":"使わない")+"条件です。選んだ季節がない野菜は、ある季節で表示しています。</p>"+
   "<button type='button' class='sortBtn"+(sort==="name"?" on":"")+"' id='sortNameBtn'>名前順</button>"+
-  "<button type='button' class='sortBtn"+(sort==="date"?" on":"")+"' id='sortDateBtn'>植え付け日順</button>"+
+  "<button type='button' class='sortBtn"+(sort==="date"?" on":"")+"' id='sortDateBtn'>作付け日順</button>"+
   data.map(function(x){return x.html;}).join("");
  document.getElementById("sortNameBtn").addEventListener("click",function(){renderAllCrops(box,btn,mulch,"name");});
  document.getElementById("sortDateBtn").addEventListener("click",function(){renderAllCrops(box,btn,mulch,"date");});
