@@ -41,6 +41,8 @@ select{width:calc(100% - 1em);margin:8px 0 8px 1em;box-sizing:border-box}
 .detailBtn{font-size:20px;font-weight:bold;padding:10px 22px;margin:10px 0;background:#2e6b2e;border:2px solid #2e6b2e;color:#fff;cursor:pointer;border-radius:999px}
 #allCrops:empty{display:none}
 #allCrops{background:#fff7e0;border:2px solid #f0d48a;border-radius:12px;padding:10px 14px;margin:10px 0}
+.sortBtn{font-size:18px;font-weight:bold;padding:8px 16px;margin:6px 6px 6px 0;background:#fff;border:2px solid #2e6b2e;color:#2e6b2e;cursor:pointer;border-radius:999px}
+.sortBtn.on{background:#2e6b2e;color:#fff}
 .allCropsTitle{font-size:24px;font-weight:bold;color:#2e6b2e;margin:18px 0 4px}
 .allCrop{border-top:1px solid #cfe0c8;padding:8px 0}
 .allCropName{font-size:22px;font-weight:bold;color:#2e6b2e}
@@ -729,21 +731,31 @@ function showAllCrops(){
  }
  if(!clim||placeLoading)return;
  const mulch=mulchChoice==="yes";
- const items=Object.keys(CROPS).map(function(name){
+ renderAllCrops(box,btn,mulch,"name");
+ box.scrollIntoView({behavior:"smooth",block:"start"});
+}
+let allCropsSort="name";
+function renderAllCrops(box,btn,mulch,sort){
+ allCropsSort=sort;
+ const data=Object.keys(CROPS).map(function(name){
   const baseC=CROPS[name],ex=EXTRA[name];
   const seasons=ex.alt?[ex.season,ex.alt.season]:[ex.season];
   const label=seasons.indexOf(seasonChoice)>=0?seasonChoice:ex.season; // 選んだ季節がない野菜は、ある季節で出す
   const c=(ex.alt&&label===ex.alt.season)?Object.assign({},baseC,ex.alt):baseC;
   const b=bestDate(c,mulch);
   const lines=seasonLines(c,ex,label,b).map(function(s){return "<div class='allCropLine'>"+esc(s)+"</div>";}).join("");
-  return "<div class='allCrop'><div class='allCropName'>"+esc(name)+"</div>"+lines+"</div>";
+  return {name:name,doy:viable(c,b)?b.doy:999,html:"<div class='allCrop'><div class='allCropName'>"+esc(name)+"</div>"+lines+"</div>"};
  });
+ if(sort==="date")data.sort(function(a,b){return a.doy-b.doy;});
  box.innerHTML=
   "<div class='allCropsTitle'>全野菜の最適日（"+Object.keys(CROPS).length+"種類）</div>"+
   "<p class='note' style='margin:0 0 6px'>"+esc(placeName||"選んだ場所")+"・"+seasonChoice+"植え・黒マルチを"+(mulch?"使う":"使わない")+"条件です。選んだ季節がない野菜は、ある季節で表示しています。</p>"+
-  items.join("");
+  "<button type='button' class='sortBtn"+(sort==="name"?" on":"")+"' id='sortNameBtn'>名前順</button>"+
+  "<button type='button' class='sortBtn"+(sort==="date"?" on":"")+"' id='sortDateBtn'>植え付け日順</button>"+
+  data.map(function(x){return x.html;}).join("");
+ document.getElementById("sortNameBtn").addEventListener("click",function(){renderAllCrops(box,btn,mulch,"name");});
+ document.getElementById("sortDateBtn").addEventListener("click",function(){renderAllCrops(box,btn,mulch,"date");});
  if(btn){btn.textContent="全野菜の最適日を閉じる";btn.setAttribute("aria-expanded","true");}
- box.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function calc(){
  if(!clim||placeLoading)return false; // 新しい場所を調べている間は、前の場所の結果を出さない
