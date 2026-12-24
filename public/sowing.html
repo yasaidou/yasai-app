@@ -75,10 +75,10 @@ th{background:#eef6e8}
 .warn{display:none;background:#fff3cd;border:2px solid #e0a800;color:#664d03;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:18px;font-weight:bold;line-height:1.6}
 </style></head><body><main>
 <p><a href="index.html">← トップへもどる</a></p>
-<h1>🌱 野菜のタネまき時期診断</h1>
+<h1>🌱 あなたの畑の種まき日</h1>
 <p style="margin-bottom:0">選択した場所の過去5年の気温・霜、地温・土の水分、ひまわり衛星の日射量、収穫時期の気温、雨量・湿度・風速・日照時間、標高、建物の多さから適切な種まき・植え付けの最適日を計算します。</p>
 <p class="note" style="font-size:14px;margin-top:0">※当サイトを利用して算出した最適日はあくまでも目安であり、実際の栽培の成功を保証するものではありません。</p>
-<div class="control"><label>・場所をプルダウンで選ぶ<br><span style="font-size:18px">（地図のタップで、より細かく選択できます）</span></label>
+<div class="control"><label style="line-height:1.25">・場所をプルダウンで選ぶ<br><span style="font-size:18px">（地図のタップで、より細かく選択できます）</span></label>
 <div class="placePick">
 <div><label for="sowingPref">都道府県</label><select id="sowingPref"><option value="">都道府県を選ぶ</option></select></div>
 <div><label for="sowingCity">市区町村</label><select id="sowingCity"><option value="">市区町村を選ぶ</option></select></div>
@@ -774,7 +774,7 @@ function calc(){
   ?fmt(b.doy)+"が一番条件が良かったため、最適日としました。"
   :"条件に合う日がなかったため、この季節は難しい地域です。以下は一番条件の良かった頃の値です。";
  const summaryClosing=ok
-  ?seasonNote+(b.lo===b.hi?"目安は"+fmt(b.lo)+"ごろです。":"目安は"+fmt(b.lo)+"〜"+fmt(b.hi)+"で、中心の"+fmt(b.doy)+"ごろを最適日としました。")
+  ?seasonNote
   :seasonNote+"そのため、この季節の最適日は出していません。";
  const detailLine="詳細は下表のとおりです(重要度順)。";
  document.getElementById("cropSummary").innerHTML=
@@ -948,7 +948,7 @@ async function runPlace(token,signal){
  await Promise.all([elevP,nameP]);
  if(token!==placeToken)return;
  updateWarnings();
- document.getElementById("place").innerHTML="<span class='note'>緯度 "+lat.toFixed(4)+" / 経度 "+lon.toFixed(4)+"</span>";
+ document.getElementById("place").innerHTML="";
  loadClimate(token,signal);
 }
 function setPlace(la,lo){
@@ -967,7 +967,7 @@ function setPlace(la,lo){
  clim=null;climRaw=null;placeName="";gridInfo="";radSource="日射量";
  if(marker)marker.setLatLng([lat,lon]);else marker=L.marker([lat,lon]).addTo(map);
  if(areaCircle){areaCircle.setLatLng([lat,lon]);areaCircle.setRadius(100);}else areaCircle=L.circle([lat,lon],{radius:100,color:"#2e6b2e",weight:2,fillOpacity:0.08}).addTo(map); // 建物を数える半径100mの範囲
- document.getElementById("place").innerHTML="<span class='note'>緯度 "+lat.toFixed(4)+" / 経度 "+lon.toFixed(4)+"</span>";
+ document.getElementById("place").innerHTML="";
  setBuildingStateForChoice();
  updateBuildingInfo();
  clearResultDisplay(); // 前の場所の結果は出さない。計算はボタンを押してから
