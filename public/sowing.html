@@ -35,6 +35,7 @@ select{width:calc(100% - 1em);margin:8px 0 8px 1em;box-sizing:border-box}
 .resultLine{font-size:22px;line-height:1.6;margin-top:2px}
 .allCropsBtn{font-size:18px;font-weight:bold;padding:8px 14px;margin:6px 0 2px;background:#fff;border:2px solid #2e6b2e;color:#2e6b2e;cursor:pointer;border-radius:999px;vertical-align:middle}
 .allCropsBtn:active{background:#eef6e8}
+.detailBtn{font-size:20px;font-weight:bold;padding:10px 22px;margin:10px 0;background:#2e6b2e;border:2px solid #2e6b2e;color:#fff;cursor:pointer;border-radius:999px}
 #allCrops:empty{display:none}
 .allCropsTitle{font-size:24px;font-weight:bold;color:#2e6b2e;margin:18px 0 4px}
 .allCrop{border-top:1px solid #cfe0c8;padding:8px 0}
@@ -837,7 +838,11 @@ function calc(){
   ["標高（重要度 約3％）<br>（情報源 Open-Meteo）",elevAdjText()+gridInfo],
   [buildingTableLabel().replace("<br>","（重要度 約2％）<br>"),buildingTableText()]
  ];
- document.getElementById("cropData").innerHTML="<p class='summaryNote'>重要度は、最適日を決める時に各項目をどれくらい重く見ているかの目安です。場所や野菜によって実際の影響は変わります。</p><table>"+rows.map(function(r){return "<tr><th>"+r[0]+"</th></tr><tr><td>"+r[1]+"</td></tr>";}).join("")+"</table>";
+ document.getElementById("cropData").innerHTML="<button type='button' id='detailBtn' class='detailBtn' aria-expanded='false'>詳細を見る</button><div id='detailTable' hidden><p class='summaryNote'>重要度は、最適日を決める時に各項目をどれくらい重く見ているかの目安です。場所や野菜によって実際の影響は変わります。</p><table>"+rows.map(function(r){return "<tr><th>"+r[0]+"</th></tr><tr><td>"+r[1]+"</td></tr>";}).join("")+"</table></div>";
+ document.getElementById("detailBtn").addEventListener("click",function(){
+  const box=document.getElementById("detailTable"),open=box.hidden;
+  box.hidden=!open;this.textContent=open?"詳細を閉じる":"詳細を見る";this.setAttribute("aria-expanded",open?"true":"false");
+ });
  hasCalculated=true;calcDirty=false;updateCalcButton();updateWarnings();finishCalculationIfDone();
  return true;
 }
