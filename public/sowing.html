@@ -63,8 +63,8 @@ th{background:#eef6e8}
 .mulchBtn.selected{background:#2e6b2e;border-color:#2e6b2e;color:#fff;font-weight:bold}
 .helpBtn{box-sizing:border-box;min-height:44px;font-size:18px;padding:6px 16px;border-radius:999px;border:2px solid #7aa66a;background:#fff;color:#2e6b2e;cursor:pointer;vertical-align:middle}
 @media (max-width:480px){main{padding:12px}.buildingBtn{flex:1 1 42%}.seasonBtn,.mulchBtn{padding:6px 12px}}
-.calcBtn{display:block;width:100%;min-height:60px;margin:14px 0 6px;font-size:24px;font-weight:bold;padding:12px;background:#2e6b2e;border:2px solid #2e6b2e;color:#fff;cursor:pointer;border-radius:12px}
-.calcBtn:active{background:#245724}
+.calcBtn{display:block;width:100%;min-height:64px;margin:14px 0 6px;font-size:26px;font-weight:bold;padding:12px;background:#e65100;border:3px solid #bf360c;color:#fff;cursor:pointer;border-radius:12px;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.calcBtn:active{background:#bf360c}
 .placePick{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 8px 1em}
 .placePick>div{flex:1 1 200px;min-width:0}
 .placePick label{display:block;font-size:18px;margin:0 0 4px}
@@ -96,10 +96,11 @@ th{background:#eef6e8}
 <div class="control"><label style="display:inline">・周りの建物の多さ</label> <button type="button" id="buildingHelpBtn" class="helpBtn" aria-expanded="false" aria-controls="buildingHelp">説明</button>
 <div id="buildingHelp" hidden style="font-size:16px;color:#444;background:#eef6e8;border-radius:10px;padding:10px 14px;margin:8px 0;line-height:1.7">
 🏘️ 建物が多いと夜も冷えにくいので、気温を少し補正します。自動で調べられない時は、手で選んでください。<br>
-少ない：田んぼ・山・畑が多い<br>
-ふつう：住宅がまばら<br>
-多い：住宅地<br>
-とても多い：マンション・ビルが多い街中<br>
+少ない：田んぼ・山・畑が多い（補正なし）<br>
+ふつう：住宅がまばら（平均+0.3℃、最低+0.6℃）<br>
+多い：住宅地（平均+0.7℃、最低+1.2℃）<br>
+とても多い：マンション・ビルが多い街中（平均+1.2℃、最低+2℃）<br>
+補正は目安です。周りに合わせてボタンで変えられます。<br>
 自動で調べる：半径100mの建物数で判定（50棟未満＝少ない、100棟未満＝ふつう、150棟未満＝多い、それ以上＝とても多い）。地図の緑の円がその範囲です
 </div>
 <div class="buildingBtns" id="buildingBtns">
@@ -109,7 +110,7 @@ th{background:#eef6e8}
 <button type="button" class="buildingBtn" data-value="2" aria-pressed="false">多い</button>
 <button type="button" class="buildingBtn" data-value="3" aria-pressed="false">とても多い</button>
 </div></div>
-<p class="note" id="buildingInfo">「ふつう」で計算しています。周りに合わせて上のボタンで変えられます。</p>
+<p class="note" id="buildingInfo"></p>
 <button type="button" id="calcBtn" class="calcBtn">最適日を計算する</button>
 <p class="note">条件を変更した時は、もう一度押してください。</p>
 <div class="card"><p id="dataWarning" class="warn" role="alert"></p><div id="result">計算結果はここに表示されます。</div><p id="weatherAdvice" style="font-size:20px;white-space:pre-line"></p><p id="basis"></p><div id="allCrops"></div>
@@ -319,7 +320,7 @@ function buildingText(){
  if(building.status==="pending")return "自動で調べる設定です。計算ボタンを押すと調べます。";
  if(building.status==="loading")return "自動で調べています…（最大1分くらい。終わるまでは「ふつう」で計算）";
  if(building.status==="fail")return "自動で調べられませんでした。上のボタンで手で選んでください。今は「ふつう」で計算しています。";
- if(building.source==="manual")return "「"+BLEVELS[building.level].name+"」を選んでいます。平均+"+building.adjMean+"℃、最低+"+building.adjMin+"℃で補正（目安）。周りに合わせて変えられます。";
+ if(building.source==="manual")return "";
  return buildingAutoText();
 }
 function buildingTableText(){
