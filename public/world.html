@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -7,6 +7,16 @@
 <link rel="apple-touch-icon" href="icon-512.png">
 <title>How Was This Year's Harvest? | Global Gardening Community</title>
 <meta name="description" content="Was your vegetable garden harvest a success or a failure? Explore and share home gardening harvest results from around the world on an interactive map. Free to use, no registration required.">
+<meta name="keywords" content="home gardening,vegetable harvest,good harvest,poor harvest,gardening calendar,sowing calendar,planting calendar,sowing time,planting time,vegetables,map">
+<link rel="canonical" href="https://yasai-harvest-app.onrender.com/world.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="How Was This Year's Harvest?">
+<meta property="og:title" content="How Was This Year's Harvest? | Global Gardening Community">
+<meta property="og:description" content="Was your vegetable garden harvest a success or a failure? Explore and share home gardening harvest results from around the world on an interactive map. Includes a sowing-day calculator you can use as a gardening calendar. Free, no registration required.">
+<meta property="og:url" content="https://yasai-harvest-app.onrender.com/world.html">
+<meta property="og:image" content="https://yasai-harvest-app.onrender.com/sowing-myu.jpg">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--bg:#f7f1e3;--card:#fffaf0;--ink:#3d2f1d;--muted:#7a6a55;--green:#6f9e57;--dark:#47703a;--orange:#e07b2a;--red:#c93a2e;--line:#e2d3b8}
@@ -69,214 +79,214 @@ button.secondary{background:#eee2c8;color:var(--ink)}.seasonpick{display:grid;gr
   <div id="whatsNew"></div>
   <div id="alerts"></div>
   <div class="hero" style="display:block">
-    <h1 style="margin:6px 0 10px;font-size:28px" id="heroTitle">今年の野菜はどうだった？</h1>
+    <h1 style="margin:6px 0 10px;font-size:28px" id="heroTitle">How did your vegetables do this year?</h1>
     <p style="margin:0 0 10px;font-size:19px;font-weight:700;color:#47703a">Your post enriches gardeners all over the world — that is the path to peace.</p>
     <button type="button" style="width:100%;margin:0" onclick="document.getElementById('areaSection').scrollIntoView({behavior:'smooth'})">See good and poor harvests on the map</button>
     <button type="button" style="width:100%;margin:10px 0 0" onclick="document.getElementById('postHarvest').scrollIntoView({behavior:'smooth'})">Post your good or poor harvest</button>
     <button type="button" style="width:100%;margin:10px 0 0" onclick="location.href='sowing-world.html'">Your Garden's Sowing Day</button>
     <div style="display:flex;gap:14px;align-items:center;margin-top:12px">
-      <img src="/hero.jpg" alt="畑で野菜を持つ親子">
-      <p style="margin:0" id="heroTag2">ご近所から世界まで豊作・不作の情報を見ることができます。あなたの投稿を世界中の菜園仲間が待っています。あなたも投稿の種を蒔きませんか？</p>
+      <img src="/hero.jpg" alt="Parent and child holding vegetables in a field">
+      <p style="margin:0" id="heroTag2">See good and poor harvests from your neighbourhood to the whole world. Gardeners around the world are waiting for your post. Why not sow the seed of a post, too?</p>
     </div>
   </div>
 
   <section class="card" id="areaSection" aria-labelledby="areaTitle">
-    <h2 id="areaTitle">ご近所の豊作・不作の情報<br><span style="font-size:17px">（下記のスライダーでエリアを選択可能）</span></h2>
+    <h2 id="areaTitle">Good and poor harvests in your neighbourhood<br><span style="font-size:17px">(Use the blue slider to choose the area)</span></h2>
     <div class="row" style="display:none">
-      <button type="button" id="worldJapanBtn">日本</button>
-      <button type="button" id="worldWorldBtn" class="secondary">世界</button>
+      <button type="button" id="worldJapanBtn">Japan</button>
+      <button type="button" id="worldWorldBtn" class="secondary">World</button>
     </div>
-    <p class="small" id="mapTapHintW">地図をクリック（タップ）して、あなたの地域を決めるか又は下記の「現在地を使う」をクリックしてください。</p>
+    <p class="small" id="mapTapHintW">Click (tap) the map to choose your area, or use the "Use my location" button below.</p>
     <div class="row">
-      <button type="button" id="geoBtn" class="secondary">現在地を使う</button>
-      <button type="button" id="resetPlaceBtn" class="secondary hidden">市町村から選ぶに戻す</button>
+      <button type="button" id="geoBtn" class="secondary">Use my location</button>
+      <button type="button" id="resetPlaceBtn" class="secondary hidden">Back to choosing by city</button>
     </div>
     <p class="small" id="customPlaceLabel" style="font-weight:700"></p>
     <div id="japanPicker">
-    <label style="margin-bottom:2px" id="yourAreaL">あなたの地域</label>
+    <label style="margin-bottom:2px" id="yourAreaL">Your area</label>
     <div class="row" style="align-items:end">
-      <div><label for="placePref" id="placePrefL" style="margin:0 0 4px;font-size:16px">都道府県</label><select id="placePref"></select></div>
-      <div><label for="placeCity" id="placeCityL" style="margin:0 0 4px;font-size:16px">市区町村</label><select id="placeCity"></select></div>
+      <div><label for="placePref" id="placePrefL" style="margin:0 0 4px;font-size:16px">Prefecture</label><select id="placePref"></select></div>
+      <div><label for="placeCity" id="placeCityL" style="margin:0 0 4px;font-size:16px">City / Town</label><select id="placeCity"></select></div>
     </div>
     <div id="wardRow" class="hidden">
-      <label for="placeWard" id="placeWardL">区（大きな市だけ）</label>
+      <label for="placeWard" id="placeWardL">Ward (big cities only)</label>
       <select id="placeWard"></select>
     </div>
     </div>
     <p id="radiusText" style="text-align:center;font-weight:700;font-size:19px;margin:2px 0 0;line-height:1.2"></p>
-    <input id="radius" type="range" min="0" max="12" step="1" value="4" aria-label="広さ" style="margin:0;padding:0;height:24px">
+    <input id="radius" type="range" min="0" max="12" step="1" value="4" aria-label="Range" style="margin:0;padding:0;height:24px">
     <label for="cropSelect2" id="comboL2">Choose a vegetable to see</label>
     <select id="cropSelect2"></select>
     <div class="seasonpick"><button type="button" class="secondary" data-disp-season="spring">Planted in spring</button><button type="button" class="secondary" data-disp-season="autumn">Planted in autumn</button></div><p class="small dispSeasonNote" style="margin:4px 0 0">Spring / Autumn in your area.</p>
-    <div id="map" aria-label="選んだ地域の地図"></div>
+    <div id="map" aria-label="Map of the chosen area"></div>
     <div id="pinDetail" class="notice hidden" style="margin-top:10px;position:relative"></div>
     <p class="map-note">Map: © OpenStreetMap contributors</p>
-    <p class="small" id="mapLegend">作況マップ：選んだ野菜の報告がピンで表示されます。<span style="color:#4c9a3f">●</span>豊作 <span style="color:#c9a227">●</span>平年並 <span style="color:#d84f35">●</span>不作<br>（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）</p>
+    <p class="small" id="mapLegend">Reports for the chosen vegetable appear as pins.<br><span style="color:#4c9a3f">●</span>Good <span style="color:#c9a227">●</span>Normal <span style="color:#d84f35">●</span>Poor (Pin positions show the approximate area of the chosen region, not the actual place.)<br>Pin numbers and the dotted line show the order of posting. Tap a pin to see "thank you" in that country's language.</p>
     <p class="map-note hidden" id="mapNote"></p>
     <div id="emptyNotice" class="notice hidden">
-      <strong id="emptyTitle">この地域は、まだ情報が少ないです</strong><br>
-      <span id="emptyBody">あなたの畑はどうでしたか？ ボタンを押すだけで投稿できます。登録はいりません。あなたの1件が、近所の人の目安になります。</span>
-      <button type="button" id="gotoPost" style="margin-top:10px">自分の野菜のできばえを投稿する</button>
+      <strong id="emptyTitle">This area still has little information</strong><br>
+      <span id="emptyBody">How was your field? You can post with just a tap. No sign-up needed. Your one post helps your neighbours.</span>
+      <button type="button" id="gotoPost" style="margin-top:10px">Post how my vegetables did</button>
     </div>
     <div id="seasonSummary"></div>
     <div id="recentReports"></div>
   </section>
 
   <div id="diagPage" class="hidden">
-  <button type="button" class="secondary" id="backHome2">トップへもどる</button>
+  <button type="button" class="secondary" id="backHome2">Back to top</button>
   <section class="card">
-    <h2 id="diagTitle">天気と育て方の診断</h2>
-    <p class="small" id="diagIntro">その時期の天気と、あなたの育て方と、近所の様子を比べて調べます。分かることだけで大丈夫です。</p>
-    <label for="diagCrop" id="diagCropL">何を作りましたか？</label>
+    <h2 id="diagTitle">Weather &amp; Care Diagnosis</h2>
+    <p class="small" id="diagIntro">We compare the weather in that period, how you grew it, and how your neighbours did. Answer only what you know.</p>
+    <label for="diagCrop" id="diagCropL">What did you grow?</label>
     <select id="diagCrop"></select>
     <div class="row">
-      <div><label for="diagPlantMonth" id="diagPlantL">何月に植えましたか？</label><select id="diagPlantMonth"></select></div>
-      <div><label for="diagHarvestMonth" id="diagHarvL">何月に収穫しましたか？</label><select id="diagHarvestMonth"></select></div>
+      <div><label for="diagPlantMonth" id="diagPlantL">When did you plant it?</label><select id="diagPlantMonth"></select></div>
+      <div><label for="diagHarvestMonth" id="diagHarvL">When did you harvest it?</label><select id="diagHarvestMonth"></select></div>
     </div>
-    <label id="diagResL">できばえはどうでしたか？</label>
+    <label id="diagResL">How was the harvest?</label>
     <div class="chips" id="diagResultChips">
-      <button type="button" data-v="great">よく取れた</button>
-      <button type="button" data-v="ok">ふつう</button>
-      <button type="button" data-v="few">少し少なかった</button>
-      <button type="button" data-v="poor">とても少なかった</button>
+      <button type="button" data-v="great">Great harvest</button>
+      <button type="button" data-v="ok">Normal</button>
+      <button type="button" data-v="few">A bit less</button>
+      <button type="button" data-v="poor">Much less</button>
     </div>
-    <label id="diagSeedL">種や苗はどうしましたか？</label>
+    <label id="diagSeedL">Where did the seeds or seedlings come from?</label>
     <div class="chips" id="diagSeedChips">
-      <button type="button" data-v="bought">買った</button>
-      <button type="button" data-v="own">去年残した自家もの</button>
-      <button type="button" data-v="given">もらった</button>
+      <button type="button" data-v="bought">Bought</button>
+      <button type="button" data-v="own">Saved from last year</button>
+      <button type="button" data-v="given">Given by someone</button>
     </div>
-    <label id="diagFertL">肥料は何をあげましたか？（いくつでも選べます）</label>
+    <label id="diagFertL">What fertilizer did you use? (choose any)</label>
     <div class="chips" id="diagFertChips">
-      <button type="button" data-v="chem">化成肥料</button>
-      <button type="button" data-v="org">堆肥などの有機</button>
-      <button type="button" data-v="no">あげていない</button>
+      <button type="button" data-v="chem">Chemical fertilizer</button>
+      <button type="button" data-v="org">Compost / organic</button>
+      <button type="button" data-v="no">None</button>
     </div>
-    <label id="diagDrainL">畑の水はけはどうですか？</label>
+    <label id="diagDrainL">How is the drainage of your field?</label>
     <div class="chips" id="diagDrainChips">
-      <button type="button" data-v="good">よい</button>
-      <button type="button" data-v="mid">ふつう</button>
-      <button type="button" data-v="bad">悪い・水がたまる</button>
+      <button type="button" data-v="good">Good</button>
+      <button type="button" data-v="mid">Normal</button>
+      <button type="button" data-v="bad">Bad / water pools</button>
     </div>
-    <label id="diagRotL">同じ場所で、同じ野菜（仲間）は何年続けて作っていますか？</label>
+    <label id="diagRotL">How many years in a row in the same place (same family of vegetable)?</label>
     <div class="chips" id="diagRotChips">
-      <button type="button" data-v="first">初めて</button>
-      <button type="button" data-v="second">2年目</button>
-      <button type="button" data-v="third">3年以上</button>
+      <button type="button" data-v="first">First year</button>
+      <button type="button" data-v="second">2nd year</button>
+      <button type="button" data-v="third">3 years or more</button>
     </div>
-    <label id="diagSymL">葉や実で、気になったことはありましたか？（いくつでも選べます）</label>
+    <label id="diagSymL">Did you notice anything on the leaves or fruit? (choose any)</label>
     <div class="chips" id="diagSymChips">
-      <button type="button" data-v="yellow">葉が黄色くなった</button>
-      <button type="button" data-v="spot">斑点・枯れが出た</button>
-      <button type="button" data-v="bug">虫に食われた</button>
-      <button type="button" data-v="none">特にない</button>
+      <button type="button" data-v="yellow">Leaves turned yellow</button>
+      <button type="button" data-v="spot">Spots / withering</button>
+      <button type="button" data-v="bug">Eaten by bugs</button>
+      <button type="button" data-v="none">Nothing in particular</button>
     </div>
-    <button type="button" id="diagnoseBtn">診断する</button>
+    <button type="button" id="diagnoseBtn">Diagnose</button>
     <div id="diagnosisResult"></div>
   </section>
   <p style="text-align:center;margin:2px 0 14px"><button type="button" class="secondary openAboutBtn" style="font-size:15px;padding:8px 18px">About this site</button></p>
   </div>
 
   <section class="card" id="postHarvest">
-    <h2 id="postFormTitle">あなたの野菜はどうだった？</h2>
-    <p id="postFormIntro">作った野菜は、<strong>全部まとめて</strong>選べます。作っていない野菜は、そのままで大丈夫です。</p>
-    <p><strong id="postYearL">植えた年</strong></p>
+    <h2 id="postFormTitle">How did your vegetables do?</h2>
+    <p id="postFormIntro">You can choose <strong>all the vegetables you grew, together</strong>. Leave the ones you did not grow as they are.</p>
+    <p><strong id="postYearL">Year planted</strong></p>
     <div class="row">
       <button type="button" id="yearPrevBtn"></button>
       <button type="button" id="yearNowBtn"></button>
     </div>
-    <p style="margin-top:14px"><strong id="postSeasonL">植えた時期</strong></p>
+    <p style="margin-top:14px"><strong id="postSeasonL">Season planted</strong></p>
     <div class="row">
-      <button type="button" id="springBtn">春に植えた</button>
-      <button type="button" id="autumnBtn" class="secondary">秋に植えた</button>
+      <button type="button" id="springBtn">Planted in spring</button>
+      <button type="button" id="autumnBtn" class="secondary">Planted in autumn</button>
     </div>
-    <p style="margin-top:14px" id="postRegionLine">投稿される地域：<strong id="postRegion"></strong></p>
-    <p class="small" id="postRegionNote">地域は上の「ご近所の豊作・不作の情報」で、都道府県と市区町村を選べます。</p>
-    <label><span id="harvestNickL">ニックネーム（任意）</span><input id="harvestNick" maxlength="10" placeholder="例：座間こまめ"></label>
-    <p><strong id="cropPickL">野菜ごとに、できばえを選んでください</strong></p>
+    <p style="margin-top:14px" id="postRegionLine">Area for your post: <strong id="postRegion"></strong></p>
+    <p class="small" id="postRegionNote">Choose your area in "Good and poor harvests in your neighbourhood" above, or tap the map.</p>
+    <label><span id="harvestNickL">Nickname (optional)</span><input id="harvestNick" maxlength="10" placeholder="e.g. Zama gardener"></label>
+    <p><strong id="cropPickL">For each vegetable, choose how it did</strong></p>
     <div id="cropList"></div>
-    <button type="button" id="bulkBtn">野菜を選んでください</button>
+    <button type="button" id="bulkBtn">Choose your vegetables</button>
     <button type="button" id="deleteAllBtn" class="secondary hidden" style="width:100%;margin-top:10px">Remove all my earlier posts</button>
     <p id="harvestMessage" role="status"></p>
-    <p class="small" id="formNote">投稿されるのは地域と結果だけです。住所や本名は出ません。ニックネームを書くと、地図のピンに表示されます。同じボタンをもう一度押すと、取り消せます。同じ野菜・同じ季節の投稿は、この端末からは1件だけです。あとから投稿し直すと、前の投稿が新しい内容に変わります。選ばなかった野菜は、前の投稿が消えます。</p>
+    <p class="small" id="formNote">What is posted is your chosen area, your vegetable results, and an optional nickname. Your address and real name are never made public. If you write a nickname, it appears on the map pin. Tap the same button again to cancel. One post per vegetable per season from this device. Posting again replaces the old post. Vegetables you do not choose lose their old post.</p>
   </section>
 
   <div id="boardPage" class="hidden">
-  <button type="button" class="secondary" id="backHome">トップへもどる</button>
+  <button type="button" class="secondary" id="backHome">Back to top</button>
   <section class="card" id="board">
-    <h2 id="boardTitle">畑のおしゃべり広場</h2>
+    <h2 id="boardTitle">Growers' Chat Board</h2>
     <p class="small" style="margin:2px 0 8px">*No commercial or promotional posts, please.</p>
     <p class="small" id="boardSummary"></p>
-    <p id="boardRegionLine">投稿に表示される地域：<strong id="boardRegion"></strong>。住所や本当の名前は出ません。</p>
-    <p class="small" id="boardTapHint">地図をクリック（タップ）すると、その場所があなたの地域になります。</p>
+    <p id="boardRegionLine">Area shown on your post: <strong id="boardRegion"></strong>. Your address and real name will not be shown.</p>
+    <p class="small" id="boardTapHint">Click (tap) the map to make that place your area.</p>
     <div class="row"><button type="button" id="boardGeoBtn" class="secondary">Use my location</button></div>
     <p class="small" id="boardCustomLabel" style="font-weight:700;margin:2px 0"></p>
     <p id="boardRadiusText" style="text-align:center;font-weight:700;font-size:19px;margin:4px 0 0"></p>
     <input id="boardRadius" type="range" min="0" max="12" step="1" value="4" aria-label="Range" style="margin:4px 0 0">
     <div id="boardMap" style="height:300px;border-radius:16px;border:2px solid var(--line);margin:10px 0"></div>
     <p class="small" style="margin:2px 0">Map: © OpenStreetMap contributors</p>
-    <p class="small" id="boardPinHint" style="margin:2px 0">ピンを押すとその投稿が見られます。コメントもできます。</p>
-    <p class="small" id="boardPinLegend" style="margin:2px 0"><span style="color:#3d7a33;font-weight:700">● 緑</span>＝ふつうの投稿<span style="color:#d84f35;font-weight:700">● 赤</span>＝動物目撃の投稿</p>
-    <p class="small" id="boardApproxNote" style="margin:2px 0">（ピンの位置は選択した地域のおよその場所を表しており、実際の場所とは異なります）</p>
-    <p class="small" id="boardNotice" style="background:#fdeceb;border:2px solid #d84f35;border-radius:12px;padding:10px">お願い：住所・電話番号・本当の名前など、人が分かることは書かないでください。ニックネームは、作った名前を使ってください。写真にも、住所や人が分かるものを写さないでください。</p>
-    <label for="nickname" id="nicknameLabel">ニックネーム（なくても大丈夫です）</label>
-    <input id="nickname" maxlength="10" autocomplete="nickname" placeholder="例：畑のたろう">
-    <label for="postBody" id="postBodyLabel">一言どうぞ（100文字まで）</label>
+    <p class="small" id="boardPinHint" style="margin:2px 0">Tap a pin to see the post. You can also comment.</p>
+    <p class="small" id="boardPinLegend" style="margin:2px 0"><span style="color:#3d7a33;font-weight:700">● Green</span> = normal post　<span style="color:#d84f35;font-weight:700">● Red</span> = animal sighting post</p>
+    <p class="small" id="boardApproxNote" style="margin:2px 0">(Pin positions show the approximate area of the chosen region, not the actual place.)</p>
+    <p class="small" id="boardNotice" style="background:#fdeceb;border:2px solid #d84f35;border-radius:12px;padding:10px">Please do not write anything that identifies you, such as your address, phone number, or real name. Use a made-up nickname. Please also make sure photos do not show your address or anything that identifies you.</p>
+    <label for="nickname" id="nicknameLabel">Nickname (optional)</label>
+    <input id="nickname" maxlength="10" autocomplete="nickname" placeholder="e.g. Garden Taro">
+    <label for="postBody" id="postBodyLabel">Say something (up to 100 characters)</label>
     <div class="bodybox">
-    <textarea id="postBody" rows="3" maxlength="100" placeholder="例：今日は大根を植えました／余った苗あります"></textarea>
+    <textarea id="postBody" rows="3" maxlength="100" placeholder="e.g. I planted daikon today / I have extra seedlings"></textarea>
     <div class="bodybox-foot">
-      <label for="postPhoto" id="photoLabel" class="filebtn">画像ファイルを選択</label>
-      <span id="photoName">選択されていません</span>
+      <label for="postPhoto" id="photoLabel" class="filebtn">Choose an image file</label>
+      <span id="photoName">No file chosen</span>
     </div>
     </div>
     <input id="postPhoto" type="file" accept="image/*" class="hidden">
-    <label id="animalQLabel">危険な動物を見たら、印を付けてください</label>
-    <p class="small" id="animalNote">印を付けた投稿は、目立つ表示になり、警戒バナーにも出ます。付けなくても大丈夫です。</p>
+    <label id="animalQLabel">If you saw a dangerous animal, mark it</label>
+    <p class="small" id="animalNote">Marked posts stand out and also appear in the alert banner. You do not have to mark.</p>
     <div class="chips" id="animalChips">
-      <button type="button" data-animal="" class="selected">印なし</button>
-      <button type="button" data-animal="bear">⚠ クマ</button>
-      <button type="button" data-animal="boar">⚠ イノシシ</button>
-      <button type="button" data-animal="other">その他</button>
+      <button type="button" data-animal="" class="selected">No mark</button>
+      <button type="button" data-animal="bear">⚠ Bear</button>
+      <button type="button" data-animal="boar">⚠ Boar</button>
+      <button type="button" data-animal="other">Other</button>
     </div>
     <div id="animalNameRow" class="hidden">
-      <label for="animalName" id="animalNameLabel">動物の名前（10文字まで）</label>
-      <input id="animalName" maxlength="10" placeholder="例：タヌキ">
+      <label for="animalName" id="animalNameLabel">Animal name (up to 10 characters)</label>
+      <input id="animalName" maxlength="10" placeholder="e.g. Tanuki">
     </div>
-    <button type="button" id="submitPost" style="margin-top:28px;margin-bottom:84px">つぶやきを投稿する</button>
+    <button type="button" id="submitPost" style="margin-top:28px;margin-bottom:84px">Post</button>
     <p id="boardMessage" role="status"></p>
-    <h3 id="postsTitle">近所のつぶやき（新しい順）</h3>
+    <h3 id="postsTitle">Posts (newest first)</h3>
     <div id="posts"></div>
   </section>
   <p style="text-align:center;margin:2px 0 14px"><button type="button" class="secondary openAboutBtn" style="font-size:15px;padding:8px 18px">About this site</button></p>
   </div>
 
-  <button type="button" id="openDiag" style="width:100%;margin:0 0 14px;text-align:left"><span style="font-size:22px" id="openDiagT">天気と育て方の診断</span><br><span style="font-weight:400;font-size:16px" id="openDiagSub">その時期の天気と、あなたの育て方を比べて調べます</span><br><span id="openDiagOpen">診断を開く →</span></button>
+  <button type="button" id="openDiag" style="width:100%;margin:0 0 14px;text-align:left"><span style="font-size:22px" id="openDiagT">Weather &amp; Care Diagnosis</span><br><span style="font-weight:400;font-size:16px" id="openDiagSub">Compare the weather of that season with how you grew it</span><br><span id="openDiagOpen">Open the diagnosis →</span></button>
 
-  <button type="button" id="openBoard" style="width:100%;margin:0 0 14px;background:#e8873a;text-align:left"><span style="font-size:22px" id="openBoardT">畑のおしゃべり広場</span><br><span style="font-weight:400;font-size:16px" id="openBoardSub">近所のつぶやきが見られます</span><br><span id="openBoardOpen">掲示板を開く →</span></button>
+  <button type="button" id="openBoard" style="width:100%;margin:0 0 14px;background:#e8873a;text-align:left"><span style="font-size:22px" id="openBoardT">Growers' Chat Board</span><br><span style="font-weight:400;font-size:16px" id="openBoardSub">See posts from neighbours nearby</span><br><span id="openBoardOpen">Open the board →</span></button>
 
-  <button type="button" id="openInvite" style="width:100%;margin:0 0 14px;text-align:left"><span style="font-size:22px" id="openInviteT">近所の人を誘う</span><br><span style="font-weight:400;font-size:16px" id="openInviteSub">使う人が増えるほど、近所の豊作・不作の状況がわかります</span><br><span id="openInviteOpen">誘うページを開く →</span></button>
+  <button type="button" id="openInvite" style="width:100%;margin:0 0 14px;text-align:left"><span style="font-size:22px" id="openInviteT">Invite your neighbours</span><br><span style="font-weight:400;font-size:16px" id="openInviteSub">The more people use it, the clearer the harvest picture nearby</span><br><span id="openInviteOpen">Open the invite page →</span></button>
 
-  <p id="openAboutWrap" style="text-align:center;margin:2px 0 14px"><button type="button" id="openAbout" class="secondary" style="font-size:15px;padding:8px 18px">このサイトについて</button></p>
+  <p id="openAboutWrap" style="text-align:center;margin:2px 0 14px"><button type="button" id="openAbout" class="secondary" style="font-size:15px;padding:8px 18px">About this site</button></p>
 
   <div id="invitePage" class="hidden">
-  <button type="button" class="secondary" id="backHome3">トップへもどる</button>
+  <button type="button" class="secondary" id="backHome3">Back to top</button>
   <section class="card">
-    <h2 id="invTitle">近所の人を誘う</h2>
-    <p class="small" id="invIntro">誘われた方は、登録不要でボタンを押すだけで簡単に使えます</p>
-    <p id="invBody">人が増えるほど、近所の豊作・不作の状況がわかります。家族や近所の人に声をかけてみてください。</p>
-    <p><strong id="invTextL">誘うときの文面</strong></p>
-    <p class="small" style="background:#fbf7ea;border:2px solid var(--line);border-radius:12px;padding:10px"><span id="inviteTextMain">菜園している方向けのウェブサイトのお知らせです。近所の野菜の豊作・不作と、クマなどの動物情報が分かります。登録はいりません。よかったら一緒に使いませんか。</span><br><span id="inviteUrl"></span></p>
-    <button type="button" id="copyLink">この文面をコピーする</button>
+    <h2 id="invTitle">Invite your neighbours</h2>
+    <p class="small" id="invIntro">People you invite can use it easily - no sign-up, just tap the buttons.</p>
+    <p id="invBody">The more people join, the clearer the picture of good and poor harvests nearby. Please tell your family and neighbours.</p>
+    <p><strong id="invTextL">Invitation message</strong></p>
+    <p class="small" style="background:#fbf7ea;border:2px solid var(--line);border-radius:12px;padding:10px"><span id="inviteTextMain">A website for home gardeners. See good and poor harvests nearby, and animal sightings such as bears. No sign-up needed. Would you like to use it together?</span><br><span id="inviteUrl"></span></p>
+    <button type="button" id="copyLink">Copy this message</button>
     <p id="copyMessage" role="status"></p>
-    <p style="margin-top:16px"><strong id="invQr">QRコード</strong></p>
-    <img src="/qr.png" alt="このサイトのQRコード" style="width:230px;max-width:75%;height:auto;display:block">
-    <p class="small" id="invQrCap">スマホで読み取ると、このサイトが開きます。印刷してチラシにも使えます。</p>
+    <p style="margin-top:16px"><strong id="invQr">QR code</strong></p>
+    <img src="/qr.png" alt="QR code for this site" style="width:230px;max-width:75%;height:auto;display:block">
+    <p class="small" id="invQrCap">Scan it with a phone to open this site. You can also print it for a flyer.</p>
   </section>
   <p style="text-align:center;margin:2px 0 14px"><button type="button" class="secondary openAboutBtn" style="font-size:15px;padding:8px 18px">About this site</button></p>
   </div>
   <section class="card hidden" id="aboutPage">
-    <h2 id="aboutTitle">このサイトについて</h2>
-    <div id="aboutBody"><p>運営：座間こまめ（神奈川県座間市で家庭菜園をしています）</p><p>2026年、じゃがいもの栽培に失敗しました。「天気のせい？育て方？ご近所はどうだったの？」と思ったのが、このサイトを作ったきっかけです。</p><p>会社ではなく、個人が趣味で運営しています。登録はいりません。投稿されるのは地域と結果だけで、住所や本名は出ません。ピンの位置も、地域のおおよその場所です。</p><p>ご近所から世界まで、豊作や不作の情報を分かち合うことで、心身のみならず収穫も豊かになり、世界が平和へと近づく一歩と信じています。</p><p>ご意見や投稿の削除のご相談は、畑のおしゃべり広場へどうぞ。</p></div>
+    <h2 id="aboutTitle">About this site</h2>
+    <div id="aboutBody"><p>Run by: Zama Komame, a home gardener in Zama City, Kanagawa, Japan.</p><p>In 2026, my potato crop failed. I wondered: was it the weather, or how I grew them? And how did the neighbours do? That is how this site began.</p><p>This is a personal hobby site, not a company. No registration is needed. Posts show only the area and the result — never your address or real name. Pin positions are approximate.</p><p>I believe that sharing good and poor harvests, from the neighbourhood to the whole world, enriches body, mind and harvest alike, and is one step toward a more peaceful world.</p><p>For comments or post-deletion requests, please use the Growers' Chat Board.</p></div>
   </section>
   <p id="visitCount" style="text-align:center;margin:10px 0 2px;font-size:11px;line-height:1.2"></p>
 </main>
