@@ -824,20 +824,19 @@ function calc(){
   "<p class='summaryNote'>"+esc(detailLine)+"</p>";
  const src=usingFallback?"<br>（目安データ）":"<br>（情報源 Open-Meteo）";
  const soilSrc=usingFallback?"<br>（目安データ）":(radSource.indexOf("ひまわり")>=0?"<br>（情報源 Open-Meteo、日射量はひまわり衛星（気象庁・JAXA））":"<br>（情報源 Open-Meteo）");
- const pen=penaltyParts(c,b.doy,mulch);
  const rows=[
  // 表は最適日への影響が大きい順（植える頃の気温→霜・寒さ→地温等→収穫時までの気温→雨量等→標高・建物の補正→黒マルチの前提）
-  ["植える頃の気温（影響 約"+pen.temp+"％）"+src,name+"の"+seasonChoice+"植え（"+tempAct+"）の適温は平均約"+c.t+"℃です。"+tempWhen+"（"+(usingFallback?"目安":"過去5年平均")+"）は平均"+r1(clim.mean[i]+mulchAdj)+"℃"+(mulch?"（黒マルチ補正後）":"")+"、最低"+r1(clim.min[i])+"℃です。"+seedNote],
-  ["芽が出た後の霜・寒さ（影響 約"+pen.frost+"％）"+src,frostText],
-  ["地温・土の水分・日射量（影響 約"+pen.soil+"％）"+soilSrc,(clim.soil0&&clim.moist0&&clim.rad)?soilWhen+"<br>・地温"+(mulch?"（黒マルチ補正後）":"")+"：深さ0〜7cm 約"+r1(avg("soil0",i,7)+mulchAdj)+"℃、7〜28cm 約"+r1(avg("soil7",i,7)+mulchAdj7)+"℃（目安 約"+(c.t+1)+"℃）<br>・土の水分：約"+Math.round(avg("moist0",i,7)*100)+"％<br>・"+radSource+"：1日平均 約"+r1(avg("rad",i,7))+"MJ/m²（太陽の熱の量。多いほど土が温まります）":"地温・土の水分・日射量のデータが取れなかったため、計算に入れていません。"],
-  ok?["種まき・植え付け最適日から収穫時までの気温（影響 約"+pen.harvest+"％）"+src,"・植えてから収穫まで：平均約"+r1(avg("mean",i,c.days+1))+"℃、最高気温の平均約"+r1(avg("max",i,c.days+1))+"℃<br>・収穫時期：平均約"+r1(avg("mean",h,7))+"℃、最高約"+r1(avg("max",h,7))+"℃<br>・収穫に適した平均："+c.hmin+"〜"+c.hmax+"℃（最高の上限 "+c.heat+"℃）<br>暑すぎると枯れたり収穫量が減るため、避けて計算しています。"]
-   :["収穫時期の気温（影響 約"+pen.harvest+"％）"+src,"・収穫時期：平均約"+r1(avg("mean",h,7))+"℃、最高約"+r1(avg("max",h,7))+"℃<br>・適した平均："+c.hmin+"〜"+c.hmax+"℃（最高の上限 "+c.heat+"℃）"],
-  ["雨量・湿度・風速・日照時間（影響 約"+pen.rain+"％）"+src,rainText],
-  ["標高（影響 約"+pen.elev+"％）<br>（情報源 Open-Meteo）",elevAdjText()+gridInfo],
-  [buildingTableLabel().replace("<br>","（影響 約"+pen.building+"％）<br>"),buildingTableText()],
-  ["黒マルチの有無（影響 約"+pen.mulch+"％）<br>（計算の前提）",ok?"黒マルチを使うと土が約1.2℃暖かくなるため、最適日が変わります。":"黒マルチで土が約1.2℃暖かくなる前提で計算していますが、難しい地域のため最適日は出していません。"]
+  ["植える頃の気温（重要度 約30％）"+src,name+"の"+seasonChoice+"植え（"+tempAct+"）の適温は平均約"+c.t+"℃です。"+tempWhen+"（"+(usingFallback?"目安":"過去5年平均")+"）は平均"+r1(clim.mean[i]+mulchAdj)+"℃"+(mulch?"（黒マルチ補正後）":"")+"、最低"+r1(clim.min[i])+"℃です。"+seedNote],
+  ["芽が出た後の霜・寒さ（重要度 約25％）"+src,frostText],
+  ["地温・土の水分・日射量（重要度 約15％）"+soilSrc,(clim.soil0&&clim.moist0&&clim.rad)?soilWhen+"<br>・地温"+(mulch?"（黒マルチ補正後）":"")+"：深さ0〜7cm 約"+r1(avg("soil0",i,7)+mulchAdj)+"℃、7〜28cm 約"+r1(avg("soil7",i,7)+mulchAdj7)+"℃（目安 約"+(c.t+1)+"℃）<br>・土の水分：約"+Math.round(avg("moist0",i,7)*100)+"％<br>・"+radSource+"：1日平均 約"+r1(avg("rad",i,7))+"MJ/m²（太陽の熱の量。多いほど土が温まります）":"地温・土の水分・日射量のデータが取れなかったため、計算に入れていません。"],
+  ok?["種まき・植え付け最適日から収穫時までの気温（重要度 約15％）"+src,"・植えてから収穫まで：平均約"+r1(avg("mean",i,c.days+1))+"℃、最高気温の平均約"+r1(avg("max",i,c.days+1))+"℃<br>・収穫時期：平均約"+r1(avg("mean",h,7))+"℃、最高約"+r1(avg("max",h,7))+"℃<br>・収穫に適した平均："+c.hmin+"〜"+c.hmax+"℃（最高の上限 "+c.heat+"℃）<br>暑すぎると枯れたり収穫量が減るため、避けて計算しています。"]
+   :["収穫時期の気温（重要度 約15％）"+src,"・収穫時期：平均約"+r1(avg("mean",h,7))+"℃、最高約"+r1(avg("max",h,7))+"℃<br>・適した平均："+c.hmin+"〜"+c.hmax+"℃（最高の上限 "+c.heat+"℃）"],
+  ["雨量・湿度・風速・日照時間（重要度 約5％）"+src,rainText],
+  ["標高（重要度 約3％）<br>（情報源 Open-Meteo）",elevAdjText()+gridInfo],
+  [buildingTableLabel().replace("<br>","（重要度 約2％）<br>"),buildingTableText()],
+  ["黒マルチの有無（重要度 約5％）<br>（計算の前提）",ok?"黒マルチを使うと土が約1.2℃暖かくなるため、最適日が変わります。":"黒マルチで土が約1.2℃暖かくなる前提で計算していますが、難しい地域のため最適日は出していません。"]
  ];
- document.getElementById("cropData").innerHTML="<table>"+rows.map(function(r){return "<tr><th>"+r[0]+"</th></tr><tr><td>"+r[1]+"</td></tr>";}).join("")+"</table>";
+ document.getElementById("cropData").innerHTML="<p class='summaryNote'>重要度は、最適日を決める時に各項目をどれくらい重く見ているかの目安です。場所や野菜によって実際の影響は変わります。</p><table>"+rows.map(function(r){return "<tr><th>"+r[0]+"</th></tr><tr><td>"+r[1]+"</td></tr>";}).join("")+"</table>";
  hasCalculated=true;calcDirty=false;updateCalcButton();updateWarnings();finishCalculationIfDone();
  return true;
 }
