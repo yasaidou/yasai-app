@@ -846,7 +846,7 @@ function calc(){
  hasCalculated=true;calcDirty=false;updateCalcButton();updateWarnings();finishCalculationIfDone();
  return true;
 }
-const map=L.map("map",{zoomSnap:0.25,scrollWheelZoom:false}); // 地図の上でスクロールしてもページが下へ行けるように
+const map=L.map("map",{zoomSnap:0.25,scrollWheelZoom:false,dragging:false}); // 地図をドラッグで動かすとページを下へスクロールできないため、ドラッグ移動は止める（タップ選択・拡大縮小はできる）
 map.fitBounds([[24.0,122.5],[45.8,146.0]],{padding:[10,10]});
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors"}).addTo(map);
 L.control.scale({position:"bottomleft",metric:true,imperial:false,maxWidth:160}).addTo(map); // 縮尺バー（メートル・キロメートル）
