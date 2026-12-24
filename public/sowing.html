@@ -327,7 +327,7 @@ function buildingAutoText(){
  return "自動検知の結果、この場所は「"+BLEVELS[building.level].name+"」と判断されました（半径100m（地図の緑の円）に約"+building.count+"棟あります。"+adj+"）。";
 }
 function buildingText(){
- if(building.status==="pending")return "自動で調べる設定です。計算ボタンを押すと調べます。";
+ if(building.status==="pending")return "自動で調べる設定です。「最適日を計算する」ボタンを押すと調べます。";
  if(building.status==="loading")return "自動で調べています…（最大1分くらい。終わるまでは「ふつう」で計算）";
  if(building.status==="fail")return "自動で調べられませんでした。上のボタンで手で選んでください。今は「ふつう」で計算しています。";
  if(building.source==="manual")return "";
@@ -1045,12 +1045,13 @@ function updateCalcButton(){
  document.getElementById("calcBtn").textContent=calcButtonMode==="recalc"?"最適日を再計算する":"最適日を計算する";
 }
 function clearResultDisplay(){
+ const ac=document.getElementById("allCrops");if(ac&&ac.parentNode)ac.parentNode.removeChild(ac);
  document.getElementById("result").textContent="計算結果はここに表示されます。";
  document.getElementById("weatherAdvice").textContent="";
  document.getElementById("basis").textContent="";
  document.getElementById("cropSummary").innerHTML="";
  document.getElementById("cropData").innerHTML="";
- document.getElementById("allCrops").innerHTML="";
+ if(ac&&!ac.parentNode){const r=document.getElementById("result");r.parentNode.insertBefore(ac,r.nextSibling);ac.innerHTML="";}
  const warn=document.getElementById("dataWarning");
  warn.textContent="";warn.style.display="none";
 }

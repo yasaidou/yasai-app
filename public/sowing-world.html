@@ -983,12 +983,13 @@ function updateCalcButton(){
  document.getElementById("calcBtn").textContent=calcButtonMode==="recalc"?"Recalculate the best day":"Calculate the best day";
 }
 function clearResultDisplay(){
+ const ac=document.getElementById("allCrops");if(ac&&ac.parentNode)ac.parentNode.removeChild(ac);
  document.getElementById("result").textContent="The result will be shown here.";
  document.getElementById("weatherAdvice").textContent="";
  document.getElementById("basis").textContent="";
  document.getElementById("cropSummary").innerHTML="";
  document.getElementById("cropData").innerHTML="";
- document.getElementById("allCrops").innerHTML="";
+ if(ac&&!ac.parentNode){const r=document.getElementById("result");r.parentNode.insertBefore(ac,r.nextSibling);ac.innerHTML="";}
  const warn=document.getElementById("dataWarning");
  warn.textContent="";warn.style.display="none";
 }
