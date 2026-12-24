@@ -40,6 +40,7 @@ select{width:calc(100% - 1em);margin:8px 0 8px 1em;box-sizing:border-box}
 .allCropsBtn:active{background:#eef6e8}
 .detailBtn{font-size:20px;font-weight:bold;padding:10px 22px;margin:10px 0;background:#2e6b2e;border:2px solid #2e6b2e;color:#fff;cursor:pointer;border-radius:999px}
 #allCrops:empty{display:none}
+#allCrops{background:#fff7e0;border:2px solid #f0d48a;border-radius:12px;padding:10px 14px;margin:10px 0}
 .allCropsTitle{font-size:24px;font-weight:bold;color:#2e6b2e;margin:18px 0 4px}
 .allCrop{border-top:1px solid #cfe0c8;padding:8px 0}
 .allCropName{font-size:22px;font-weight:bold;color:#2e6b2e}
@@ -738,7 +739,9 @@ function calc(){
   "<div class='resultLine'>Without black mulch: around "+fmt(without.doy)+""+actLabel+"</div>"+
   "<div class='resultLine'>Expected harvest: about "+c.days+" days later, around "+fmt(hdoy)+"</div>"
   :"");
- document.getElementById("allCrops").innerHTML="";
+ const acBox=document.getElementById("allCrops");acBox.innerHTML="";
+ const cropEl=document.querySelector("#result .resultCrop");
+ if(cropEl)document.getElementById("result").insertBefore(acBox,cropEl);
  document.getElementById("allCropsBtn").addEventListener("click",showAllCrops);
  document.getElementById("basis").textContent=usingFallback?
   "⚠️ Climate data could not be obtained, so this is calculated with a sample temperate-climate estimate. It may differ from your actual place.":"";

@@ -40,6 +40,7 @@ select{width:calc(100% - 1em);margin:8px 0 8px 1em;box-sizing:border-box}
 .allCropsBtn:active{background:#eef6e8}
 .detailBtn{font-size:20px;font-weight:bold;padding:10px 22px;margin:10px 0;background:#2e6b2e;border:2px solid #2e6b2e;color:#fff;cursor:pointer;border-radius:999px}
 #allCrops:empty{display:none}
+#allCrops{background:#fff7e0;border:2px solid #f0d48a;border-radius:12px;padding:10px 14px;margin:10px 0}
 .allCropsTitle{font-size:24px;font-weight:bold;color:#2e6b2e;margin:18px 0 4px}
 .allCrop{border-top:1px solid #cfe0c8;padding:8px 0}
 .allCropName{font-size:22px;font-weight:bold;color:#2e6b2e}
@@ -793,7 +794,9 @@ function calc(){
   "<div class='resultLine'>黒マルチ使わない："+fmt(without.doy)+"頃"+actLabel+"</div>"+
   "<div class='resultLine'>収穫予定日：約"+c.days+"日後、"+fmt(hdoy)+"頃</div>"
   :"");
- document.getElementById("allCrops").innerHTML="";
+ const acBox=document.getElementById("allCrops");acBox.innerHTML="";
+ const cropEl=document.querySelector("#result .resultCrop");
+ if(cropEl)document.getElementById("result").insertBefore(acBox,cropEl);
  document.getElementById("allCropsBtn").addEventListener("click",showAllCrops);
  document.getElementById("basis").textContent=usingFallback?
   "⚠️ 気候データを取得できなかったため、海老名付近の目安で計算しています。実際の場所とは違うことがあります。":"";
