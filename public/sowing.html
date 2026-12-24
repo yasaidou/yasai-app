@@ -744,7 +744,7 @@ function renderAllCrops(box,btn,mulch,sort){
   const c=(ex.alt&&label===ex.alt.season)?Object.assign({},baseC,ex.alt):baseC;
   const b=bestDate(c,mulch);
   const lines=seasonLines(c,ex,label,b).map(function(s){return "<div class='allCropLine'>"+esc(s)+"</div>";}).join("");
-  return {name:name,doy:viable(c,b)?b.doy:999,html:"<div class='allCrop'><div class='allCropName'>"+esc(name)+"</div>"+lines+"</div>"};
+  const dd=datesFor(c,ex,b);const early=Math.min.apply(null,Object.keys(dd).map(function(k){return ((dd[k]-1)%365+365)%365+1;}));return {name:name,doy:viable(c,b)?early:999,html:"<div class='allCrop'><div class='allCropName'>"+esc(name)+"</div>"+lines+"</div>"};
  });
  if(sort==="date")data.sort(function(a,b){return a.doy-b.doy;});
  box.innerHTML=
