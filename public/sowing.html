@@ -921,13 +921,11 @@ function calc(){
  const summaryClosing=ok
   ?seasonNote
   :seasonNote+"そのため、この季節の最適日は出していません。";
- const detailLine="詳細は下表のとおりです(重要度順)。";
  document.getElementById("cropSummary").innerHTML=
   "<h3 class='summaryTitle'>"+esc(summaryTitle)+"</h3>"+
   "<p class='summaryIntro'>"+esc(summaryIntro)+"</p>"+
   "<ul class='summaryList'>"+summaryBullets.map(function(s){return "<li>"+esc(s)+"</li>";}).join("")+"</ul>"+
-  "<p class='summaryNote'>"+esc(summaryClosing)+"</p>"+
-  "<p class='summaryNote'>"+esc(detailLine)+"</p>";
+  "<p class='summaryNote'>"+esc(summaryClosing)+"</p>";
  const src=usingFallback?"<br>（目安データ）":"<br>（情報源 Open-Meteo）";
  const soilSrc=usingFallback?"<br>（目安データ）":(radSource.indexOf("ひまわり")>=0?"<br>（情報源 Open-Meteo、日射量はひまわり衛星（気象庁・JAXA））":"<br>（情報源 Open-Meteo）");
  const rows=[
@@ -942,7 +940,7 @@ function calc(){
   ["標高（重要度 約3％）<br>（情報源 Open-Meteo）",elevAdjText()+gridInfo],
   [buildingTableLabel().replace("<br>","（重要度 約2％）<br>"),buildingTableText()]
  ];
- document.getElementById("cropData").innerHTML="<button type='button' id='detailBtn' class='detailBtn' aria-expanded='false'>詳細を見る</button><div id='detailTable' hidden><p class='summaryNote'>重要度は、最適日を決める時に各項目をどれくらい重く見ているかの目安です。場所や野菜によって実際の影響は変わります。</p><table>"+rows.map(function(r){return "<tr><th>"+r[0]+"</th></tr><tr><td>"+r[1]+"</td></tr>";}).join("")+"</table></div>";
+ document.getElementById("cropData").innerHTML="<button type='button' id='detailBtn' class='detailBtn' aria-expanded='false'>詳細を見る</button><div id='detailTable' hidden><p class='summaryNote'>以下は、過去５年の情報を基に作成しております。重要度は、最適日を決める時に各項目をどれくらい重く見ているかの目安です。場所や野菜によって実際の影響は変わります。</p><table>"+rows.map(function(r){return "<tr><th>"+r[0]+"</th></tr><tr><td>"+r[1]+"</td></tr>";}).join("")+"</table></div>";
  document.getElementById("detailBtn").addEventListener("click",function(){
   const box=document.getElementById("detailTable"),open=box.hidden;
   box.hidden=!open;this.textContent=open?"詳細を閉じる":"詳細を見る";this.setAttribute("aria-expanded",open?"true":"false");

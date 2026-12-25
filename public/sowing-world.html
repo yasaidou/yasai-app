@@ -863,13 +863,11 @@ function calc(){
  const summaryClosing=ok
   ?seasonNote
   :seasonNote+" For that reason, no best day is shown for this season.";
- const detailLine="Details are in the table below (in order of importance).";
  document.getElementById("cropSummary").innerHTML=
   "<h3 class='summaryTitle'>"+esc(summaryTitle)+"</h3>"+
   "<p class='summaryIntro'>"+esc(summaryIntro)+"</p>"+
   "<ul class='summaryList'>"+summaryBullets.map(function(s){return "<li>"+esc(s)+"</li>";}).join("")+"</ul>"+
-  "<p class='summaryNote'>"+esc(summaryClosing)+"</p>"+
-  "<p class='summaryNote'>"+esc(detailLine)+"</p>";
+  "<p class='summaryNote'>"+esc(summaryClosing)+"</p>";
  const src=usingFallback?"<br>(Estimate data)":"<br>(Source: Open-Meteo)";
  const soilSrc=usingFallback?"<br>(Estimate data)":(radSource.indexOf("Himawari")>=0?"<br>(Source: Open-Meteo; radiation from the Himawari satellite, JMA/JAXA)":"<br>(Source: Open-Meteo)");
  const rows=[
@@ -883,7 +881,7 @@ function calc(){
   ["Elevation (importance about 3%)<br>(Source: Open-Meteo)",elevAdjText()+gridInfo],
   [buildingTableLabel().replace("<br>"," (importance about 2%)<br>"),buildingTableText()]
  ];
- document.getElementById("cropData").innerHTML="<button type='button' id='detailBtn' class='detailBtn' aria-expanded='false'>See details</button><div id='detailTable' hidden><p class='summaryNote'>Importance is a guide to how heavily each item is weighted when choosing the best day. The actual effect changes with place and vegetable.</p><table>"+rows.map(function(r){return "<tr><th>"+r[0]+"</th></tr><tr><td>"+r[1]+"</td></tr>";}).join("")+"</table></div>";
+ document.getElementById("cropData").innerHTML="<button type='button' id='detailBtn' class='detailBtn' aria-expanded='false'>See details</button><div id='detailTable' hidden><p class='summaryNote'>The following is based on information from the past 5 years. Importance is a guide to how heavily each item is weighted when choosing the best day. The actual effect changes with place and vegetable.</p><table>"+rows.map(function(r){return "<tr><th>"+r[0]+"</th></tr><tr><td>"+r[1]+"</td></tr>";}).join("")+"</table></div>";
  document.getElementById("detailBtn").addEventListener("click",function(){
   const box=document.getElementById("detailTable"),open=box.hidden;
   box.hidden=!open;this.textContent=open?"Close details":"See details";this.setAttribute("aria-expanded",open?"true":"false");
