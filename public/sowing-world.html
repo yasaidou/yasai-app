@@ -821,7 +821,7 @@ function calc(){
  const seedNote=(ok&&ex.kind==="both"&&ex.base!=="seed")?"Sowing is around "+fmt(datesFor(c,ex,b).seed)+" , assuming warm indoor or nursery growing.":"";
  const plantAct=c.act;
  const frostWhen=(ex.kind==="seed"||(ex.kind==="both"&&ex.base==="seed"))?"About "+c.em+" days after sowing, sprouts appear. In the following 2 weeks":(ex.kind==="seedling"||ex.kind==="both")?"About "+c.em+"-"+(c.em+14)+" days after planting seedlings, in the following 2 weeks":plantAct+", about "+c.em+" days after sowing, sprouts appear. In the following 2 weeks";
- const frostText=frostWhen+", days with a minimum temperature below "+c.ft+"°C are about "+Math.round(coldProp(c.ft,i+c.em,14)*100)+"%.";
+ const frostText=frostWhen+", the expected share of days with a minimum temperature below "+c.ft+"°C is about "+Math.round(coldProp(c.ft,i+c.em,14)*100)+"%.";
  document.getElementById("result").innerHTML=
   "<div class='resultPlace'>"+esc(placeName||"Chosen place")+"<br> ("+elevText()+") <br><button type='button' id='allCropsBtn' class='allCropsBtn' aria-expanded='false'>See the best day for all vegetables</button></div>"+
   "<div class='resultCrop'>"+esc(name)+"</div>"+
@@ -842,23 +842,23 @@ function calc(){
  const frostPct=Math.round(coldProp(c.ft,i+c.em,14)*100);
  const harvestMean=r1(avg("mean",h,7)), harvestMax=r1(avg("max",h,7));
  const summaryBullets=[];
- summaryBullets.push("Temperature (suitable about "+c.t+"°C): around the best day, the mean is about "+meanTemp+"°C, "+(tempDiff<=1.5?"which is close.":(tempDiff<=4?"rather ":"much ")+(meanTemp>c.t?"higher":"lower")+(ok?", but among the candidates this is a good time.":".")));
+ summaryBullets.push("Temperature (suitable about "+c.t+"°C): the expected mean around the best day is about "+meanTemp+"°C, "+(tempDiff<=1.5?"which is close.":(tempDiff<=4?"rather ":"much ")+(meanTemp>c.t?"higher":"lower")+(ok?", but among the candidates this is a good time.":".")));
  if(clim.soil0){
   const soilTemp=r1(avg("soil0",i,7)+mulchAdj), soilDiff=Math.abs(soilTemp-(c.t+1));
-  summaryBullets.push("Soil temperature (guide about "+(c.t+1)+"°C): around the best day it is about "+soilTemp+"°C, "+(soilDiff<=1.5?"which is close.":(soilDiff<=4?"rather ":"much ")+(soilTemp>c.t+1?"higher":"lower")+"."));
+  summaryBullets.push("Soil temperature (guide about "+(c.t+1)+"°C): the expected value around the best day is about "+soilTemp+"°C, "+(soilDiff<=1.5?"which is close.":(soilDiff<=4?"rather ":"much ")+(soilTemp>c.t+1?"higher":"lower")+"."));
  }
- summaryBullets.push("Cold (past 5 years): in the 2 weeks after sprouting, days with a minimum temperature below "+c.ft+"°C are about "+frostPct+"%."+(frostPct<=5?"The risk of frost is low.":frostPct<=20?"The risk is relatively low.":"Some risk remains, but it is among the smaller ones in the candidates."));
+ summaryBullets.push("Cold (past 5 years): in the 2 weeks after sprouting, the expected share of days with a minimum temperature below "+c.ft+"°C is about "+frostPct+"%."+(frostPct<=5?"The risk of frost is low.":frostPct<=20?"The risk is relatively low.":"Some risk remains, but it is among the smaller ones in the candidates."));
  const harvestInRange=harvestMean>=c.hmin&&harvestMean<=c.hmax;
- summaryBullets.push("Suitable temperature around harvest (mean temperature "+c.hmin+"-"+c.hmax+"°C): the mean temperature for that week is about "+harvestMean+"°C, high about "+harvestMax+"°C, "+(harvestInRange?"within the range.":ok?"slightly outside the range, but among the candidates this is a good time.":"outside the range."));
+ summaryBullets.push("Suitable temperature around harvest (mean temperature "+c.hmin+"-"+c.hmax+"°C): the expected mean temperature for that week is about "+harvestMean+"°C, expected high about "+harvestMax+"°C, "+(harvestInRange?"within the range.":ok?"slightly outside the range, but among the candidates this is a good time.":"outside the range."));
  if(ok&&rainWeek>35&&!wetLover)summaryBullets.push(rainReason);
- else summaryBullets.push("Rainfall (past 5 years): "+afterAct+", about "+rainWeek+" mm in one week, "+(rainWeek<15?"rather little. Take care with watering.":rainWeek<=35?"moderate.":wetLover?name+" likes moisture, but avoid places where water pools.":"rather a lot. Please plant in a well-drained place."));
+ else summaryBullets.push("Rainfall: "+afterAct+", expected about "+rainWeek+" mm in one week, "+(rainWeek<15?"rather little. Take care with watering.":rainWeek<=35?"moderate.":wetLover?name+" likes moisture, but avoid places where water pools.":"rather a lot. Please plant in a well-drained place."));
  if(ok&&ex.kind==="both")summaryBullets.push("Sowing is around "+fmt(datesFor(c,ex,b).seed)+", and planting seedlings is around "+fmt(datesFor(c,ex,b).seedling)+".");
  const seasonNote=seasonChoice==="autumn"
   ?"Too early is hot; too late, and cold slows growth."
   :"Too early is cold; too late, and harvest-time temperatures fit less well.";
- const summaryTitle=ok?"Why this best day was chosen (summary)":"Why no best day was chosen (summary)";
+ const summaryTitle=ok?"Why this best day was chosen":"Why no best day was chosen";
  const summaryIntro=ok
-  ?fmt(b.doy)+" had the best conditions, so it is the best day."
+  ?"Calculated from the past 5 years of weather information and more, "+fmt(b.doy)+" had the best conditions, so it is the best day."
   :"No day met the conditions, so this season is difficult in this area. Below are the values around the best-condition time.";
  const summaryClosing=ok
   ?seasonNote

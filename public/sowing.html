@@ -900,23 +900,23 @@ function calc(){
  const frostPct=Math.round(coldProp(c.ft,i+c.em,14)*100);
  const harvestMean=r1(avg("mean",h,7)), harvestMax=r1(avg("max",h,7));
  const summaryBullets=[];
- summaryBullets.push("気温（適温 約"+c.t+"℃）：最適日の頃は平均約"+meanTemp+"℃で"+(tempDiff<=1.5?"近いです。":(tempDiff<=4?"やや":"大きく")+(meanTemp>c.t?"高め":"低め")+(ok?"ですが、候補の中では条件のよい頃です。":"です。")));
+ summaryBullets.push("気温（適温 約"+c.t+"℃）：最適日の頃の予想は平均約"+meanTemp+"℃で"+(tempDiff<=1.5?"近いです。":(tempDiff<=4?"やや":"大きく")+(meanTemp>c.t?"高め":"低め")+(ok?"ですが、候補の中では条件のよい頃です。":"です。")));
  if(clim.soil0){
   const soilTemp=r1(avg("soil0",i,7)+mulchAdj), soilDiff=Math.abs(soilTemp-(c.t+1));
-  summaryBullets.push("地温（目安 約"+(c.t+1)+"℃）：最適日の頃は約"+soilTemp+"℃で"+(soilDiff<=1.5?"近いです。":(soilDiff<=4?"やや":"大きく")+(soilTemp>c.t+1?"高め":"低め")+"です。"));
+  summaryBullets.push("地温（目安 約"+(c.t+1)+"℃）：最適日の頃の予想は約"+soilTemp+"℃で"+(soilDiff<=1.5?"近いです。":(soilDiff<=4?"やや":"大きく")+(soilTemp>c.t+1?"高め":"低め")+"です。"));
  }
- summaryBullets.push("寒さ（過去5年）：芽が出てからの2週間で最低気温が"+c.ft+"℃未満の日は約"+frostPct+"％です。"+(frostPct<=5?"霜の危険は低いです。":frostPct<=20?"危険は比較的低いです。":"危険は残りますが、候補の中では小さい方です。"));
+ summaryBullets.push("寒さ（過去5年）：芽が出てからの2週間で最低気温が"+c.ft+"℃未満の日の予想は約"+frostPct+"％です。"+(frostPct<=5?"霜の危険は低いです。":frostPct<=20?"危険は比較的低いです。":"危険は残りますが、候補の中では小さい方です。"));
  const harvestInRange=harvestMean>=c.hmin&&harvestMean<=c.hmax;
- summaryBullets.push("収穫時期頃に適した気温（平均気温"+c.hmin+"〜"+c.hmax+"℃）：この頃の1週間の平均気温は約"+harvestMean+"℃、最高気温は約"+harvestMax+"℃で"+(harvestInRange?"範囲内です。":ok?"範囲をやや外れますが、候補の中では条件のよい頃です。":"範囲から外れています。"));
+ summaryBullets.push("収穫時期頃に適した気温（平均気温"+c.hmin+"〜"+c.hmax+"℃）：この頃の1週間の平均気温の予想は約"+harvestMean+"℃、最高気温の予想は約"+harvestMax+"℃で"+(harvestInRange?"範囲内です。":ok?"範囲をやや外れますが、候補の中では条件のよい頃です。":"範囲から外れています。"));
  if(ok&&rainWeek>35&&!wetLover)summaryBullets.push(rainReason);
- else summaryBullets.push("雨量（過去5年）："+afterAct+"1週間で約"+rainWeek+"mmと、"+(rainWeek<15?"少なめです。水やりに気をつけてください。":rainWeek<=35?"ほどほどです。":wetLover?name+"は湿り気が好きですが、水がたまる場所は避けてください。":"多めです。水はけのよい場所に植えてください。"));
+ else summaryBullets.push("雨量："+afterAct+"1週間の予想は約"+rainWeek+"mmと、"+(rainWeek<15?"少なめです。水やりに気をつけてください。":rainWeek<=35?"ほどほどです。":wetLover?name+"は湿り気が好きですが、水がたまる場所は避けてください。":"多めです。水はけのよい場所に植えてください。"));
  if(ok&&ex.kind==="both")summaryBullets.push("種まきは"+fmt(datesFor(c,ex,b).seed)+"頃、苗の植え付けは"+fmt(datesFor(c,ex,b).seedling)+"頃です。");
  const seasonNote=seasonChoice==="秋"
   ?"早すぎると暑く、遅すぎると寒さで育ちが遅くなります。"
   :"早すぎると寒く、遅すぎると収穫時期の気温が合いにくくなります。";
- const summaryTitle=ok?"最適日を決定した理由（要約）":"最適日を決定しなかった理由（要約）";
+ const summaryTitle=ok?"最適日を決定した理由":"最適日を決定しなかった理由";
  const summaryIntro=ok
-  ?fmt(b.doy)+"が一番条件が良かったため、最適日としました。"
+  ?"過去5年の気象情報などから計算し、"+fmt(b.doy)+"が一番条件が良かったため、最適日としました。"
   :"条件に合う日がなかったため、この季節は難しい地域です。以下は一番条件の良かった頃の値です。";
  const summaryClosing=ok
   ?seasonNote
