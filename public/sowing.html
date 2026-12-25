@@ -905,7 +905,7 @@ function calc(){
   const soilTemp=r1(avg("soil0",i,7)+mulchAdj), soilDiff=Math.abs(soilTemp-(c.t+1));
   summaryBullets.push("地温（目安 約"+(c.t+1)+"℃）：最適日の頃は約"+soilTemp+"℃で"+(soilDiff<=1.5?"近いです。":(soilDiff<=4?"やや":"大きく")+(soilTemp>c.t+1?"高め":"低め")+"です。"));
  }
- summaryBullets.push("寒さ：最初の2週間で最低気温が"+c.ft+"℃未満の日は約"+frostPct+"％です。"+(frostPct<=5?"霜の危険は低いです。":frostPct<=20?"危険は比較的低いです。":"危険は残りますが、候補の中では小さい方です。"));
+ summaryBullets.push("寒さ：芽が出てからの2週間で最低気温が"+c.ft+"℃未満の日は約"+frostPct+"％です。"+(frostPct<=5?"霜の危険は低いです。":frostPct<=20?"危険は比較的低いです。":"危険は残りますが、候補の中では小さい方です。"));
  const harvestInRange=harvestMean>=c.hmin&&harvestMean<=c.hmax;
  summaryBullets.push("収穫時期頃に適した平均気温（ "+c.hmin+"〜"+c.hmax+"℃）：平均約"+harvestMean+"℃・最高約"+harvestMax+"℃で"+(harvestInRange?"範囲内です。":ok?"範囲をやや外れますが、候補の中では条件のよい頃です。":"範囲から外れています。"));
  if(ok&&rainWeek>35&&!wetLover)summaryBullets.push(rainReason);
@@ -933,8 +933,8 @@ function calc(){
   ["植える頃の気温（重要度 約30％）"+src,name+"の"+seasonChoice+"植え（"+tempAct+"）の適温は約"+c.t+"℃です。"+tempWhen+"（"+(usingFallback?"目安":"過去5年平均")+"）は平均"+r1(clim.mean[i]+mulchAdj)+"℃"+(mulch?"（黒マルチ補正後）":"")+"、最低"+r1(clim.min[i])+"℃です。"+seedNote],
   ["芽が出た後の霜・寒さ（重要度 約25％）"+src,frostText],
   ["地温・土の水分・日射量（重要度 約15％）"+soilSrc,(clim.soil0&&clim.moist0&&clim.rad)?soilWhen+"<br>・地温"+(mulch?"（黒マルチ補正後）":"")+"：深さ0〜7cm 約"+r1(avg("soil0",i,7)+mulchAdj)+"℃、7〜28cm 約"+r1(avg("soil7",i,7)+mulchAdj7)+"℃（目安 約"+(c.t+1)+"℃）<br>・土の水分：約"+Math.round(avg("moist0",i,7)*100)+"％<br>・"+radSource+"：1日平均 約"+r1(avg("rad",i,7))+"MJ/m²（太陽の熱の量。多いほど土が温まります）":"地温・土の水分・日射量のデータが取れなかったため、計算に入れていません。"],
-  ok?["種まき・植え付け最適日から収穫時までの気温（重要度 約15％）"+src,"・最適日から収穫までの平均気温（過去5年）：約"+r1(avg("mean",i,c.days+1))+"℃<br>・最適日から収穫までの最高気温の平均（過去5年）：約"+r1(avg("max",i,c.days+1))+"℃<br>・収穫時期頃の気温（過去5年）：平均約"+r1(avg("mean",h,7))+"℃、最高約"+r1(avg("max",h,7))+"℃<br>・収穫時期頃に適した気温：平均"+c.hmin+"〜"+c.hmax+"℃、最高の上限 "+c.heat+"℃<br>暑すぎると枯れたり収穫量が減るため、避けて計算しています。"]
-   :["収穫時期の気温（重要度 約15％）"+src,"・収穫時期頃の気温（過去5年）：平均約"+r1(avg("mean",h,7))+"℃、最高約"+r1(avg("max",h,7))+"℃<br>・収穫時期頃に適した気温：平均"+c.hmin+"〜"+c.hmax+"℃、最高の上限 "+c.heat+"℃"],
+  ok?["種まき・植え付け最適日から収穫時までの気温（重要度 約15％）"+src,"・最適日から収穫までの平均気温（過去5年）：約"+r1(avg("mean",i,c.days+1))+"℃<br>・最適日から収穫までの最高気温の平均（過去5年）：約"+r1(avg("max",i,c.days+1))+"℃<br>・収穫時期頃の気温（過去5年）：この頃の1週間の平均気温は約"+r1(avg("mean",h,7))+"℃、最高気温は約"+r1(avg("max",h,7))+"℃<br>・収穫時期頃に適した気温：平均気温"+c.hmin+"〜"+c.hmax+"℃、最高気温の上限は "+c.heat+"℃<br>暑すぎると枯れたり収穫量が減るため、避けて計算しています。"]
+   :["収穫時期の気温（重要度 約15％）"+src,"・収穫時期頃の気温（過去5年）：この頃の1週間の平均気温は約"+r1(avg("mean",h,7))+"℃、最高気温は約"+r1(avg("max",h,7))+"℃<br>・収穫時期頃に適した気温：平均気温"+c.hmin+"〜"+c.hmax+"℃、最高気温の上限は "+c.heat+"℃"],
   ["雨量・湿度・風速・日照時間（重要度 約5％）"+src,rainText],
   ["黒マルチの有無（重要度 約5％）<br>（計算の前提）",ok?"黒マルチを使うと土が約1.2℃暖かくなるため、最適日が変わります。":"黒マルチで土が約1.2℃暖かくなる前提で計算していますが、難しい地域のため最適日は出していません。"],
   ["標高（重要度 約3％）<br>（情報源 Open-Meteo）",elevAdjText()+gridInfo],
