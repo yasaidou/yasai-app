@@ -863,7 +863,7 @@ function calc(){
  const rainWeek=Math.round(avg("rain",i,7)*7), humWeek=Math.round(avg("hum",i,7)), windWeek=r1(avg("wind",i,7)), sunWeek=r1(avg("sun",i,7));
  const wetLover=["さといも","しょうが","みょうが","オクラ"].indexOf(name)>=0;
  const afterAct=(ex.kind==="seed"||(ex.kind==="both"&&ex.base==="seed"))?"まいた後":"植えた後";
- const rainWhen=(ok?"":"一番条件の良かった頃でも、")+afterAct+"1週間（"+(ok?fmt(b.doy)+"〜"+fmt(b.doy+6)+"頃、":"")+(usingFallback?"目安":"過去5年平均")+"）";
+ const rainWhen=(ok?"":"一番条件の良かった頃でも、")+afterAct+"1週間（"+(ok?fmt(b.doy)+"〜"+fmt(b.doy+6)+"の":"")+(usingFallback?"目安":"過去5年平均")+"）";
  const rainJudge=rainWeek<15?"少なめ":rainWeek<=35?"ほどほど":rainWeek>60?"かなり多め":"多め";
  const rainAdvice=rainWeek<15?"土が乾きやすいので、水やりに気をつけてください。"
   :rainWeek>35?(wetLover?name+"は湿り気が好きですが、水がたまる場所は避けてください。":"水はけのよい場所に植えてください。"):"";
@@ -871,9 +871,9 @@ function calc(){
   (seasonChoice==="春"&&c.hmax<=25&&hdoy>=120&&hdoy<=215?"雨は多めですが、遅らすと収穫が梅雨や暑さにかかるため、この頃が最適です。"
   :seasonChoice==="秋"?"雨は多めですが、遅らすと寒くなって育ちが遅れるため、この頃が最適です。"
   :"雨は多めですが、遅らすと気温や収穫時期の条件が合わなくなるため、この頃が最適です。"):"";
- const rainText=rainWhen+"<br>・雨：約"+rainWeek+"mm（"+rainJudge+"）<br>・湿度："+humWeek+"％"+(humWeek>c.hum?"（高め）":"")+"　・風速："+windWeek+"m/s"+(windWeek>4?"（強め）":"")+"　・日照："+sunWeek+"時間/日"+(name==="みょうが"?"（半日陰でも可）":sunWeek<4?"（少なめ）":"")+((rainReason||rainAdvice)?"<br>"+rainReason+rainAdvice:"");
+ const rainText=rainWhen+"<br>・雨量：約"+rainWeek+"mm（"+rainJudge+"）<br>・湿度："+humWeek+"％"+(humWeek>c.hum?"（高め）":"")+"　・風速："+windWeek+"m/s"+(windWeek>4?"（強め）":"")+"　・日照："+sunWeek+"時間/日"+(name==="みょうが"?"（半日陰でも可）":sunWeek<4?"（少なめ）":"")+((rainReason||rainAdvice)?"<br>"+rainReason+rainAdvice:(ok?"<br>以上のことから問題ありません。":""));
  // 地温・土の水分・日射量も同じく、最適日（種まき・苗の植え付け・種いも等）から7日間の平均。いつの値か日付で出す（難しい地域では日付を出さない）
- const soilWhen=ok?(usingFallback?"目安の、":"過去5年の、")+fmt(b.doy)+"〜"+fmt(b.doy+6)+"頃の平均です。":(usingFallback?"目安の、":"過去5年の、")+"一番条件の良かった頃から1週間の平均です。";
+ const soilWhen=ok?(usingFallback?"目安の":"過去5年の")+fmt(b.doy)+"〜"+fmt(b.doy+6)+"頃の平均です。":(usingFallback?"目安の":"過去5年の")+"一番条件の良かった頃から1週間の平均です。";
  const seedNote=(ok&&ex.kind==="both"&&ex.base!=="seed")?"種まきは"+fmt(datesFor(c,ex,b).seed)+"頃で、室内や育苗場所で温かく育てる前提です。":"";
  // 霜・寒さは、芽が出てから2週間（苗は植えてからem日後〜2週間）に最低気温が傷む目安（ft℃）未満になる日の割合
  const plantAct=c.act.replace("植える","植えて");
@@ -905,7 +905,7 @@ function calc(){
   const soilTemp=r1(avg("soil0",i,7)+mulchAdj), soilDiff=Math.abs(soilTemp-(c.t+1));
   summaryBullets.push("地温（目安 約"+(c.t+1)+"℃）：最適日の頃の予想は約"+soilTemp+"℃で"+(soilDiff<=1.5?"近いです。":(soilDiff<=4?"やや":"大きく")+(soilTemp>c.t+1?"高め":"低め")+"です。"));
  }
- summaryBullets.push("寒さ（過去5年）：芽が出てからの2週間で最低気温が"+c.ft+"℃未満の日の予想は約"+frostPct+"％です。"+(frostPct<=5?"霜の危険は低いです。":frostPct<=20?"危険は比較的低いです。":"危険は残りますが、候補の中では小さい方です。"));
+ summaryBullets.push("寒さ：芽が出てからの2週間で最低気温が"+c.ft+"℃未満の日の予想は約"+frostPct+"％です。"+(frostPct<=5?"霜の危険は低いです。":frostPct<=20?"危険は比較的低いです。":"危険は残りますが、候補の中では小さい方です。"));
  const harvestInRange=harvestMean>=c.hmin&&harvestMean<=c.hmax;
  summaryBullets.push("収穫時期頃に適した気温（平均気温"+c.hmin+"〜"+c.hmax+"℃）：この頃の1週間の平均気温の予想は約"+harvestMean+"℃、最高気温の予想は約"+harvestMax+"℃で"+(harvestInRange?"範囲内です。":ok?"範囲をやや外れますが、候補の中では条件のよい頃です。":"範囲から外れています。"));
  if(ok&&rainWeek>35&&!wetLover)summaryBullets.push(rainReason);
@@ -930,11 +930,11 @@ function calc(){
  const soilSrc=usingFallback?"<br>（目安データ）":(radSource.indexOf("ひまわり")>=0?"<br>（情報源 Open-Meteo、日射量はひまわり衛星（気象庁・JAXA））":"<br>（情報源 Open-Meteo）");
  const rows=[
  // 表は最適日への影響が大きい順（植える頃の気温→霜・寒さ→地温等→収穫時までの気温→雨量等→標高・建物の補正→黒マルチの前提）
-  ["植える頃の気温（重要度 約30％）"+src,name+"の"+seasonChoice+"植え（"+tempAct+"）の適温は約"+c.t+"℃です。"+tempWhen+"（"+(usingFallback?"目安":"過去5年平均")+"）は平均"+r1(clim.mean[i]+mulchAdj)+"℃"+(mulch?"（黒マルチ補正後）":"")+"、最低"+r1(clim.min[i])+"℃です。"+seedNote],
-  ["芽が出た後の霜・寒さ（重要度 約25％）"+src,frostText],
-  ["地温・土の水分・日射量（重要度 約15％）"+soilSrc,(clim.soil0&&clim.moist0&&clim.rad)?soilWhen+"<br>・地温"+(mulch?"（黒マルチ補正後）":"")+"：深さ0〜7cm 約"+r1(avg("soil0",i,7)+mulchAdj)+"℃、7〜28cm 約"+r1(avg("soil7",i,7)+mulchAdj7)+"℃（目安 約"+(c.t+1)+"℃）<br>・土の水分：約"+Math.round(avg("moist0",i,7)*100)+"％<br>・"+radSource+"：1日平均 約"+r1(avg("rad",i,7))+"MJ/m²（太陽の熱の量。多いほど土が温まります）":"地温・土の水分・日射量のデータが取れなかったため、計算に入れていません。"],
-  ok?["種まき・植え付け最適日から収穫時までの気温（重要度 約15％）"+src,"・最適日から収穫までの平均気温（過去5年）：約"+r1(avg("mean",i,c.days+1))+"℃<br>・最適日から収穫までの最高気温の平均（過去5年）：約"+r1(avg("max",i,c.days+1))+"℃<br>・収穫時期頃の気温（過去5年）：この頃の1週間の平均気温は約"+r1(avg("mean",h,7))+"℃、最高気温は約"+r1(avg("max",h,7))+"℃<br>・収穫時期頃に適した気温：平均気温"+c.hmin+"〜"+c.hmax+"℃、最高気温の上限は "+c.heat+"℃<br>暑すぎると枯れたり収穫量が減るため、避けて計算しています。"]
-   :["収穫時期の気温（重要度 約15％）"+src,"・収穫時期頃の気温（過去5年）：この頃の1週間の平均気温は約"+r1(avg("mean",h,7))+"℃、最高気温は約"+r1(avg("max",h,7))+"℃<br>・収穫時期頃に適した気温：平均気温"+c.hmin+"〜"+c.hmax+"℃、最高気温の上限は "+c.heat+"℃"],
+  ["植える頃の気温（重要度 約30％）"+src,name+"の"+seasonChoice+"植え（"+tempAct+"）の適温は約"+c.t+"℃です。"+tempWhen+"（"+(usingFallback?"目安":"過去5年平均")+"）は平均約"+r1(clim.mean[i]+mulchAdj)+"℃"+(mulch?"（黒マルチ補正後）":"")+"、最低約"+r1(clim.min[i])+"℃です。"+seedNote+(ok?"以上のことから問題ありません。":"")],
+  ["芽が出た後の霜・寒さ（重要度 約25％）"+src,frostText+(ok?"以上のことから問題ありません。":"")],
+  ["地温・土の水分・日射量（重要度 約15％）"+soilSrc,(clim.soil0&&clim.moist0&&clim.rad)?name+"の"+seasonChoice+"植えの地温の適温は約"+(c.t+1)+"℃です。<br>"+soilWhen+"<br>・地温"+(mulch?"（黒マルチ補正後）":"")+"：深さ0〜7cm 約"+r1(avg("soil0",i,7)+mulchAdj)+"℃、7〜28cm 約"+r1(avg("soil7",i,7)+mulchAdj7)+"℃<br>・土の水分：約"+Math.round(avg("moist0",i,7)*100)+"％<br>・"+radSource+"：1日平均 約"+r1(avg("rad",i,7))+"MJ/m²（太陽の熱の量。多いほど土が温まります）"+(ok?"<br>以上のことから問題ありません。":""):"地温・土の水分・日射量のデータが取れなかったため、計算に入れていません。"],
+  ok?["種まき・植え付け最適日から収穫時までの気温（重要度 約15％）"+src,"収穫時期頃に適した気温は、平均気温"+c.hmin+"〜"+c.hmax+"℃、最高気温の上限は"+c.heat+"℃です<br>（暑すぎると枯れたり収穫量が減るため、避けて最適日を計算しています）。<br>・最適日から収穫時期までの過去5年の平均気温：約"+r1(avg("mean",i,c.days+1))+"℃<br>・最適日から収穫時期までの過去5年の最高気温の平均：約"+r1(avg("max",i,c.days+1))+"℃<br>・過去5年の収穫時期頃の1週間の平均気温：約"+r1(avg("mean",h,7))+"℃、最高気温は約"+r1(avg("max",h,7))+"℃<br>以上のことから問題ありません。"]
+   :["収穫時期の気温（重要度 約15％）"+src,"収穫時期頃に適した気温は、平均気温"+c.hmin+"〜"+c.hmax+"℃、最高気温の上限は"+c.heat+"℃です<br>・過去5年の収穫時期頃の1週間の平均気温：約"+r1(avg("mean",h,7))+"℃、最高気温は約"+r1(avg("max",h,7))+"℃"],
   ["雨量・湿度・風速・日照時間（重要度 約5％）"+src,rainText],
   ["黒マルチの有無（重要度 約5％）<br>（計算の前提）",ok?"黒マルチを使うと土が約1.2℃暖かくなるため、最適日が変わります。":"黒マルチで土が約1.2℃暖かくなる前提で計算していますが、難しい地域のため最適日は出していません。"],
   ["標高（重要度 約3％）<br>（情報源 Open-Meteo）",elevAdjText()+gridInfo],
