@@ -105,13 +105,13 @@ th{background:#eef6e8}
 <div class="control mulchBtns"><span class="boldLabel">・黒マルチを</span><button type="button" class="mulchBtn selected" data-mulch="no" aria-pressed="true">使わない</button><button type="button" class="mulchBtn" data-mulch="yes" aria-pressed="false">使う</button></div>
 <div class="control"><label style="display:inline">・周りの建物の多さ</label> <button type="button" id="buildingHelpBtn" class="helpBtn" aria-expanded="false" aria-controls="buildingHelp">説明</button>
 <div id="buildingHelp" hidden style="font-size:16px;color:#444;background:#eef6e8;border-radius:10px;padding:10px 14px;margin:8px 0;line-height:1.7">
-🏘️ 建物が多いと夜も冷えにくいので、気温を少し補正します。自動で調べられない時は、手で選んでください。<br>
-少ない：田んぼ・山・畑が多い（補正なし）<br>
-ふつう：住宅がまばら（平均+0.3℃、最低+0.6℃）<br>
-多い：住宅地（平均+0.7℃、最低+1.2℃）<br>
-とても多い：マンション・ビルが多い街中（平均+1.2℃、最低+2℃）<br>
-補正は目安です。周りに合わせてボタンで変えられます。<br>
-自動で調べる：半径100mの建物数で判定（50棟未満＝少ない、100棟未満＝ふつう、150棟未満＝多い、それ以上＝とても多い）。地図の緑の円がその範囲です
+🏘️ 建物が多いと夜も冷えにくいので、気温を少し補正します。もし「自動で調べる」機能が混雑で進まない時は手動で選んでください。<br>
+<b>自動で調べる</b>：半径100mの建物の数と大きさで判定（50棟未満＝少ない、100棟未満＝ふつう、150棟未満＝多い、それ以上＝とても多い。大きなビルは面積でも判定します）。地図の緑の円がその範囲です<br>
+<b>少ない</b>：田んぼ・山・畑が多い（補正なし）<br>
+<b>ふつう</b>：住宅がまばら（平均+0.3℃、最低+0.6℃）<br>
+<b>多い</b>：住宅地（平均+0.7℃、最低+1.2℃）<br>
+<b>とても多い</b>：住宅密集地・マンション・ビル等が多い街中（平均+1.2℃、最低+2℃）<br>
+補正は目安です。ご自分の判断でボタンで変えられます。
 </div>
 <div class="buildingBtns" id="buildingBtns">
 <button type="button" class="buildingBtn" data-value="auto" aria-pressed="false">自動で調べる</button>
@@ -310,7 +310,7 @@ const BLEVELS=[
  {name:"多い",adjMean:0.7,adjMin:1.2},
  {name:"とても多い",adjMean:1.2,adjMin:2.0}
 ];
-let building={status:"ok",count:null,level:1,adjMean:0.3,adjMin:0.6,source:"manual"};
+let building={status:"ok",count:null,coverage:null,level:1,adjMean:0.3,adjMin:0.6,source:"manual"};
 let buildingToken=0;
 let buildingChoice="1";
 let seasonChoice="春";
@@ -325,6 +325,56 @@ let buildingCtrls=[];
 let buildingTick=null;
 // 畑のすぐ周り（半径100m）で判定する
 function levelFromCount(c){return c<50?0:c<100?1:c<150?2:3;}
+// 建物の数だけでなく大きさ（面積）も見る。大きなビルが数棟だけでも暖かいため。
+// 面積の割合の境目（10/25/40％）は公式の基準ではなく目安。
+function levelFromCoverage(p){return p<10?0:p<25?1:p<40?2:3;}
+function levelFromBuildings(count,coverage){return Math.max(levelFromCount(count),coverage==null?0:levelFromCoverage(coverage));}
+// 建物の形（緯度経度の並び）を、選んだ場所を中心とするメートル座標に直す
+function buildingPts(geom){
+ const kx=111320*Math.cos(lat*Math.PI/180);
+ return geom.map(function(p){return [(p.lon-lon)*kx,(p.lat-lat)*111320];});
+}
+// 半径100mの円（64角形で近似）で建物の形を切り取り、円の中の面積を出す
+function clippedBuildingArea(pts){
+ let poly=pts;
+ for(let i=0;i<64&&poly.length;i++){
+  const a1=2*Math.PI*i/64,a2=2*Math.PI*(i+1)/64;
+  const p1=[100*Math.cos(a1),100*Math.sin(a1)],p2=[100*Math.cos(a2),100*Math.sin(a2)];
+  const ex=p2[0]-p1[0],ey=p2[1]-p1[1];
+  const cross=function(p){return ex*(p[1]-p1[1])-ey*(p[0]-p1[0]);};
+  const inp=poly;poly=[];
+  let prev=inp[inp.length-1],pc=cross(prev);
+  inp.forEach(function(cur){
+   const cc=cross(cur);
+   if(cc>=0){
+    if(pc<0){const t=pc/(pc-cc);poly.push([prev[0]+t*(cur[0]-prev[0]),prev[1]+t*(cur[1]-prev[1])]);}
+    poly.push(cur);
+   }else if(pc>=0){const t=pc/(pc-cc);poly.push([prev[0]+t*(cur[0]-prev[0]),prev[1]+t*(cur[1]-prev[1])]);}
+   prev=cur;pc=cc;
+  });
+ }
+ let s=0;
+ for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];s+=a[0]*b[1]-b[0]*a[1];}
+ return Math.abs(s)/2;
+}
+// 建物の形の並び（1棟が複数の形のこともある）から、棟数と面積の割合（％）を出す
+// 棟数は今まで通り「中心が円の中」の建物。面積は円と重なる部分だけ数える
+function summariseBuildings(buildings){
+ let count=0,area=0;
+ buildings.forEach(function(polys){
+  let minX=1e18,maxX=-1e18,minY=1e18,maxY=-1e18,has=false;
+  polys.forEach(function(geom){
+   if(!geom||geom.length<3)return;
+   const pts=buildingPts(geom);
+   pts.forEach(function(p){has=true;if(p[0]<minX)minX=p[0];if(p[0]>maxX)maxX=p[0];if(p[1]<minY)minY=p[1];if(p[1]>maxY)maxY=p[1];});
+   area+=clippedBuildingArea(pts);
+  });
+  if(has){const cx=(minX+maxX)/2,cy=(minY+maxY)/2;if(cx*cx+cy*cy<=10000)count++;}
+ });
+ const coverage=Math.min(100,area/(Math.PI*10000)*100);
+ return {count:count,coverage:Math.round(coverage*10)/10};
+}
+
 function applyBuilding(){
  if(!climRaw)return;
  clim={};
@@ -338,7 +388,8 @@ function applyBuilding(){
 }
 function buildingAutoText(){
  const adj=(building.adjMean===0&&building.adjMin===0)?"気温は補正していません":"平均気温を+"+building.adjMean.toFixed(1)+"℃、最低気温を+"+building.adjMin.toFixed(1)+"℃で補正しました";
- return "自動検知の結果、この場所は「"+BLEVELS[building.level].name+"」と判断されました（半径100m（地図の緑の円）に約"+building.count+"棟あります。"+adj+"）。";
+ const cov=building.coverage==null?"":"半径100m（地図の緑の円）の約"+Math.round(building.coverage)+"％が建物です。";
+ return "自動検知の結果、この場所は「"+BLEVELS[building.level].name+"」と判断されました（"+cov+"約"+building.count+"棟あります。"+adj+"）。";
 }
 function buildingText(){
  if(building.status==="pending")return "自動で調べる設定です。「最適日を計算する」ボタンを押すと調べます。";
@@ -362,16 +413,16 @@ function buildingTableLabel(){
 function selectBuildingButton(v){
  document.querySelectorAll(".buildingBtn").forEach(function(b){const on=b.dataset.value===String(v);b.classList.toggle("selected",on);b.setAttribute("aria-pressed",on?"true":"false");});
 }
-function buildingCacheKey(){return "building6:"+lat.toFixed(3)+","+lon.toFixed(3);} // 古い保存結果は使わない
+function buildingCacheKey(){return "building7:"+lat.toFixed(3)+","+lon.toFixed(3);} // 古い保存結果は使わない
 function readBuildingCache(){
  try{
   const j=JSON.parse(localStorage.getItem(buildingCacheKey())||"null");
-  if(j&&typeof j.count==="number"&&Date.now()-j.t<180*24*3600*1000)return j;
+  if(j&&typeof j.count==="number"&&typeof j.coverage==="number"&&Date.now()-j.t<180*24*3600*1000)return j;
  }catch(e){}
  return null;
 }
-function saveBuildingCache(count){
- try{localStorage.setItem(buildingCacheKey(),JSON.stringify({count:count,t:Date.now()}));}catch(e){}
+function saveBuildingCache(count,coverage){
+ try{localStorage.setItem(buildingCacheKey(),JSON.stringify({count:count,coverage:coverage,t:Date.now()}));}catch(e){}
 }
 function updateBuildingInfo(){document.getElementById("buildingInfo").textContent=buildingText();}
 async function loadBuilding(){
@@ -381,23 +432,23 @@ async function loadBuilding(){
  const selB=buildingChoice;
  if(lat==null||lon==null){
   const lv=selB==="auto"?1:parseInt(selB,10);
-  building={status:"ok",count:null,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:"manual"};
+  building={status:"ok",count:null,coverage:null,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:"manual"};
   document.getElementById("buildingInfo").textContent="";
   return;
  }
  if(selB!=="auto"){
   const lv=parseInt(selB,10);
-  building={status:"ok",count:null,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:"manual"};
+  building={status:"ok",count:null,coverage:null,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:"manual"};
   updateBuildingInfo();applyBuilding();calc();finishCalculationIfDone();return;
  }
  const cached=readBuildingCache();
  if(cached!=null){
-  const lv=levelFromCount(cached.count);
-  building={status:"ok",count:cached.count,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:"cache"};
+  const lv=levelFromBuildings(cached.count,cached.coverage);
+  building={status:"ok",count:cached.count,coverage:cached.coverage,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:"cache"};
   updateBuildingInfo();applyBuilding();calc();finishCalculationIfDone();return;
  }
  // 自動は押した時だけ。終わるまでは「ふつう」で計算し、最大1分くらいで必ず終わる
- building={status:"loading",count:null,level:1,adjMean:0.3,adjMin:0.6,source:"auto"};
+ building={status:"loading",count:null,coverage:null,level:1,adjMean:0.3,adjMin:0.6,source:"auto"};
  const started=Date.now();
  const showProgress=function(){
   if(token!==buildingToken||pToken!==placeToken)return;
@@ -406,7 +457,7 @@ async function loadBuilding(){
  };
  showProgress();buildingTick=setInterval(showProgress,500);
  applyBuilding();calc();
- const q="[out:json][timeout:25];way[\"building\"][\"building\"!~\"^(roof|shed|garage|carport|hut)$\"](around:100,"+lat+","+lon+");out center;"; // 物置・車庫・屋根だけは数えない。中心が円の中の建物だけ数える
+ const q="[out:json][timeout:25];(way[\"building\"][\"building\"!~\"^(roof|shed|garage|carport|hut)$\"](around:130,"+lat+","+lon+");relation[\"building\"][\"building\"!~\"^(roof|shed|garage|carport|hut)$\"](around:130,"+lat+","+lon+"););out geom;"; // 物置・車庫・屋根だけは数えない。中心が円の中の建物だけ数える
  // 公開Overpassは過負荷・故障が多いので、運営の違う接続先を同時に試し、全部だめならもう1回だけ試す
  const endpoints=["https://maps.vk.com/osm/tools/overpass/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter","https://overpass.private.coffee/api/interpreter","https://overpass-api.de/api/interpreter"];
  const ctrls=[];
@@ -425,24 +476,28 @@ async function loadBuilding(){
       let j;try{j=JSON.parse(txt);}catch(e){throw new Error("not json");}
       if(j.remark&&/error/i.test(j.remark))throw new Error(j.remark);
       if(!j.elements)throw new Error("no elements");
-      let total=0;
+      const memberWays={};
+      j.elements.forEach(function(e){if(e.type==="relation"&&e.members)e.members.forEach(function(m){if(m.type==="way")memberWays[m.ref]=true;});});
+      const buildings=[];
       j.elements.forEach(function(e){
-       if(!e.center)return;
-       const dx=(e.center.lon-lon)*111320*Math.cos(lat*Math.PI/180), dy=(e.center.lat-lat)*111320, d=Math.sqrt(dx*dx+dy*dy);
-       if(d<=100)total++;
+       if(e.type==="way"&&e.geometry&&!memberWays[e.id])buildings.push([e.geometry]);
+       else if(e.type==="relation"&&e.members){
+        const polys=e.members.filter(function(m){return m.geometry&&(m.role==="outer"||m.role==="");}).map(function(m){return m.geometry;});
+        if(polys.length)buildings.push(polys);
+       }
       });
-      resolve({count:total});
+      resolve(summariseBuildings(buildings));
      },function(){clearTimeout(to);if(++fails===endpoints.length)reject(new Error("all failed"));});
    });
   });
  };
  try{
-  let total;
-  try{const r1=await tryOnce(20000);total=r1.count;}
+  let result;
+  try{result=await tryOnce(20000);}
   catch(e1){
    try{
     await new Promise(function(r){setTimeout(r,1000);});
-    const r2=await tryOnce(20000);total=r2.count;
+    result=await tryOnce(20000);
    }catch(e2){
     // 最後の手段: OpenStreetMap本体から半径100m四方の建物を数える（四角い範囲なので円の面積に直す）
     const dLat=100/111320, dLon=100/(111320*Math.cos(lat*Math.PI/180));
@@ -453,21 +508,31 @@ async function loadBuilding(){
      const r=await fetch("https://api.openstreetmap.org/api/0.6/map?bbox="+bbox,{signal:c.signal});
      if(!r.ok)throw new Error("osm "+r.status);
      const txt=await r.text();
-     const ways=txt.match(/<way [\s\S]*?<\/way>/g)||[];
-     let n=0;ways.forEach(function(w){const m=w.match(/k="building" v="([^"]*)"/);if(m&&!/^(roof|shed|garage|carport|hut)$/.test(m[1]))n++;});
-     total=Math.round(n*Math.PI/4);
+     const nodes={};
+     (txt.match(/<node [^>]*>/g)||[]).forEach(function(t){
+      const id=t.match(/id="(\d+)"/),la=t.match(/lat="([\-0-9.]+)"/),lo=t.match(/lon="([\-0-9.]+)"/);
+      if(id&&la&&lo)nodes[id[1]]={lat:parseFloat(la[1]),lon:parseFloat(lo[1])};
+     });
+     const buildings=[];
+     (txt.match(/<way [\s\S]*?<\/way>/g)||[]).forEach(function(w){
+      const m=w.match(/k="building" v="([^"]*)"/);
+      if(!m||/^(roof|shed|garage|carport|hut)$/.test(m[1]))return;
+      const geom=(w.match(/<nd ref="(\d+)"/g)||[]).map(function(t){return nodes[t.match(/"(\d+)"/)[1]];}).filter(Boolean);
+      if(geom.length>=3)buildings.push([geom]);
+     });
+     result=summariseBuildings(buildings);
     }finally{clearTimeout(to);}
    }
   }
   if(token!==buildingToken||pToken!==placeToken)return;
   ctrls.forEach(function(c){try{c.abort();}catch(e){}});
-  saveBuildingCache(total);
-  const lv=levelFromCount(total);
-  building={status:"ok",count:total,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:"auto"};
+  saveBuildingCache(result.count,result.coverage);
+  const lv=levelFromBuildings(result.count,result.coverage);
+  building={status:"ok",count:result.count,coverage:result.coverage,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:"auto"};
  }catch(e){
   if(token!==buildingToken||pToken!==placeToken)return;
   // 失敗したら手選びの「ふつう」に戻す。次の地図タップで勝手に再試行しない
-  building={status:"fail",count:null,level:1,adjMean:0.3,adjMin:0.6,source:"manual"};
+  building={status:"fail",count:null,coverage:null,level:1,adjMean:0.3,adjMin:0.6,source:"manual"};
   buildingChoice="1";selectBuildingButton("1");
  }
  if(buildingTick){clearInterval(buildingTick);buildingTick=null;}
@@ -1092,10 +1157,10 @@ function cancelBuildingFetch(){
 }
 function setBuildingStateForChoice(){
  if(buildingChoice==="auto"){
-  building={status:"pending",count:null,level:1,adjMean:0.3,adjMin:0.6,source:"auto"};
+  building={status:"pending",count:null,coverage:null,level:1,adjMean:0.3,adjMin:0.6,source:"auto"};
  }else{
   const lv=parseInt(buildingChoice,10);
-  building={status:"ok",count:null,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:"manual"};
+  building={status:"ok",count:null,coverage:null,level:lv,adjMean:BLEVELS[lv].adjMean,adjMin:BLEVELS[lv].adjMin,source:"manual"};
  }
 }
 function markSettingsDirty(){
