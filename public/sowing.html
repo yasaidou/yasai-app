@@ -900,16 +900,16 @@ function calc(){
  const frostPct=Math.round(coldProp(c.ft,i+c.em,14)*100);
  const harvestMean=r1(avg("mean",h,7)), harvestMax=r1(avg("max",h,7));
  const summaryBullets=[];
- summaryBullets.push("気温：植える頃は平均"+meanTemp+"℃（適温 約"+c.t+"℃）で、"+(tempDiff<=1.5?"近いです。":(tempDiff<=4?"やや":"大きく")+(meanTemp>c.t?"高め":"低め")+(ok?"ですが、候補の中では条件のよい頃です。":"です。")));
+ summaryBullets.push("気温（適温 約"+c.t+"℃）：最適日の頃は平均"+meanTemp+"℃で"+(tempDiff<=1.5?"近いです。":(tempDiff<=4?"やや":"大きく")+(meanTemp>c.t?"高め":"低め")+(ok?"ですが、候補の中では条件のよい頃です。":"です。")));
  if(clim.soil0){
   const soilTemp=r1(avg("soil0",i,7)+mulchAdj), soilDiff=Math.abs(soilTemp-(c.t+1));
-  summaryBullets.push("地温：約"+soilTemp+"℃（目安 約"+(c.t+1)+"℃）で、"+(soilDiff<=1.5?"近いです。":(soilDiff<=4?"やや":"大きく")+(soilTemp>c.t+1?"高め":"低め")+"です。"));
+  summaryBullets.push("地温（目安 約"+(c.t+1)+"℃）：最適日の頃は約"+soilTemp+"℃で"+(soilDiff<=1.5?"近いです。":(soilDiff<=4?"やや":"大きく")+(soilTemp>c.t+1?"高め":"低め")+"です。"));
  }
- summaryBullets.push("寒さ：最初の2週間で最低気温が"+c.ft+"℃未満の日は約"+frostPct+"％です。"+(frostPct<=5?"危険は低いです。":frostPct<=20?"危険は比較的低いです。":"危険は残りますが、候補の中では小さい方です。"));
+ summaryBullets.push("寒さ：最初の2週間で最低気温が"+c.ft+"℃未満の日は約"+frostPct+"％です。"+(frostPct<=5?"霜の危険は低いです。":frostPct<=20?"危険は比較的低いです。":"危険は残りますが、候補の中では小さい方です。"));
  const harvestInRange=harvestMean>=c.hmin&&harvestMean<=c.hmax;
- summaryBullets.push("収穫時期：平均約"+harvestMean+"℃・最高約"+harvestMax+"℃（適した平均 "+c.hmin+"〜"+c.hmax+"℃）で、"+(harvestInRange?"範囲内です。":ok?"範囲をやや外れますが、候補の中では条件のよい頃です。":"範囲から外れています。"));
+ summaryBullets.push("収穫時期頃に適した平均気温（ "+c.hmin+"〜"+c.hmax+"℃）：平均約"+harvestMean+"℃・最高約"+harvestMax+"℃で"+(harvestInRange?"範囲内です。":ok?"範囲をやや外れますが、候補の中では条件のよい頃です。":"範囲から外れています。"));
  if(ok&&rainWeek>35&&!wetLover)summaryBullets.push(rainReason);
- else summaryBullets.push("雨："+afterAct+"1週間で約"+rainWeek+"mmと、"+(rainWeek<15?"少なめです。水やりに気をつけてください。":rainWeek<=35?"ほどほどです。":wetLover?name+"は湿り気が好きですが、水がたまる場所は避けてください。":"多めです。水はけのよい場所に植えてください。"));
+ else summaryBullets.push("雨量："+afterAct+"1週間で約"+rainWeek+"mmと、"+(rainWeek<15?"少なめです。水やりに気をつけてください。":rainWeek<=35?"ほどほどです。":wetLover?name+"は湿り気が好きですが、水がたまる場所は避けてください。":"多めです。水はけのよい場所に植えてください。"));
  if(ok&&ex.kind==="both")summaryBullets.push("種まきは"+fmt(datesFor(c,ex,b).seed)+"ごろ、苗の植え付けは"+fmt(datesFor(c,ex,b).seedling)+"ごろです。");
  const seasonNote=seasonChoice==="秋"
   ?"早すぎると暑く、遅すぎると寒さで育ちが遅くなります。"
