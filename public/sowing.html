@@ -215,15 +215,28 @@ let lat=null, lon=null, elev=null, gridElev=null, gridLat=null, gridLon=null, gr
 let clim=null, climRaw=null, gridInfo="", radSource="日射量";
 let dataWarnings=[], usingFallback=false, placeToken=0, placeLoading=false;
 let climateTick=null, climateTickToken=0, climateStarted=0;
+let placeLoadStarted=0, climateCooldownUntil=0, climate429Count=0;
+function noteClimate429(){climate429Count++;climateCooldownUntil=Date.now()+(climate429Count>=2?300000:60000);}
+function nearestClimateCache(){let best=null,bd=0.15;climateCache.forEach(function(v,k){const p=k.split(",");const dy=parseFloat(p[0])-lat,dx=(parseFloat(p[1])-lon)*Math.cos(lat*Math.PI/180);const d=Math.sqrt(dx*dx+dy*dy);if(d<bd){bd=d;best=v;}});return best;}
 // 地図を何回も押した時に通信が詰まらないよう、最後のタップだけ取得し、古い通信は止める
 let placeCtrl=null, placeTimer=null;
 const climateCache=new Map(); // 近い場所の気候データを使い回す（最大20か所）
 const gridPlaceCache=new Map();
 function abortError(){const e=new Error("aborted");e.name="AbortError";return e;}
-async function fetchJson(url,signal){
- const r=await fetch(url,signal?{signal:signal}:undefined);
- if(!r.ok){const e=new Error("http "+r.status);e.status=r.status;throw e;}
- return r.json();
+async function fetchJson(url,signal,timeoutMs){
+ const ctrl=("AbortController" in window)?new AbortController():null;
+ let timedOut=false;
+ const onAbort=function(){if(ctrl)ctrl.abort();};
+ if(signal){if(signal.aborted)throw abortError();signal.addEventListener("abort",onAbort);}
+ const timer=(ctrl&&timeoutMs)?setTimeout(function(){timedOut=true;ctrl.abort();},timeoutMs):null;
+ try{
+  const r=await fetch(url,ctrl?{signal:ctrl.signal}:(signal?{signal:signal}:undefined));
+  if(!r.ok){const e=new Error("http "+r.status);e.status=r.status;throw e;}
+  return await r.json();
+ }catch(e){
+  if(timedOut){const te=new Error("timeout");te.name="TimeoutError";throw te;}
+  throw e;
+ }finally{if(timer)clearTimeout(timer);if(signal)signal.removeEventListener("abort",onAbort);}
 }
 function sleepAbort(ms,signal){
  return new Promise(function(res,rej){
@@ -247,7 +260,8 @@ function startClimateProgress(token){
   if(token!==placeToken||!placeLoading){stopClimateProgress();return;} // 古いタップの表示は止める
   const sec=Math.floor((Date.now()-climateStarted)/1000);
   let extra="";
-  if(sec>=30)extra="<br><span style='font-size:20px;color:#444'>通信に時間がかかっています。もう少しお待ちください。</span>";
+  if(sec>=45)extra="<br><span style='font-size:20px;color:#444'>通信に時間がかかっています。「最適日を計算する」ボタンをもう一度押すと、調べ直します。</span>";
+  else if(sec>=30)extra="<br><span style='font-size:20px;color:#444'>通信に時間がかかっています。もう少しお待ちください。</span>";
   else if(sec>=15)extra="<br><span style='font-size:20px;color:#444'>少し時間がかかっています。そのままお待ちください。</span>";
   document.getElementById("result").innerHTML="過去5年の気候を調べています…<br><span style='font-size:20px;color:#444'>（"+sec+"秒経過、ふつう5〜15秒くらい）</span>"+extra;
  };
@@ -935,42 +949,53 @@ async function loadClimate(token,signal){
   // それでも取れなければ再解析の日射量で代用し、画面に注意を出す
   const satUrl="https://satellite-api.open-meteo.com/v1/archive?latitude="+lat+"&longitude="+lon+
    "&start_date=2021-01-01&end_date=2025-12-31&daily=shortwave_radiation_sum&timezone=Asia%2FTokyo&models=jma_jaxa_himawari";
-  const cacheKey=lat.toFixed(2)+","+lon.toFixed(2);
+  const cacheKey=(Math.round(lat*20)/20).toFixed(2)+","+(Math.round(lon*20)/20).toFixed(2);
   let j,sat;
   if(climateCache.has(cacheKey)){
    const c=climateCache.get(cacheKey);j=c.j;sat=c.sat;
+  }else if(Date.now()<climateCooldownUntil&&nearestClimateCache()){
+   const c=nearestClimateCache();j=c.j;sat=c.sat;
+   dataWarnings.push("気候データの取得先が混んでいるため、近くの場所の気候データで計算しています。");
   }else{
    const satCtrl=("AbortController" in window)?new AbortController():null;
    if(signal&&satCtrl)signal.addEventListener("abort",function(){satCtrl.abort();});
    const satSignal=satCtrl?satCtrl.signal:signal;
    const satPromise=(async function(){
-    for(let attempt=0;attempt<3;attempt++){
+    for(let attempt=0;attempt<2;attempt++){
      try{
-      const sj=await fetchJson(satUrl,satSignal);
+      const sj=await fetchJson(satUrl,satSignal,12000);
       const vals=sj.daily&&sj.daily.shortwave_radiation_sum;
       if(sj.daily&&sj.daily.time&&vals&&vals.some(function(v){return v!=null;}))return sj.daily;
       throw new Error("satellite no data");
      }catch(e){
       if(e.name==="AbortError"||e.status===429)return null; // 止めた時・混んでいる時は取り直さない
-      if(attempt<2){try{await sleepAbort(attempt===0?1500:3000,satSignal);}catch(e2){return null;}}
+      if(attempt<1){try{await sleepAbort(1000,satSignal);}catch(e2){return null;}}
      }
     }
     return null;
    })();
-   try{j=await fetchJson(url,signal);}catch(e){if(satCtrl)satCtrl.abort();throw e;}
+   try{j=await fetchJson(url,signal,30000);}catch(e){
+    if(satCtrl)satCtrl.abort();
+    if(e.name==="AbortError")throw e;
+    if(e.status===429)noteClimate429();
+    const near=nearestClimateCache();
+    if(!near)throw e;
+    j=near.j;sat=near.sat;
+    dataWarnings.push("気候データの取得先が混んでいるため、近くの場所の気候データで計算しています。");
+   }
    if(token!==placeToken)return;
    if(!j.daily||!j.daily.time)throw new Error("no data");
-   sat=await satPromise;
+   if(sat===undefined)sat=await Promise.race([satPromise,sleepAbort(15000,signal).then(function(){if(satCtrl)satCtrl.abort();return null;},function(){return null;})]);
    if(token!==placeToken)return;
    climateCache.set(cacheKey,{j:j,sat:sat});
-   if(climateCache.size>20)climateCache.delete(climateCache.keys().next().value);
+   if(climateCache.size>40)climateCache.delete(climateCache.keys().next().value);
   }
   gridLat=(j.latitude!=null)?j.latitude:null;
   gridLon=(j.longitude!=null)?j.longitude:null;
   await reverseGridPlace(token,signal);
   if(token!==placeToken)return;
   const satOk=!!(sat&&sat.time.length===j.daily.time.length);
-  usingFallback=false;
+  usingFallback=false;climate429Count=0;
   gridElev=(j.elevation!=null)?j.elevation:null;
   elevAdj=(elevOk&&gridElev!=null)?(gridElev-elev)*0.0065:0;
   const missing=buildClim(j.daily,satOk?sat:null);
@@ -979,23 +1004,25 @@ async function loadClimate(token,signal){
   if(missing.length)dataWarnings.push(missing.join("・")+"のデータが取れなかったため、その分は計算に入れていません。");
  }catch(e){
   if(token!==placeToken||e.name==="AbortError")return;
+  if(e.status===429&&Date.now()>=climateCooldownUntil)noteClimate429();
   gridElev=null;gridLat=null;gridLon=null;gridPlaceName="";elevAdj=0;
   fallbackClim();
   dataWarnings.push(e.status===429?
-   "気候データの取得先が混んでいます。海老名付近の目安で計算しています。1分くらい待ってから、「最適日を計算する」ボタンをもう一度押してください。":
+   (climate429Count>=2?"短い時間に何回も場所を変えて調べると、気象データの取得先の制限で、しばらく計算できないことがあります。海老名付近の目安で計算しています。5分くらい待ってから、「最適日を計算する」ボタンをもう一度押してください。何回も押すと、もっと混んでしまいます。":"短い時間に何回も場所を変えて調べると、気象データの取得先の制限で、しばらく計算できないことがあります。海老名付近の目安で計算しています。1分くらい待ってから、「最適日を計算する」ボタンをもう一度押してください。"):
    "気候データを取得できなかったため、海老名付近の目安で計算しています。実際の場所とは違うことがあります。少し待ってから、「最適日を計算する」ボタンをもう一度押してください。");
  }
  if(token!==placeToken)return;
  stopClimateProgress();
  placeLoading=false;
  updateWarnings();
- calc();finishCalculationIfDone();
+ if(!calc()){activeCalcVersion=settingsVersion;if(!calc())document.getElementById("result").textContent="計算できませんでした。少し待ってから、「最適日を計算する」ボタンをもう一度押してください。";}
+ finishCalculationIfDone();
 }
 async function runPlace(token,signal){
  loadBuilding();
  const elevP=(async function(){
   try{
-   const j=await fetchJson("https://api.open-meteo.com/v1/elevation?latitude="+lat+"&longitude="+lon,signal);
+   const j=await fetchJson("https://api.open-meteo.com/v1/elevation?latitude="+lat+"&longitude="+lon,signal,8000);
    if(token!==placeToken)return;
    if(j.elevation&&j.elevation[0]!=null){elev=j.elevation[0];elevOk=true;}
    else dataWarnings.push("標高を調べられなかったため、標高による気温の補正はしていません。");
@@ -1006,7 +1033,7 @@ async function runPlace(token,signal){
  })();
  const nameP=(async function(){
   try{
-   const j=await fetchJson("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+lat+"&lon="+lon+"&zoom=18&accept-language=ja",signal);
+   const j=await fetchJson("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+lat+"&lon="+lon+"&zoom=18&accept-language=ja",signal,8000);
    const a=j.address||{};
    if(token!==placeToken)return;
    placeName=[a.state,a.city||a.town||a.village,a.suburb||a.neighbourhood,a.road].filter(Boolean).join("")||j.display_name||"選んだ場所";
@@ -1140,23 +1167,31 @@ function startCalculation(){
   return;
  }
  calculationRequested=true;activeCalcVersion=settingsVersion;
- if(placeLoading){
+ document.getElementById("result").textContent="調べています…少しお待ちください。";
+ if(placeLoading&&Date.now()-placeLoadStarted<=45000){
   startClimateProgress(placeToken);
- }else if(!clim||usingFallback){
+ }else if(!clim||usingFallback||placeLoading){
+  if(Date.now()<climateCooldownUntil&&!nearestClimateCache()){
+   const sec=Math.max(1,Math.ceil((climateCooldownUntil-Date.now())/1000));
+   document.getElementById("result").textContent="短い時間に何回も場所を変えて調べると、気象データの取得先の制限で、しばらく計算できないことがあります。あと約"+sec+"秒待ってから、「最適日を計算する」ボタンをもう一度押してください。";
+   document.getElementById("result").scrollIntoView({behavior:"smooth",block:"start"});
+   return;
+  }
   // 場所の気候などを調べてから計算する（目安計算の時は取り直す）
   const token=++placeToken;
   if(placeCtrl){try{placeCtrl.abort();}catch(e){}}
   placeCtrl=("AbortController" in window)?new AbortController():null;
   if(placeTimer){clearTimeout(placeTimer);placeTimer=null;}
-  placeLoading=true;weatherToken++;
+  placeLoading=true;placeLoadStarted=Date.now();weatherToken++;
   clim=null;climRaw=null;dataWarnings=[];updateWarnings();
   clearResultDisplay();
   startClimateProgress(token);
   runPlace(token,placeCtrl?placeCtrl.signal:null);
  }else if(buildingChoice==="auto"&&building.count==null&&building.status!=="loading"){
-  loadBuilding(); // 建物の多さを調べてから計算する
- }else if(building.status!=="loading"){
-  applyBuilding();calc();
+  document.getElementById("result").textContent="建物の多さを調べています…終わるまでは「ふつう」で計算します。";
+  loadBuilding();
+ }else{
+  applyBuilding();if(!calc())document.getElementById("result").textContent="建物の多さを調べています…終わるまでは「ふつう」で計算します。";
  }
  document.getElementById("result").scrollIntoView({behavior:"smooth",block:"start"});
 }

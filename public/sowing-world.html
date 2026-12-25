@@ -191,14 +191,27 @@ let lat=null, lon=null, elev=null, gridElev=null, gridLat=null, gridLon=null, gr
 let clim=null, climRaw=null, gridInfo="", radSource="Solar radiation";
 let dataWarnings=[], usingFallback=false, placeToken=0, placeLoading=false;
 let climateTick=null, climateTickToken=0, climateStarted=0;
+let placeLoadStarted=0, climateCooldownUntil=0, climate429Count=0;
+function noteClimate429(){climate429Count++;climateCooldownUntil=Date.now()+(climate429Count>=2?300000:60000);}
+function nearestClimateCache(){let best=null,bd=0.15;climateCache.forEach(function(v,k){const p=k.split(",");const dy=parseFloat(p[0])-lat,dx=(parseFloat(p[1])-lon)*Math.cos(lat*Math.PI/180);const d=Math.sqrt(dx*dx+dy*dy);if(d<bd){bd=d;best=v;}});return best;}
 let placeCtrl=null, placeTimer=null;
 const climateCache=new Map();
 const gridPlaceCache=new Map();
 function abortError(){const e=new Error("aborted");e.name="AbortError";return e;}
-async function fetchJson(url,signal){
- const r=await fetch(url,signal?{signal:signal}:undefined);
- if(!r.ok){const e=new Error("http "+r.status);e.status=r.status;throw e;}
- return r.json();
+async function fetchJson(url,signal,timeoutMs){
+ const ctrl=("AbortController" in window)?new AbortController():null;
+ let timedOut=false;
+ const onAbort=function(){if(ctrl)ctrl.abort();};
+ if(signal){if(signal.aborted)throw abortError();signal.addEventListener("abort",onAbort);}
+ const timer=(ctrl&&timeoutMs)?setTimeout(function(){timedOut=true;ctrl.abort();},timeoutMs):null;
+ try{
+  const r=await fetch(url,ctrl?{signal:ctrl.signal}:(signal?{signal:signal}:undefined));
+  if(!r.ok){const e=new Error("http "+r.status);e.status=r.status;throw e;}
+  return await r.json();
+ }catch(e){
+  if(timedOut){const te=new Error("timeout");te.name="TimeoutError";throw te;}
+  throw e;
+ }finally{if(timer)clearTimeout(timer);if(signal)signal.removeEventListener("abort",onAbort);}
 }
 function sleepAbort(ms,signal){
  return new Promise(function(res,rej){
@@ -222,7 +235,8 @@ function startClimateProgress(token){
   if(token!==placeToken||!placeLoading){stopClimateProgress();return;}
   const sec=Math.floor((Date.now()-climateStarted)/1000);
   let extra="";
-  if(sec>=30)extra="<br><span style='font-size:20px;color:#444'>The connection is taking time. Please wait a little more.</span>";
+  if(sec>=45)extra="<br><span style='font-size:20px;color:#444'>The connection is taking time. Press the 'Calculate the best day' button again to check again.</span>";
+  else if(sec>=30)extra="<br><span style='font-size:20px;color:#444'>The connection is taking time. Please wait a little more.</span>";
   else if(sec>=15)extra="<br><span style='font-size:20px;color:#444'>It is taking a little time. Please keep waiting.</span>";
   document.getElementById("result").innerHTML="Checking the climate of the past 5 years...<br><span style='font-size:20px;color:#444'> ("+sec+" seconds passed, usually about 5-15 seconds)</span>"+extra;
  };
@@ -874,42 +888,53 @@ async function loadClimate(token,signal){
    "&start_date=2021-01-01&end_date=2025-12-31&daily=temperature_2m_mean,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,wind_speed_10m_mean,precipitation_sum,sunshine_duration,soil_temperature_0_to_7cm_mean,soil_temperature_7_to_28cm_mean,soil_moisture_0_to_7cm_mean,shortwave_radiation_sum&timezone=auto&elevation=nan";
   const satUrl="https://satellite-api.open-meteo.com/v1/archive?latitude="+lat+"&longitude="+lon+
    "&start_date=2021-01-01&end_date=2025-12-31&daily=shortwave_radiation_sum&timezone=auto&models=jma_jaxa_himawari";
-  const cacheKey=lat.toFixed(2)+","+lon.toFixed(2);
+  const cacheKey=(Math.round(lat*20)/20).toFixed(2)+","+(Math.round(lon*20)/20).toFixed(2);
   let j,sat;
   if(climateCache.has(cacheKey)){
    const c=climateCache.get(cacheKey);j=c.j;sat=c.sat;
+  }else if(Date.now()<climateCooldownUntil&&nearestClimateCache()){
+   const c=nearestClimateCache();j=c.j;sat=c.sat;
+   dataWarnings.push("The climate-data source is busy, so this is calculated with climate data from a nearby place.");
   }else{
    const satCtrl=("AbortController" in window)?new AbortController():null;
    if(signal&&satCtrl)signal.addEventListener("abort",function(){satCtrl.abort();});
    const satSignal=satCtrl?satCtrl.signal:signal;
    const satPromise=(async function(){
-    for(let attempt=0;attempt<3;attempt++){
+    for(let attempt=0;attempt<2;attempt++){
      try{
-      const sj=await fetchJson(satUrl,satSignal);
+      const sj=await fetchJson(satUrl,satSignal,12000);
       const vals=sj.daily&&sj.daily.shortwave_radiation_sum;
       if(sj.daily&&sj.daily.time&&vals&&vals.some(function(v){return v!=null;}))return sj.daily;
       throw new Error("satellite no data");
      }catch(e){
       if(e.name==="AbortError"||e.status===429)return null;
-      if(attempt<2){try{await sleepAbort(attempt===0?1500:3000,satSignal);}catch(e2){return null;}}
+      if(attempt<1){try{await sleepAbort(1000,satSignal);}catch(e2){return null;}}
      }
     }
     return null;
    })();
-   try{j=await fetchJson(url,signal);}catch(e){if(satCtrl)satCtrl.abort();throw e;}
+   try{j=await fetchJson(url,signal,30000);}catch(e){
+    if(satCtrl)satCtrl.abort();
+    if(e.name==="AbortError")throw e;
+    if(e.status===429)noteClimate429();
+    const near=nearestClimateCache();
+    if(!near)throw e;
+    j=near.j;sat=near.sat;
+    dataWarnings.push("The climate-data source is busy, so this is calculated with climate data from a nearby place.");
+   }
    if(token!==placeToken)return;
    if(!j.daily||!j.daily.time)throw new Error("no data");
-   sat=await satPromise;
+   if(sat===undefined)sat=await Promise.race([satPromise,sleepAbort(15000,signal).then(function(){if(satCtrl)satCtrl.abort();return null;},function(){return null;})]);
    if(token!==placeToken)return;
    climateCache.set(cacheKey,{j:j,sat:sat});
-   if(climateCache.size>20)climateCache.delete(climateCache.keys().next().value);
+   if(climateCache.size>40)climateCache.delete(climateCache.keys().next().value);
   }
   gridLat=(j.latitude!=null)?j.latitude:null;
   gridLon=(j.longitude!=null)?j.longitude:null;
   await reverseGridPlace(token,signal);
   if(token!==placeToken)return;
   const satOk=!!(sat&&sat.time.length===j.daily.time.length);
-  usingFallback=false;
+  usingFallback=false;climate429Count=0;
   gridElev=(j.elevation!=null)?j.elevation:null;
   elevAdj=(elevOk&&gridElev!=null)?(gridElev-elev)*0.0065:0;
   const missing=buildClim(j.daily,satOk?sat:null);
@@ -918,23 +943,25 @@ async function loadClimate(token,signal){
   if(missing.length)dataWarnings.push(missing.join("• ")+" data could not be obtained, so that part is not included in the calculation.");
  }catch(e){
   if(token!==placeToken||e.name==="AbortError")return;
+  if(e.status===429&&Date.now()>=climateCooldownUntil)noteClimate429();
   gridElev=null;gridLat=null;gridLon=null;gridPlaceName="";elevAdj=0;
   fallbackClim();
   dataWarnings.push(e.status===429?
-   "The climate-data source is busy. This is calculated with a sample temperate-climate estimate. Please wait about a minute and press the 'Calculate the best day' button again.":
+   (climate429Count>=2?"If you check many places in a short time, the weather-data provider may limit requests and calculation may be unavailable for a while. This is calculated with a sample temperate-climate estimate. Please wait about 5 minutes and press the 'Calculate the best day' button again. Pressing many times makes it busier.":"If you check many places in a short time, the weather-data provider may limit requests and calculation may be unavailable for a while. This is calculated with a sample temperate-climate estimate. Please wait about a minute and press the 'Calculate the best day' button again."):
    "Climate data could not be obtained, so this is calculated with a sample temperate-climate estimate. It may differ from your actual place. Please wait a little and press the 'Calculate the best day' button again.");
  }
  if(token!==placeToken)return;
  stopClimateProgress();
  placeLoading=false;
  updateWarnings();
- calc();finishCalculationIfDone();
+ if(!calc()){activeCalcVersion=settingsVersion;if(!calc())document.getElementById("result").textContent="Could not calculate. Please wait a little, then press the 'Calculate the best day' button again.";}
+ finishCalculationIfDone();
 }
 async function runPlace(token,signal){
  loadBuilding();
  const elevP=(async function(){
   try{
-   const j=await fetchJson("https://api.open-meteo.com/v1/elevation?latitude="+lat+"&longitude="+lon,signal);
+   const j=await fetchJson("https://api.open-meteo.com/v1/elevation?latitude="+lat+"&longitude="+lon,signal,8000);
    if(token!==placeToken)return;
    if(j.elevation&&j.elevation[0]!=null){elev=j.elevation[0];elevOk=true;}
    else dataWarnings.push("Elevation could not be checked, so no elevation temperature adjustment is made.");
@@ -945,7 +972,7 @@ async function runPlace(token,signal){
  })();
  const nameP=(async function(){
   try{
-   const j=await fetchJson("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+lat+"&lon="+lon+"&zoom=18&accept-language=en",signal);
+   const j=await fetchJson("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+lat+"&lon="+lon+"&zoom=18&accept-language=en",signal,8000);
    const a=j.address||{};
    if(token!==placeToken)return;
    placeName=[a.state,a.city||a.town||a.village,a.suburb||a.neighbourhood,a.road].filter(Boolean).join(", ")||j.display_name||"Chosen place";
@@ -1076,22 +1103,30 @@ function startCalculation(){
   return;
  }
  calculationRequested=true;activeCalcVersion=settingsVersion;
- if(placeLoading){
+ document.getElementById("result").textContent="Checking... please wait a little.";
+ if(placeLoading&&Date.now()-placeLoadStarted<=45000){
   startClimateProgress(placeToken);
- }else if(!clim||usingFallback){
+ }else if(!clim||usingFallback||placeLoading){
+  if(Date.now()<climateCooldownUntil&&!nearestClimateCache()){
+   const sec=Math.max(1,Math.ceil((climateCooldownUntil-Date.now())/1000));
+   document.getElementById("result").textContent="The climate-data source is busy. Please wait about "+sec+" more seconds, then press the 'Calculate the best day' button again.";
+   document.getElementById("result").scrollIntoView({behavior:"smooth",block:"start"});
+   return;
+  }
   const token=++placeToken;
   if(placeCtrl){try{placeCtrl.abort();}catch(e){}}
   placeCtrl=("AbortController" in window)?new AbortController():null;
   if(placeTimer){clearTimeout(placeTimer);placeTimer=null;}
-  placeLoading=true;weatherToken++;
+  placeLoading=true;placeLoadStarted=Date.now();weatherToken++;
   clim=null;climRaw=null;dataWarnings=[];updateWarnings();
   clearResultDisplay();
   startClimateProgress(token);
   runPlace(token,placeCtrl?placeCtrl.signal:null);
  }else if(buildingChoice==="auto"&&building.count==null&&building.status!=="loading"){
+  document.getElementById("result").textContent="Checking how built-up the area is... until it finishes, this is calculated as normal.";
   loadBuilding();
- }else if(building.status!=="loading"){
-  applyBuilding();calc();
+ }else{
+  applyBuilding();if(!calc())document.getElementById("result").textContent="Checking how built-up the area is... until it finishes, this is calculated as normal.";
  }
  document.getElementById("result").scrollIntoView({behavior:"smooth",block:"start"});
 }
