@@ -213,11 +213,14 @@ const EXTRA={
 const ML=[31,28,31,30,31,30,31,31,30,31,30,31];
 let lat=null, lon=null, elev=null, gridElev=null, gridLat=null, gridLon=null, gridPlaceName="", elevAdj=0, elevOk=false, placeName="";
 let clim=null, climRaw=null, gridInfo="", radSource="日射量";
-let dataWarnings=[], usingFallback=false, placeToken=0, placeLoading=false;
+let dataWarnings=[], usingFallback=false, placeToken=0, placeLoading=false, climateUnavailable=false;
 let climateTick=null, climateTickToken=0, climateStarted=0;
 let placeLoadStarted=0, climateCooldownUntil=0, climate429Count=0;
 function noteClimate429(){climate429Count++;climateCooldownUntil=Date.now()+(climate429Count>=2?300000:60000);}
 function nearestClimateCache(){let best=null,bd=0.15;climateCache.forEach(function(v,k){const p=k.split(",");const dy=parseFloat(p[0])-lat,dx=(parseFloat(p[1])-lon)*Math.cos(lat*Math.PI/180);const d=Math.sqrt(dx*dx+dy*dy);if(d<bd){bd=d;best=v;}});return best;}
+const CLIMATE_LIMIT_MESSAGE="短い時間に何回も場所を変えて調べると、気象データの取得先の制限で、しばらく計算できないことがあります。その時は1分から5分くらい待ってから、もう一度押してください。";
+// 海老名付近の目安は、海老名から約50km以内の場所でだけ使う。遠い場所（硫黄島など）では使わない
+function fallbackAllowed(){if(lat==null||lon==null)return false;const dy=(lat-35.45)*111,dx=(lon-139.39)*111*Math.cos(lat*Math.PI/180);return Math.sqrt(dx*dx+dy*dy)<=50;}
 // 地図を何回も押した時に通信が詰まらないよう、最後のタップだけ取得し、古い通信は止める
 let placeCtrl=null, placeTimer=null;
 const climateCache=new Map(); // 近い場所の気候データを使い回す（最大20か所）
@@ -1046,7 +1049,7 @@ async function loadClimate(token,signal){
     const near=nearestClimateCache();
     if(!near)throw e;
     j=near.j;sat=near.sat;
-    dataWarnings.push("気候データの取得先が混んでいるため、近くの場所の気候データで計算しています。");
+    dataWarnings.push(e.status===429?"気候データの取得先が混んでいるため、近くの場所の気候データで計算しています。":"気候データを取得できなかったため、近くの場所の気候データで計算しています。");
    }
    if(token!==placeToken)return;
    if(!j.daily||!j.daily.time)throw new Error("no data");
@@ -1060,7 +1063,7 @@ async function loadClimate(token,signal){
   await reverseGridPlace(token,signal);
   if(token!==placeToken)return;
   const satOk=!!(sat&&sat.time.length===j.daily.time.length);
-  usingFallback=false;climate429Count=0;
+  usingFallback=false;climateUnavailable=false;climate429Count=0;
   gridElev=(j.elevation!=null)?j.elevation:null;
   elevAdj=(elevOk&&gridElev!=null)?(gridElev-elev)*0.0065:0;
   const missing=buildClim(j.daily,satOk?sat:null);
@@ -1071,16 +1074,22 @@ async function loadClimate(token,signal){
   if(token!==placeToken||e.name==="AbortError")return;
   if(e.status===429&&Date.now()>=climateCooldownUntil)noteClimate429();
   gridElev=null;gridLat=null;gridLon=null;gridPlaceName="";elevAdj=0;
+  if(!fallbackAllowed()){
+   // 遠い場所では海老名の目安で計算しない。最適日は出さず、案内文だけ出す
+   clim=null;climRaw=null;usingFallback=false;climateUnavailable=true;gridInfo="";
+  }else{
+  climateUnavailable=false;
   fallbackClim();
   dataWarnings.push(e.status===429?
    (climate429Count>=2?"短い時間に何回も場所を変えて調べると、気象データの取得先の制限で、しばらく計算できないことがあります。海老名付近の目安で計算しています。5分くらい待ってから、「最適日を計算する」ボタンをもう一度押してください。何回も押すと、もっと混んでしまいます。":"短い時間に何回も場所を変えて調べると、気象データの取得先の制限で、しばらく計算できないことがあります。海老名付近の目安で計算しています。1分くらい待ってから、「最適日を計算する」ボタンをもう一度押してください。"):
-   "気候データを取得できなかったため、海老名付近の目安で計算しています。実際の場所とは違うことがあります。少し待ってから、「最適日を計算する」ボタンをもう一度押してください。");
+   "気候データを取得できなかったため、海老名付近の目安で計算しています。実際の場所とは違うことがあります。1分から5分くらい待ってから、「最適日を計算する」ボタンをもう一度押してください。");
+  }
  }
  if(token!==placeToken)return;
  stopClimateProgress();
  placeLoading=false;
  updateWarnings();
- if(!calc()){activeCalcVersion=settingsVersion;if(!calc())document.getElementById("result").textContent="計算できませんでした。少し待ってから、「最適日を計算する」ボタンをもう一度押してください。";}
+ if(climateUnavailable){clearResultDisplay();document.getElementById("result").textContent=CLIMATE_LIMIT_MESSAGE;}else if(!calc()){activeCalcVersion=settingsVersion;if(!calc())document.getElementById("result").textContent="計算できませんでした。1分から5分くらい待ってから、「最適日を計算する」ボタンをもう一度押してください。";}
  finishCalculationIfDone();
 }
 async function runPlace(token,signal){
@@ -1122,7 +1131,7 @@ function setPlace(la,lo){
  placeLoading=false;weatherToken++;
  stopClimateProgress();
  cancelBuildingFetch();
- lat=la;lon=lo;elev=null;gridElev=null;gridLat=null;gridLon=null;gridPlaceName="";elevAdj=0;elevOk=false;usingFallback=false;dataWarnings=[];updateWarnings();
+ lat=la;lon=lo;elev=null;gridElev=null;gridLat=null;gridLon=null;gridPlaceName="";elevAdj=0;elevOk=false;usingFallback=false;climateUnavailable=false;dataWarnings=[];updateWarnings();
  clim=null;climRaw=null;placeName="";gridInfo="";radSource="日射量";
  if(marker)marker.setLatLng([lat,lon]);else marker=L.marker([lat,lon]).addTo(map);
  if(areaCircle){areaCircle.setLatLng([lat,lon]);areaCircle.setRadius(100);}else areaCircle=L.circle([lat,lon],{radius:100,color:"#2e6b2e",weight:2,fillOpacity:0.08}).addTo(map); // 建物を数える半径100mの範囲
@@ -1248,7 +1257,7 @@ function startCalculation(){
   placeCtrl=("AbortController" in window)?new AbortController():null;
   if(placeTimer){clearTimeout(placeTimer);placeTimer=null;}
   placeLoading=true;placeLoadStarted=Date.now();weatherToken++;
-  clim=null;climRaw=null;dataWarnings=[];updateWarnings();
+  clim=null;climRaw=null;climateUnavailable=false;dataWarnings=[];updateWarnings();
   clearResultDisplay();
   startClimateProgress(token);
   runPlace(token,placeCtrl?placeCtrl.signal:null);

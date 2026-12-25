@@ -189,11 +189,12 @@ const EXTRA={
 const ML=[31,28,31,30,31,30,31,31,30,31,30,31];
 let lat=null, lon=null, elev=null, gridElev=null, gridLat=null, gridLon=null, gridPlaceName="", elevAdj=0, elevOk=false, placeName="";
 let clim=null, climRaw=null, gridInfo="", radSource="Solar radiation";
-let dataWarnings=[], usingFallback=false, placeToken=0, placeLoading=false;
+let dataWarnings=[], usingFallback=false, placeToken=0, placeLoading=false, climateUnavailable=false;
 let climateTick=null, climateTickToken=0, climateStarted=0;
 let placeLoadStarted=0, climateCooldownUntil=0, climate429Count=0;
 function noteClimate429(){climate429Count++;climateCooldownUntil=Date.now()+(climate429Count>=2?300000:60000);}
 function nearestClimateCache(){let best=null,bd=0.15;climateCache.forEach(function(v,k){const p=k.split(",");const dy=parseFloat(p[0])-lat,dx=(parseFloat(p[1])-lon)*Math.cos(lat*Math.PI/180);const d=Math.sqrt(dx*dx+dy*dy);if(d<bd){bd=d;best=v;}});return best;}
+const CLIMATE_LIMIT_MESSAGE="If you check many places in a short time, the weather-data provider may limit requests and calculation may be unavailable for a while. Please wait about 1 to 5 minutes and press the 'Calculate the best day' button again.";
 let placeCtrl=null, placeTimer=null;
 const climateCache=new Map();
 const gridPlaceCache=new Map();
@@ -985,7 +986,7 @@ async function loadClimate(token,signal){
     const near=nearestClimateCache();
     if(!near)throw e;
     j=near.j;sat=near.sat;
-    dataWarnings.push("The climate-data source is busy, so this is calculated with climate data from a nearby place.");
+    dataWarnings.push(e.status===429?"The climate-data source is busy, so this is calculated with climate data from a nearby place.":"Climate data could not be obtained, so this is calculated with climate data from a nearby place.");
    }
    if(token!==placeToken)return;
    if(!j.daily||!j.daily.time)throw new Error("no data");
@@ -999,7 +1000,7 @@ async function loadClimate(token,signal){
   await reverseGridPlace(token,signal);
   if(token!==placeToken)return;
   const satOk=!!(sat&&sat.time.length===j.daily.time.length);
-  usingFallback=false;climate429Count=0;
+  usingFallback=false;climateUnavailable=false;climate429Count=0;
   gridElev=(j.elevation!=null)?j.elevation:null;
   elevAdj=(elevOk&&gridElev!=null)?(gridElev-elev)*0.0065:0;
   const missing=buildClim(j.daily,satOk?sat:null);
@@ -1010,16 +1011,15 @@ async function loadClimate(token,signal){
   if(token!==placeToken||e.name==="AbortError")return;
   if(e.status===429&&Date.now()>=climateCooldownUntil)noteClimate429();
   gridElev=null;gridLat=null;gridLon=null;gridPlaceName="";elevAdj=0;
-  fallbackClim();
-  dataWarnings.push(e.status===429?
-   (climate429Count>=2?"If you check many places in a short time, the weather-data provider may limit requests and calculation may be unavailable for a while. This is calculated with a sample temperate-climate estimate. Please wait about 5 minutes and press the 'Calculate the best day' button again. Pressing many times makes it busier.":"If you check many places in a short time, the weather-data provider may limit requests and calculation may be unavailable for a while. This is calculated with a sample temperate-climate estimate. Please wait about a minute and press the 'Calculate the best day' button again."):
-   "Climate data could not be obtained, so this is calculated with a sample temperate-climate estimate. It may differ from your actual place. Please wait a little and press the 'Calculate the best day' button again.");
+  // The sample climate has no place of its own, so it is never substituted for a real place.
+  // Only genuinely nearby cached data (handled above) may stand in; otherwise show no date.
+  clim=null;climRaw=null;usingFallback=false;climateUnavailable=true;gridInfo="";
  }
  if(token!==placeToken)return;
  stopClimateProgress();
  placeLoading=false;
  updateWarnings();
- if(!calc()){activeCalcVersion=settingsVersion;if(!calc())document.getElementById("result").textContent="Could not calculate. Please wait a little, then press the 'Calculate the best day' button again.";}
+ if(climateUnavailable){clearResultDisplay();document.getElementById("result").textContent=CLIMATE_LIMIT_MESSAGE;}else if(!calc()){activeCalcVersion=settingsVersion;if(!calc())document.getElementById("result").textContent="Could not calculate. Please wait about 1 to 5 minutes, then press the 'Calculate the best day' button again.";}
  finishCalculationIfDone();
 }
 async function runPlace(token,signal){
@@ -1060,7 +1060,7 @@ function setPlace(la,lo){
  placeLoading=false;weatherToken++;
  stopClimateProgress();
  cancelBuildingFetch();
- lat=la;lon=lo;elev=null;gridElev=null;gridLat=null;gridLon=null;gridPlaceName="";elevAdj=0;elevOk=false;usingFallback=false;dataWarnings=[];updateWarnings();
+ lat=la;lon=lo;elev=null;gridElev=null;gridLat=null;gridLon=null;gridPlaceName="";elevAdj=0;elevOk=false;usingFallback=false;climateUnavailable=false;dataWarnings=[];updateWarnings();
  clim=null;climRaw=null;placeName="";gridInfo="";radSource="Solar radiation";
  if(marker)marker.setLatLng([lat,lon]);else marker=L.marker([lat,lon]).addTo(map);
  if(areaCircle){areaCircle.setLatLng([lat,lon]);areaCircle.setRadius(100);}else areaCircle=L.circle([lat,lon],{radius:100,color:"#2e6b2e",weight:2,fillOpacity:0.08}).addTo(map);
@@ -1174,7 +1174,7 @@ function startCalculation(){
  }else if(!clim||usingFallback||placeLoading){
   if(Date.now()<climateCooldownUntil&&!nearestClimateCache()){
    const sec=Math.max(1,Math.ceil((climateCooldownUntil-Date.now())/1000));
-   document.getElementById("result").textContent="The climate-data source is busy. Please wait about "+sec+" more seconds, then press the 'Calculate the best day' button again.";
+   document.getElementById("result").textContent=CLIMATE_LIMIT_MESSAGE;
    document.getElementById("result").scrollIntoView({behavior:"smooth",block:"start"});
    return;
   }
@@ -1183,7 +1183,7 @@ function startCalculation(){
   placeCtrl=("AbortController" in window)?new AbortController():null;
   if(placeTimer){clearTimeout(placeTimer);placeTimer=null;}
   placeLoading=true;placeLoadStarted=Date.now();weatherToken++;
-  clim=null;climRaw=null;dataWarnings=[];updateWarnings();
+  clim=null;climRaw=null;climateUnavailable=false;dataWarnings=[];updateWarnings();
   clearResultDisplay();
   startClimateProgress(token);
   runPlace(token,placeCtrl?placeCtrl.signal:null);
