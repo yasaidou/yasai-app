@@ -102,9 +102,9 @@ th{background:#eef6e8}
 🏘️ Where there are many buildings, nights stay warmer, so the temperature is adjusted a little. If "Check automatically" does not proceed because it is busy, please choose manually.<br>
 <b>Check automatically</b>: judged by the number and size of buildings within 100 m (under 50 = Few, under 100 = Normal, under 150 = Many, 150 or more = Very many; large buildings are also judged by area). The green circle on the map is that area.<br>
 <b>Few</b>: many rice fields, mountains or fields (no adjustment)<br>
-<b>Normal</b>: houses are sparse (mean +0.3°C, minimum +0.6°C)<br>
-<b>Many</b>: a residential area (mean +0.7°C, minimum +1.2°C)<br>
-<b>Very many</b>: a dense residential area or town centre with many apartment blocks and buildings (mean +1.2°C, minimum +2°C)<br>
+<b>Normal</b>: houses are sparse (mean temperature +0.3°C, minimum temperature +0.6°C)<br>
+<b>Many</b>: a residential area (mean temperature +0.7°C, minimum temperature +1.2°C)<br>
+<b>Very many</b>: a dense residential area or town centre with many apartment blocks and buildings (mean temperature +1.2°C, minimum temperature +2.0°C)<br>
 The adjustment is an estimate. You can change it with the buttons by your own judgement.
 </div>
 <div class="buildingBtns" id="buildingBtns">
@@ -817,7 +817,7 @@ function calc(){
   :seasonChoice==="autumn"?"Rain is rather heavy, but delaying would make it colder and slow growth, so this time is best."
   :"Rain is rather heavy, but delaying would make the temperature and harvest-time conditions worse, so this time is best."):"";
  const rainText=rainWhen+"<br>• Rain: about "+rainWeek+"mm ("+rainJudge+")<br>• Humidity: "+humWeek+"%"+(humWeek>c.hum?" (high)":"")+"　• Wind speed: "+windWeek+"m/s"+(windWeek>4?" (strong)":"")+"　• Sunshine: "+sunWeek+" hours/day"+(name==="__none__"?" (partial shade is OK)":sunWeek<4?" (rather little)":"")+((rainReason||rainAdvice)?"<br>"+rainReason+rainAdvice:"");
- const soilWhen=ok?fmt(b.doy)+"-"+fmt(b.doy+6)+" or so, one-week average ("+(usingFallback?"estimate":"past 5-year average")+") . ":"One-week average from around the best-condition time ("+(usingFallback?"estimate":"past 5-year average")+") . ";
+ const soilWhen=ok?(usingFallback?"Estimate for around ":"Past 5-year average for around ")+fmt(b.doy)+"-"+fmt(b.doy+6)+". ":(usingFallback?"Estimate, ":"Past 5-year ")+"one-week average from around the best-condition time. ";
  const seedNote=(ok&&ex.kind==="both"&&ex.base!=="seed")?"Sowing is around "+fmt(datesFor(c,ex,b).seed)+" , assuming warm indoor or nursery growing.":"";
  const plantAct=c.act;
  const frostWhen=(ex.kind==="seed"||(ex.kind==="both"&&ex.base==="seed"))?"About "+c.em+" days after sowing, sprouts appear. In the following 2 weeks":(ex.kind==="seedling"||ex.kind==="both")?"About "+c.em+"-"+(c.em+14)+" days after planting seedlings, in the following 2 weeks":plantAct+", about "+c.em+" days after sowing, sprouts appear. In the following 2 weeks";
@@ -842,16 +842,16 @@ function calc(){
  const frostPct=Math.round(coldProp(c.ft,i+c.em,14)*100);
  const harvestMean=r1(avg("mean",h,7)), harvestMax=r1(avg("max",h,7));
  const summaryBullets=[];
- summaryBullets.push("Temperature (suitable about "+c.t+"°C): around the best day, the mean is "+meanTemp+"°C, "+(tempDiff<=1.5?"which is close.":(tempDiff<=4?"rather ":"much ")+(meanTemp>c.t?"higher":"lower")+(ok?", but among the candidates this is a good time.":".")));
+ summaryBullets.push("Temperature (suitable about "+c.t+"°C): around the best day, the mean is about "+meanTemp+"°C, "+(tempDiff<=1.5?"which is close.":(tempDiff<=4?"rather ":"much ")+(meanTemp>c.t?"higher":"lower")+(ok?", but among the candidates this is a good time.":".")));
  if(clim.soil0){
   const soilTemp=r1(avg("soil0",i,7)+mulchAdj), soilDiff=Math.abs(soilTemp-(c.t+1));
   summaryBullets.push("Soil temperature (guide about "+(c.t+1)+"°C): around the best day it is about "+soilTemp+"°C, "+(soilDiff<=1.5?"which is close.":(soilDiff<=4?"rather ":"much ")+(soilTemp>c.t+1?"higher":"lower")+"."));
  }
- summaryBullets.push("Cold: in the 2 weeks after sprouting, days with a minimum temperature below "+c.ft+"°C are about "+frostPct+"%."+(frostPct<=5?"The risk of frost is low.":frostPct<=20?"The risk is relatively low.":"Some risk remains, but it is among the smaller ones in the candidates."));
+ summaryBullets.push("Cold (past 5 years): in the 2 weeks after sprouting, days with a minimum temperature below "+c.ft+"°C are about "+frostPct+"%."+(frostPct<=5?"The risk of frost is low.":frostPct<=20?"The risk is relatively low.":"Some risk remains, but it is among the smaller ones in the candidates."));
  const harvestInRange=harvestMean>=c.hmin&&harvestMean<=c.hmax;
- summaryBullets.push("Suitable mean temperature around harvest ("+c.hmin+"-"+c.hmax+"°C): mean about "+harvestMean+"°C, high about "+harvestMax+"°C, "+(harvestInRange?"within the range.":ok?"slightly outside the range, but among the candidates this is a good time.":"outside the range."));
+ summaryBullets.push("Suitable temperature around harvest (mean temperature "+c.hmin+"-"+c.hmax+"°C): the mean temperature for that week is about "+harvestMean+"°C, high about "+harvestMax+"°C, "+(harvestInRange?"within the range.":ok?"slightly outside the range, but among the candidates this is a good time.":"outside the range."));
  if(ok&&rainWeek>35&&!wetLover)summaryBullets.push(rainReason);
- else summaryBullets.push("Rainfall: "+afterAct+", about "+rainWeek+" mm in one week, "+(rainWeek<15?"rather little. Take care with watering.":rainWeek<=35?"moderate.":wetLover?name+" likes moisture, but avoid places where water pools.":"rather a lot. Please plant in a well-drained place."));
+ else summaryBullets.push("Rainfall (past 5 years): "+afterAct+", about "+rainWeek+" mm in one week, "+(rainWeek<15?"rather little. Take care with watering.":rainWeek<=35?"moderate.":wetLover?name+" likes moisture, but avoid places where water pools.":"rather a lot. Please plant in a well-drained place."));
  if(ok&&ex.kind==="both")summaryBullets.push("Sowing is around "+fmt(datesFor(c,ex,b).seed)+", and planting seedlings is around "+fmt(datesFor(c,ex,b).seedling)+".");
  const seasonNote=seasonChoice==="autumn"
   ?"Too early is hot; too late, and cold slows growth."
@@ -1166,7 +1166,7 @@ function startCalculation(){
   return;
  }
  calculationRequested=true;activeCalcVersion=settingsVersion;
- document.getElementById("result").textContent="Checking... please wait a little.";
+ document.getElementById("result").textContent="Checking... usually about 5 to 15 seconds.";
  if(placeLoading&&Date.now()-placeLoadStarted<=45000){
   startClimateProgress(placeToken);
  }else if(!clim||usingFallback||placeLoading){
