@@ -127,7 +127,7 @@ th{background:#eef6e8}
 <div id="cropSummary"></div>
 <div id="cropData"></div>
 </div>
-<p class="note">※近年の気候変動を考え、30年平均ではなく直近5年（2021〜2025年）の再解析データを用いています。ただし5年は年の変動の影響を受けやすく、結果は目安です。気温・地温・土の水分は、「詳細を見る」ボタンを押して表示される「標高」欄に記載の気象データの場所を中心とする広い範囲の平均（再解析の計算値）で、選択した畑の実測値とは異なる場合があります。日射量はひまわり衛星の観測（約5kmの格子）から求めた値です。品種・土・日当たり・その年の天気で変わります。種袋も確認してください。</p>
+<p class="note">※近年の気候変動を考え、30年平均ではなく直近5年（2021〜2025年）のデータを用いています。ただし5年は年の変動の影響を受けやすく、結果は目安です。気温・地温・土の水分は、「詳細を見る」ボタンを押して表示される「標高」欄に記載の気象データの場所を中心とする広い範囲の平均で、選択した畑の実測値とは異なる場合があります。日射量はひまわり衛星の観測（約5kmの格子）から求めた値です。</p>
 <p><a href="index.html">← トップへもどる</a></p>
 </main>
 <script>
@@ -863,7 +863,7 @@ function calc(){
  const rainWeek=Math.round(avg("rain",i,7)*7), humWeek=Math.round(avg("hum",i,7)), windWeek=r1(avg("wind",i,7)), sunWeek=r1(avg("sun",i,7));
  const wetLover=["さといも","しょうが","みょうが","オクラ"].indexOf(name)>=0;
  const afterAct=(ex.kind==="seed"||(ex.kind==="both"&&ex.base==="seed"))?"まいた後":"植えた後";
- const rainWhen=(ok?"":"一番条件の良かった頃でも、")+afterAct+"1週間（"+(ok?fmt(b.doy)+"〜"+fmt(b.doy+6)+"の":"")+(usingFallback?"目安":"過去5年平均")+"）";
+ const rainWhen=(ok?"":"一番条件の良かった頃でも、")+afterAct+"1週間（"+(ok?"最適日〜"+fmt(b.doy+6)+"の":"")+(usingFallback?"目安":"過去5年平均")+"）";
  const rainJudge=rainWeek<15?"少なめ":rainWeek<=35?"ほどほど":rainWeek>60?"かなり多め":"多め";
  const rainAdvice=rainWeek<15?"土が乾きやすいので、水やりに気をつけてください。"
   :rainWeek>35?(wetLover?name+"は湿り気が好きですが、水がたまる場所は避けてください。":"水はけのよい場所に植えてください。"):"";
@@ -873,7 +873,7 @@ function calc(){
   :"雨は多めですが、遅らすと気温や収穫時期の条件が合わなくなるため、この頃が最適です。"):"";
  const rainText=rainWhen+"<br>・雨量：約"+rainWeek+"mm（"+rainJudge+"）<br>・湿度："+humWeek+"％"+(humWeek>c.hum?"（高め）":"")+"　・風速："+windWeek+"m/s"+(windWeek>4?"（強め）":"")+"　・日照："+sunWeek+"時間/日"+(name==="みょうが"?"（半日陰でも可）":sunWeek<4?"（少なめ）":"")+((rainReason||rainAdvice)?"<br>"+rainReason+rainAdvice:(ok?"<br>以上のことから問題ありません。":""));
  // 地温・土の水分・日射量も同じく、最適日（種まき・苗の植え付け・種いも等）から7日間の平均。いつの値か日付で出す（難しい地域では日付を出さない）
- const soilWhen=ok?(usingFallback?"目安の":"過去5年の")+fmt(b.doy)+"〜"+fmt(b.doy+6)+"頃の平均です。":(usingFallback?"目安の":"過去5年の")+"一番条件の良かった頃から1週間の平均です。";
+ const soilWhen=ok?(usingFallback?"目安の":"過去5年の")+"最適日〜"+fmt(b.doy+6)+"頃の平均です。":(usingFallback?"目安の":"過去5年の")+"一番条件の良かった頃から1週間の平均です。";
  const seedNote=(ok&&ex.kind==="both"&&ex.base!=="seed")?"種まきは"+fmt(datesFor(c,ex,b).seed)+"頃で、室内や育苗場所で温かく育てる前提です。":"";
  // 霜・寒さは、芽が出てから2週間（苗は植えてからem日後〜2週間）に最低気温が傷む目安（ft℃）未満になる日の割合
  const plantAct=c.act.replace("植える","植えて");

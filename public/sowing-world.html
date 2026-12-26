@@ -121,7 +121,7 @@ The adjustment is an estimate. You can change it with the buttons by your own ju
 <div id="cropSummary"></div>
 <div id="cropData"></div>
 </div>
-<p class="note">* Because of recent climate change, we use reanalysis data for the most recent 5 years (2021-2025), not a 30-year average. Five years is easily affected by year-to-year variation, so the result is a guide. Temperature, soil temperature and soil moisture are averages over a wide area centred on the weather-data place written in the "Elevation" section shown by pressing the "See details" button (reanalysis calculated values), and may differ from measurements at the garden you selected. Radiation is from Himawari satellite observation (about a 5 km grid) where that satellite covers the area (Asia-Pacific); elsewhere, reanalysis radiation is used and labelled as such. Results change with variety, soil, sun and that year's weather. Please also check the seed packet.</p>
+<p class="note">* Because of recent climate change, we use data for the most recent 5 years (2021-2025), not a 30-year average. Five years is easily affected by year-to-year variation, so the result is a guide. Temperature, soil temperature and soil moisture are averages over a wide area centred on the weather-data place written in the "Elevation" section shown by pressing the "See details" button, and may differ from measurements at the garden you selected. Radiation is from Himawari satellite observation (about a 5 km grid) where that satellite covers the area (Asia-Pacific); elsewhere, reanalysis radiation is used and labelled as such.</p>
 <p><a href="world.html">← Back to top</a></p>
 </main>
 <script>
@@ -808,7 +808,7 @@ function calc(){
  const rainWeek=Math.round(avg("rain",i,7)*7), humWeek=Math.round(avg("hum",i,7)), windWeek=r1(avg("wind",i,7)), sunWeek=r1(avg("sun",i,7));
  const wetLover=["Taro","Ginger","Okra"].indexOf(name)>=0;
  const afterAct=(ex.kind==="seed"||(ex.kind==="both"&&ex.base==="seed"))?"after sowing":"after planting";
- const rainWhen=(ok?"":"Even around the best-condition time, ")+"The week "+afterAct+" ("+(ok?fmt(b.doy)+"-"+fmt(b.doy+6)+", ":"")+(usingFallback?"estimate":"past 5-year average")+")";
+ const rainWhen=(ok?"":"Even around the best-condition time, ")+"The week "+afterAct+" ("+(ok?"optimal day to "+fmt(b.doy+6)+", ":"")+(usingFallback?"estimate":"past 5-year average")+")";
  const rainJudge=rainWeek<15?"rather little":rainWeek<=35?"moderate":rainWeek>60?"quite a lot":"rather a lot";
  const rainAdvice=rainWeek<15?"The soil dries easily, so take care with watering."
   :rainWeek>35?(wetLover?name+" likes moisture, but avoid places where water pools.":"Please plant in a well-drained place."):"";
@@ -817,7 +817,7 @@ function calc(){
   :seasonChoice==="autumn"?"Rain is rather heavy, but delaying would make it colder and slow growth, so this time is best."
   :"Rain is rather heavy, but delaying would make the temperature and harvest-time conditions worse, so this time is best."):"";
  const rainText=rainWhen+"<br>• Rainfall: about "+rainWeek+"mm ("+rainJudge+")<br>• Humidity: "+humWeek+"%"+(humWeek>c.hum?" (high)":"")+"　• Wind speed: "+windWeek+"m/s"+(windWeek>4?" (strong)":"")+"　• Sunshine: "+sunWeek+" hours/day"+(name==="__none__"?" (partial shade is OK)":sunWeek<4?" (rather little)":"")+((rainReason||rainAdvice)?"<br>"+rainReason+rainAdvice:(ok?"<br>From the above, there is no problem.":""));
- const soilWhen=ok?(usingFallback?"Estimate average for around ":"Past 5-year average for around ")+fmt(b.doy)+"-"+fmt(b.doy+6)+".":(usingFallback?"Estimate ":"Past 5-year ")+"one-week average from around the best-condition time.";
+ const soilWhen=ok?(usingFallback?"Estimate average for the optimal day to around ":"Past 5-year average for the optimal day to around ")+fmt(b.doy+6)+".":(usingFallback?"Estimate ":"Past 5-year ")+"one-week average from around the best-condition time.";
  const seedNote=(ok&&ex.kind==="both"&&ex.base!=="seed")?"Sowing is around "+fmt(datesFor(c,ex,b).seed)+" , assuming warm indoor or nursery growing.":"";
  const plantAct=c.act;
  const frostWhen=(ex.kind==="seed"||(ex.kind==="both"&&ex.base==="seed"))?"About "+c.em+" days after sowing, sprouts appear. In the following 2 weeks":(ex.kind==="seedling"||ex.kind==="both")?"About "+c.em+"-"+(c.em+14)+" days after planting seedlings, in the following 2 weeks":plantAct+", about "+c.em+" days after sowing, sprouts appear. In the following 2 weeks";
