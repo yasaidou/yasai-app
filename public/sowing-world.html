@@ -121,7 +121,7 @@ The adjustment is an estimate. You can change it with the buttons by your own ju
 <div id="cropSummary"></div>
 <div id="cropData"></div>
 </div>
-<p class="note">* Because of recent climate change, we use data for the most recent 5 years (2021-2025), not a 30-year average. Five years is easily affected by year-to-year variation, so the result is a guide. Temperature, soil temperature and soil moisture are averages over a wide area centred on the weather-data place written in the "Elevation" section shown by pressing the "See details" button, and may differ from measurements at the garden you selected. Radiation is from Himawari satellite observation (about a 5 km grid) where that satellite covers the area (Asia-Pacific); elsewhere, reanalysis radiation is used and labelled as such.</p>
+<p class="note">* Because of recent climate change, we use data for the most recent 5 years (2021-2025), not a 30-year average. Five years is easily affected by year-to-year variation, so the result is a guide. Temperature, soil temperature and soil moisture are averages over a wide area centred on the weather-data place written in the "Elevation" section shown by pressing the "See details" button, and may differ from measurements at the garden you selected. Radiation is from satellite observation (about a 5 km grid) where a satellite covers the area (Asia-Pacific, Europe, Africa and part of South America); elsewhere, other radiation data is used and labelled as such.</p>
 <p><a href="world.html">← Back to top</a></p>
 </main>
 <script>
@@ -188,13 +188,13 @@ const EXTRA={
 };
 const ML=[31,28,31,30,31,30,31,31,30,31,30,31];
 let lat=null, lon=null, elev=null, gridElev=null, gridLat=null, gridLon=null, gridPlaceName="", elevAdj=0, elevOk=false, placeName="";
-let clim=null, climRaw=null, gridInfo="", radSource="Solar radiation";
+let clim=null, climRaw=null, gridInfo="", radSource="Solar radiation", satLabel="Satellite radiation";
 let dataWarnings=[], usingFallback=false, placeToken=0, placeLoading=false, climateUnavailable=false;
 let climateTick=null, climateTickToken=0, climateStarted=0;
 let placeLoadStarted=0, climateCooldownUntil=0, climate429Count=0;
 function noteClimate429(){climate429Count++;climateCooldownUntil=Date.now()+(climate429Count>=2?300000:60000);}
 function nearestClimateCache(){let best=null,bd=0.15;climateCache.forEach(function(v,k){const p=k.split(",");const dy=parseFloat(p[0])-lat,dx=(parseFloat(p[1])-lon)*Math.cos(lat*Math.PI/180);const d=Math.sqrt(dx*dx+dy*dy);if(d<bd){bd=d;best=v;}});return best;}
-const CLIMATE_LIMIT_MESSAGE="If you check many places in a short time, the weather-data provider may limit requests and calculation may be unavailable for a while. Please wait about 1 to 5 minutes and press the 'Calculate the best day' button again.";
+const CLIMATE_LIMIT_MESSAGE="Checking many times in a short time reaches the weather data limit and the calculation may not be possible. If it still does not work after waiting 5 minutes, please wait at least 12 hours before pressing again.";
 let placeCtrl=null, placeTimer=null;
 const climateCache=new Map();
 const gridPlaceCache=new Map();
@@ -845,10 +845,10 @@ function calc(){
  const frostPct=Math.round(coldProp(c.ft,i+c.em,14)*100);
  const harvestMean=r1(avg("mean",h,7)), harvestMax=r1(avg("max",h,7));
  const summaryBullets=[];
- summaryBullets.push("Temperature (suitable about "+c.t+"°C): the expected mean around the best day is about "+meanTemp+"°C, "+(tempDiff<=1.5?"which is close.":(tempDiff<=4?"rather ":"much ")+(meanTemp>c.t?"higher":"lower")+(ok?", but among the candidates this is a good time.":".")));
+ summaryBullets.push("Temperature (suitable about "+c.t+"°C): the expected mean around "+(ok?"the best day":"the best-condition time")+" is about "+meanTemp+"°C, "+(tempDiff<=1.5?"which is close.":(tempDiff<=4?"rather ":"much ")+(meanTemp>c.t?"higher":"lower")+(ok?", but among the candidates this is a good time.":".")));
  if(clim.soil0){
   const soilTemp=r1(avg("soil0",i,7)+mulchAdj), soilDiff=Math.abs(soilTemp-(c.t+1));
-  summaryBullets.push("Soil temperature (guide about "+(c.t+1)+"°C): the expected value around the best day is about "+soilTemp+"°C, "+(soilDiff<=1.5?"which is close.":(soilDiff<=4?"rather ":"much ")+(soilTemp>c.t+1?"higher":"lower")+"."));
+  summaryBullets.push("Soil temperature (guide about "+(c.t+1)+"°C): the expected value around "+(ok?"the best day":"the best-condition time")+" is about "+soilTemp+"°C, "+(soilDiff<=1.5?"which is close.":(soilDiff<=4?"rather ":"much ")+(soilTemp>c.t+1?"higher":"lower")+"."));
  }
  summaryBullets.push("Cold: in the 2 weeks after sprouting, the expected share of days with a minimum temperature below "+c.ft+"°C is about "+frostPct+"%."+(frostPct<=5?"The risk of frost is low.":frostPct<=20?"The risk is relatively low.":"Some risk remains, but it is among the smaller ones in the candidates."));
  const harvestInRange=harvestMean>=c.hmin&&harvestMean<=c.hmax;
@@ -900,7 +900,7 @@ let marker=null,areaCircle=null;
 function smooth(a){return a.map(function(_,k){let s=0;for(let o=-7;o<=7;o++)s+=a[((k+o)%365+365)%365];return s/15;});}
 function buildClim(d,sat){
  const keys={mean:"temperature_2m_mean",max:"temperature_2m_max",min:"temperature_2m_min",hum:"relative_humidity_2m_mean",wind:"wind_speed_10m_mean",rain:"precipitation_sum",sun:"sunshine_duration",soil0:"soil_temperature_0_to_7cm_mean",soil7:"soil_temperature_7_to_28cm_mean",moist0:"soil_moisture_0_to_7cm_mean",rad:"shortwave_radiation_sum"};
- if(sat&&sat.shortwave_radiation_sum){d=Object.assign({},d);d.shortwave_radiation_sum=sat.shortwave_radiation_sum;radSource="Himawari satellite radiation";}
+ if(sat&&sat.shortwave_radiation_sum){d=Object.assign({},d);d.shortwave_radiation_sum=sat.shortwave_radiation_sum;radSource=satLabel;}
  else radSource="Solar radiation";
  const sum={},cnt={};Object.keys(keys).forEach(function(k){sum[k]=Array(365).fill(0);cnt[k]=Array(365).fill(0);});
  const minDaily=Array.from({length:365},function(){return [];});
@@ -953,8 +953,11 @@ async function loadClimate(token,signal){
  try{
   const url="https://archive-api.open-meteo.com/v1/archive?latitude="+lat+"&longitude="+lon+
    "&start_date=2021-01-01&end_date=2025-12-31&daily=temperature_2m_mean,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,wind_speed_10m_mean,precipitation_sum,sunshine_duration,soil_temperature_0_to_7cm_mean,soil_temperature_7_to_28cm_mean,soil_moisture_0_to_7cm_mean,shortwave_radiation_sum&timezone=auto&elevation=nan";
-  const satUrl="https://satellite-api.open-meteo.com/v1/archive?latitude="+lat+"&longitude="+lon+
-   "&start_date=2021-01-01&end_date=2025-12-31&daily=shortwave_radiation_sum&timezone=auto&models=jma_jaxa_himawari";
+  const useSarah=(lon>=-60&&lon<70), useNasa=(lon<-60);
+  satLabel=useNasa?"NASA satellite radiation":useSarah?"EUMETSAT satellite radiation":"Himawari satellite radiation";
+  const satUrl=useNasa?("https://power.larc.nasa.gov/api/temporal/daily/point?parameters=ALLSKY_SFC_SW_DWN&community=AG&longitude="+lon+"&latitude="+lat+"&start=20210101&end=20251231&format=JSON"):
+   ("https://satellite-api.open-meteo.com/v1/archive?latitude="+lat+"&longitude="+lon+
+   "&start_date=2021-01-01&end_date=2025-12-31&daily=shortwave_radiation_sum&timezone=auto&models="+(useSarah?"eumetsat_sarah3":"jma_jaxa_himawari"));
   const cacheKey=(Math.round(lat*20)/20).toFixed(2)+","+(Math.round(lon*20)/20).toFixed(2);
   let j,sat;
   if(climateCache.has(cacheKey)){
@@ -969,7 +972,12 @@ async function loadClimate(token,signal){
    const satPromise=(async function(){
     for(let attempt=0;attempt<2;attempt++){
      try{
-      const sj=await fetchJson(satUrl,satSignal,12000);
+      const sj=await fetchJson(satUrl,satSignal,useNasa?30000:12000);
+      if(useNasa){
+       const m=sj.properties&&sj.properties.parameter&&sj.properties.parameter.ALLSKY_SFC_SW_DWN;
+       if(m){const ks=Object.keys(m).sort();return {time:ks.map(function(k){return k.slice(0,4)+"-"+k.slice(4,6)+"-"+k.slice(6,8);}),shortwave_radiation_sum:ks.map(function(k){return m[k]<0?null:m[k];})};}
+       throw new Error("satellite no data");
+      }
       const vals=sj.daily&&sj.daily.shortwave_radiation_sum;
       if(sj.daily&&sj.daily.time&&vals&&vals.some(function(v){return v!=null;}))return sj.daily;
       throw new Error("satellite no data");
@@ -980,7 +988,7 @@ async function loadClimate(token,signal){
     }
     return null;
    })();
-   try{j=await fetchJson(url,signal,30000);}catch(e){
+   try{j=await fetchJson(url,signal,60000);}catch(e){
     if(satCtrl)satCtrl.abort();
     if(e.name==="AbortError")throw e;
     if(e.status===429)noteClimate429();
@@ -991,7 +999,7 @@ async function loadClimate(token,signal){
    }
    if(token!==placeToken)return;
    if(!j.daily||!j.daily.time)throw new Error("no data");
-   if(sat===undefined)sat=await Promise.race([satPromise,sleepAbort(15000,signal).then(function(){if(satCtrl)satCtrl.abort();return null;},function(){return null;})]);
+   if(sat===undefined)sat=await Promise.race([satPromise,sleepAbort(35000,signal).then(function(){if(satCtrl)satCtrl.abort();return null;},function(){return null;})]);
    if(token!==placeToken)return;
    climateCache.set(cacheKey,{j:j,sat:sat});
    if(climateCache.size>40)climateCache.delete(climateCache.keys().next().value);
@@ -1006,7 +1014,7 @@ async function loadClimate(token,signal){
   elevAdj=(elevOk&&gridElev!=null)?(gridElev-elev)*0.0065:0;
   const missing=buildClim(j.daily,satOk?sat:null);
   gridInfo="<br>Temperature is an average over a wide area centred on this place.";
-  if(!satOk)dataWarnings.push("Himawari satellite radiation could not be obtained (it covers the Asia-Pacific area), so this is calculated with reanalysis radiation.");
+  if(!satOk)dataWarnings.push("Satellite radiation could not be obtained for this area, so this is calculated with other radiation data.");
   if(missing.length)dataWarnings.push(missing.join("• ")+" data could not be obtained, so that part is not included in the calculation.");
  }catch(e){
   if(token!==placeToken||e.name==="AbortError")return;

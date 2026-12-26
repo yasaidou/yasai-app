@@ -218,7 +218,7 @@ let climateTick=null, climateTickToken=0, climateStarted=0;
 let placeLoadStarted=0, climateCooldownUntil=0, climate429Count=0;
 function noteClimate429(){climate429Count++;climateCooldownUntil=Date.now()+(climate429Count>=2?300000:60000);}
 function nearestClimateCache(){let best=null,bd=0.15;climateCache.forEach(function(v,k){const p=k.split(",");const dy=parseFloat(p[0])-lat,dx=(parseFloat(p[1])-lon)*Math.cos(lat*Math.PI/180);const d=Math.sqrt(dx*dx+dy*dy);if(d<bd){bd=d;best=v;}});return best;}
-const CLIMATE_LIMIT_MESSAGE="短い時間に何回も場所を変えて調べると、気象データの取得先の制限で、しばらく計算できないことがあります。その時は1分から5分くらい待ってから、もう一度押してください。";
+const CLIMATE_LIMIT_MESSAGE="短時間に何回も調べると気象情報の取得上限に達して、計算できないことがあります。5分待ってもだめな場合は、12時間以上あけてから押してください。";
 // 海老名付近の目安は、海老名から約50km以内の場所でだけ使う。遠い場所（硫黄島など）では使わない
 function fallbackAllowed(){if(lat==null||lon==null)return false;const dy=(lat-35.45)*111,dx=(lon-139.39)*111*Math.cos(lat*Math.PI/180);return Math.sqrt(dx*dx+dy*dy)<=50;}
 // 地図を何回も押した時に通信が詰まらないよう、最後のタップだけ取得し、古い通信は止める
@@ -903,10 +903,10 @@ function calc(){
  const frostPct=Math.round(coldProp(c.ft,i+c.em,14)*100);
  const harvestMean=r1(avg("mean",h,7)), harvestMax=r1(avg("max",h,7));
  const summaryBullets=[];
- summaryBullets.push("気温（適温 約"+c.t+"℃）：最適日の頃の予想は平均約"+meanTemp+"℃で"+(tempDiff<=1.5?"近いです。":(tempDiff<=4?"やや":"大きく")+(meanTemp>c.t?"高め":"低め")+(ok?"ですが、候補の中では条件のよい頃です。":"です。")));
+ summaryBullets.push("気温（適温 約"+c.t+"℃）："+(ok?"最適日の頃":"一番条件の良かった頃")+"の予想は平均約"+meanTemp+"℃で"+(tempDiff<=1.5?"近いです。":(tempDiff<=4?"やや":"大きく")+(meanTemp>c.t?"高め":"低め")+(ok?"ですが、候補の中では条件のよい頃です。":"です。")));
  if(clim.soil0){
   const soilTemp=r1(avg("soil0",i,7)+mulchAdj), soilDiff=Math.abs(soilTemp-(c.t+1));
-  summaryBullets.push("地温（目安 約"+(c.t+1)+"℃）：最適日の頃の予想は約"+soilTemp+"℃で"+(soilDiff<=1.5?"近いです。":(soilDiff<=4?"やや":"大きく")+(soilTemp>c.t+1?"高め":"低め")+"です。"));
+  summaryBullets.push("地温（目安 約"+(c.t+1)+"℃）："+(ok?"最適日の頃":"一番条件の良かった頃")+"の予想は約"+soilTemp+"℃で"+(soilDiff<=1.5?"近いです。":(soilDiff<=4?"やや":"大きく")+(soilTemp>c.t+1?"高め":"低め")+"です。"));
  }
  summaryBullets.push("寒さ：芽が出てからの2週間で最低気温が"+c.ft+"℃未満の日の予想は約"+frostPct+"％です。"+(frostPct<=5?"霜の危険は低いです。":frostPct<=20?"危険は比較的低いです。":"危険は残りますが、候補の中では小さい方です。"));
  const harvestInRange=harvestMean>=c.hmin&&harvestMean<=c.hmax;
@@ -1043,7 +1043,7 @@ async function loadClimate(token,signal){
     }
     return null;
    })();
-   try{j=await fetchJson(url,signal,30000);}catch(e){
+   try{j=await fetchJson(url,signal,60000);}catch(e){
     if(satCtrl)satCtrl.abort();
     if(e.name==="AbortError")throw e;
     if(e.status===429)noteClimate429();
