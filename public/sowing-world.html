@@ -173,7 +173,7 @@ const EXTRA={
 "Zucchini":{kind:"both",nursery:25,season:"spring",alt:{season:"autumn",autumnHarvestSummer:true,win:[7,8],t:25,days:50,hmin:18,hmax:28,heat:32,note:"You can harvest in autumn"}},
 "Daikon radish":{kind:"seed",season:"autumn",alt:{season:"spring",win:[3,4],t:13,days:65,hmin:15,hmax:25,heat:30,note:"Spring sowing can be harvested in early summer"}},
 "Onion":{kind:"both",nursery:60,season:"autumn"},
-"Sweet corn":{kind:"seed",season:"spring",alt:{season:"autumn",autumnHarvestSummer:true,win:[7,8],t:25,days:80,hmin:18,hmax:28,heat:32,note:"You can harvest in autumn"}},
+"Sweet corn":{kind:"both",nursery:14,season:"spring",alt:{season:"autumn",autumnHarvestSummer:true,win:[7,8],t:25,days:80,hmin:18,hmax:28,heat:32,note:"You can harvest in autumn"}},
 "Tomato":{kind:"both",nursery:60,season:"spring"},
 "Eggplant":{kind:"both",nursery:70,season:"spring"},
 "Carrot":{kind:"seed",season:"spring",alt:{season:"autumn",win:[7,9],t:24,days:100,hmin:8,hmax:20,heat:27,note:"You can harvest from autumn to winter"}},
@@ -239,7 +239,7 @@ function startClimateProgress(token){
   if(sec>=45)extra="<br><span style='font-size:20px;color:#444'>The connection is taking time. Press the 'Calculate the best day' button again to check again.</span>";
   else if(sec>=30)extra="<br><span style='font-size:20px;color:#444'>The connection is taking time. Please wait a little more.</span>";
   else if(sec>=15)extra="<br><span style='font-size:20px;color:#444'>It is taking a little time. Please keep waiting.</span>";
-  document.getElementById("result").innerHTML="Checking the climate of the past 5 years...<br><span style='font-size:20px;color:#444'> ("+sec+" seconds passed, usually about 5-15 seconds)</span>"+extra;
+  document.getElementById("result").innerHTML="Checking the climate of the past 5 years...<br><span style='font-size:20px;color:#444'> ("+sec+" seconds passed, usually about 5-15 seconds)<br>Checking many times in a short time reaches the weather data limit and the calculation may not be possible. If it still does not work after waiting 5 minutes, please wait at least 12 hours before pressing again.</span>"+extra;
  };
  show();
  climateTick=setInterval(show,1000);
@@ -831,13 +831,16 @@ function calc(){
   "<div class='resultLine'>Without black mulch: around "+fmt(without.doy)+""+actLabel+"</div>"+
   "<div class='resultLine'>Expected harvest: about "+c.days+" days later, around "+fmt(hdoy)+"</div>"
   :"");
- const acBox=document.getElementById("allCrops");acBox.innerHTML="";
+ // 全野菜リストの箱は、結果欄への文字代入（調べています…等）で消えていることがある。無い時は作り直す（消えたままだとここで止まり、要約・詳細が出なくなる）
+ let acBox=document.getElementById("allCrops");
+ if(!acBox){acBox=document.createElement("div");acBox.id="allCrops";}
+ acBox.innerHTML="";
  const cropEl=document.querySelector("#result .resultCrop");
  if(cropEl)document.getElementById("result").insertBefore(acBox,cropEl);
- document.getElementById("allCropsBtn").addEventListener("click",showAllCrops);
+ const acBtn=document.getElementById("allCropsBtn");if(acBtn)acBtn.addEventListener("click",showAllCrops);
  document.getElementById("basis").textContent=usingFallback?
   "⚠️ Climate data could not be obtained, so this is calculated with a sample temperate-climate estimate. It may differ from your actual place.":"";
- updateWeatherAdvice(c,ex,b);
+ try{updateWeatherAdvice(c,ex,b);}catch(e){} // 天気予報の案内で失敗しても、要約・詳細は必ず出す
  const meanTemp=r1(clim.mean[i]+mulchAdj), tempDiff=Math.abs(meanTemp-c.t);
  const frostPct=Math.round(coldProp(c.ft,i+c.em,14)*100);
  const harvestMean=r1(avg("mean",h,7)), harvestMax=r1(avg("max",h,7));
@@ -1166,7 +1169,7 @@ function startCalculation(){
   return;
  }
  calculationRequested=true;activeCalcVersion=settingsVersion;
- document.getElementById("result").textContent="Checking... usually about 5 to 15 seconds.";
+ document.getElementById("result").textContent="Checking... usually about 5 to 15 seconds. Checking many times in a short time reaches the weather data limit and the calculation may not be possible. If it still does not work after waiting 5 minutes, please wait at least 12 hours before pressing again.";
  if(placeLoading&&Date.now()-placeLoadStarted<=45000){
   startClimateProgress(placeToken);
  }else if(!clim||usingFallback||placeLoading){

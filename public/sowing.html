@@ -193,7 +193,7 @@ const EXTRA={
 "ズッキーニ":{kind:"both",nursery:25,season:"春",alt:{season:"秋",autumnHarvestSummer:true,win:[7,8],t:25,days:50,hmin:18,hmax:28,heat:32,note:"秋に収穫できます"}},
 "だいこん":{kind:"seed",season:"秋",alt:{season:"春",win:[3,4],t:13,days:65,hmin:15,hmax:25,heat:30,note:"春まきは初夏に収穫できます"}},
 "たまねぎ":{kind:"both",nursery:60,season:"秋"},
-"とうもろこし":{kind:"seed",season:"春",alt:{season:"秋",autumnHarvestSummer:true,win:[7,8],t:25,days:80,hmin:18,hmax:28,heat:32,note:"秋に収穫できます"}},
+"とうもろこし":{kind:"both",nursery:14,season:"春",alt:{season:"秋",autumnHarvestSummer:true,win:[7,8],t:25,days:80,hmin:18,hmax:28,heat:32,note:"秋に収穫できます"}},
 "トマト":{kind:"both",nursery:60,season:"春"},
 "長ネギ":{kind:"both",nursery:120,base:"seed",season:"春"},
 "なす":{kind:"both",nursery:70,season:"春"},
@@ -266,7 +266,7 @@ function startClimateProgress(token){
   if(sec>=45)extra="<br><span style='font-size:20px;color:#444'>通信に時間がかかっています。「最適日を計算する」ボタンをもう一度押すと、調べ直します。</span>";
   else if(sec>=30)extra="<br><span style='font-size:20px;color:#444'>通信に時間がかかっています。もう少しお待ちください。</span>";
   else if(sec>=15)extra="<br><span style='font-size:20px;color:#444'>少し時間がかかっています。そのままお待ちください。</span>";
-  document.getElementById("result").innerHTML="過去5年の気候を調べています…<br><span style='font-size:20px;color:#444'>（"+sec+"秒経過、ふつう5〜15秒くらい）</span>"+extra;
+  document.getElementById("result").innerHTML="過去5年の気候を調べています…<br><span style='font-size:20px;color:#444'>（"+sec+"秒経過、ふつう5〜15秒くらい）<br>短時間に何回も調べると気象情報の取得上限に達して、計算できないことがあります。5分待ってもだめな場合は、12時間以上あけてから押してください。</span>"+extra;
  };
  show();
  climateTick=setInterval(show,1000);
@@ -888,13 +888,16 @@ function calc(){
   "<div class='resultLine'>黒マルチ使わない："+fmt(without.doy)+"頃"+actLabel+"</div>"+
   "<div class='resultLine'>収穫予定日：約"+c.days+"日後、"+fmt(hdoy)+"頃</div>"
   :"");
- const acBox=document.getElementById("allCrops");acBox.innerHTML="";
+ // 全野菜リストの箱は、結果欄への文字代入（調べています…等）で消えていることがある。無い時は作り直す（消えたままだとここで止まり、要約・詳細が出なくなる）
+ let acBox=document.getElementById("allCrops");
+ if(!acBox){acBox=document.createElement("div");acBox.id="allCrops";}
+ acBox.innerHTML="";
  const cropEl=document.querySelector("#result .resultCrop");
  if(cropEl)document.getElementById("result").insertBefore(acBox,cropEl);
- document.getElementById("allCropsBtn").addEventListener("click",showAllCrops);
+ const acBtn=document.getElementById("allCropsBtn");if(acBtn)acBtn.addEventListener("click",showAllCrops);
  document.getElementById("basis").textContent=usingFallback?
   "⚠️ 気候データを取得できなかったため、海老名付近の目安で計算しています。実際の場所とは違うことがあります。":"";
- updateWeatherAdvice(c,ex,b);
+ try{updateWeatherAdvice(c,ex,b);}catch(e){} // 天気予報の案内で失敗しても、要約・詳細は必ず出す
  // 表の上に、決定理由の要約を正式な言い回しで出す（数値は実際の計算値を使う）
  const meanTemp=r1(clim.mean[i]+mulchAdj), tempDiff=Math.abs(meanTemp-c.t);
  const frostPct=Math.round(coldProp(c.ft,i+c.em,14)*100);
@@ -1239,7 +1242,7 @@ function startCalculation(){
   return;
  }
  calculationRequested=true;activeCalcVersion=settingsVersion;
- document.getElementById("result").textContent="調べています…ふつう5〜15秒くらいです。";
+ document.getElementById("result").textContent="調べています…ふつう5〜15秒くらいです。短時間に何回も調べると気象情報の取得上限に達して、計算できないことがあります。5分待ってもだめな場合は、12時間以上あけてから押してください。";
  if(placeLoading&&Date.now()-placeLoadStarted<=45000){
   startClimateProgress(placeToken);
  }else if(!clim||usingFallback||placeLoading){
