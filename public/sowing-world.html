@@ -103,9 +103,9 @@ th{background:#eef6e8}
 🏘️ Where there are many buildings, nights stay warmer, so the temperature is adjusted a little. If "Check automatically" does not proceed because it is busy, please choose manually.<br>
 <b>Check automatically</b>: judged by the number and size of buildings within 100 m (under 50 = Few, under 100 = Normal, under 150 = Many, 150 or more = Very many; large buildings are also judged by area). The green circle on the map is that area.<br>
 <b>Few</b>: many rice fields, mountains or fields (no adjustment)<br>
-<b>Normal</b>: houses are sparse (mean temperature +0.3°C, minimum temperature +0.6°C)<br>
-<b>Many</b>: a residential area (mean temperature +0.7°C, minimum temperature +1.2°C)<br>
-<b>Very many</b>: a dense residential area or town centre with many apartment blocks and buildings (mean temperature +1.2°C, minimum temperature +2.0°C)<br>
+<b>Normal</b>: houses are sparse (mean temperature +0.3°C (+0.5°F), minimum temperature +0.6°C (+1.1°F))<br>
+<b>Many</b>: a residential area (mean temperature +0.7°C (+1.3°F), minimum temperature +1.2°C (+2.2°F))<br>
+<b>Very many</b>: a dense residential area or town centre with many apartment blocks and buildings (mean temperature +1.2°C (+2.2°F), minimum temperature +2.0°C (+3.6°F))<br>
 The adjustment is an estimate. You can change it with the buttons by your own judgement.
 </div>
 <div class="buildingBtns" id="buildingBtns">
@@ -257,7 +257,7 @@ function gridPlaceText(){
 function elevAdjText(){
  if(gridElev==null)return "Climate data could not be obtained, so no elevation temperature adjustment is made.";
  if(!elevOk)return gridPlaceText()+"The garden elevation could not be checked, so no elevation temperature adjustment is made.";
- return gridPlaceText()+"For the elevation difference from your garden, temperature and soil temperature are adjusted by "+(elevAdj>0?"+":"")+r1(elevAdj)+"°C (about 0.65°C per 100 m of elevation).";
+ return gridPlaceText()+"For the elevation difference from your garden, temperature and soil temperature are adjusted by "+tempDelta(r1(elevAdj))+" (about 0.65°C (+1.2°F) per 100 m of elevation).";
 }
 async function reverseGridPlace(token,signal){
  gridPlaceName="";
@@ -273,7 +273,7 @@ async function reverseGridPlace(token,signal){
   try{j=await fetchJson("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+gridLat+"&lon="+gridLon+"&zoom=14&accept-language=en",ctrl?ctrl.signal:signal);}
   finally{if(timer)clearTimeout(timer);if(signal)signal.removeEventListener("abort",onAbort);}
   const a=j.address||{};
-  const name=[a.state||a.province,a.city||a.town||a.village||a.county,a.quarter||a.suburb||a.neighbourhood].filter(Boolean).join(", ");
+  const name=[...new Set([a.city||a.town||a.village||a.municipality||a.county,a.state||a.province||a.region,a.country].filter(Boolean))].join(", ");
   gridPlaceCache.set(key,name);
   if(token!==placeToken)return;
   gridPlaceName=name;
@@ -364,7 +364,7 @@ function applyBuilding(){
  if(climRaw.soil7)clim.soil7=climRaw.soil7.map(function(v){return v+building.adjMean*0.5+elevAdj;});
 }
 function buildingAutoText(){
- const adj=(building.adjMean===0&&building.adjMin===0)?"the temperature is not adjusted":"the mean temperature was adjusted by +"+building.adjMean.toFixed(1)+"°C and the minimum temperature by +"+building.adjMin.toFixed(1)+"°C";
+ const adj=(building.adjMean===0&&building.adjMin===0)?"the temperature is not adjusted":"the mean temperature was adjusted by "+tempDelta(building.adjMean.toFixed(1))+" and the minimum temperature by "+tempDelta(building.adjMin.toFixed(1));
  const cov=building.coverage==null?"":"About "+Math.round(building.coverage)+"% of the area within 100 m (the green circle on the map) is covered by buildings. ";
  return "Automatic check: this place was judged '"+BLEVELS[building.level].name+"' ("+cov+"About "+building.count+" buildings. "+adj.charAt(0).toUpperCase()+adj.slice(1)+"). ";
 }
@@ -376,9 +376,9 @@ function buildingText(){
  return buildingAutoText();
 }
 function buildingTableText(){
- const adjPending="Because many buildings keep nights warmer, the mean temperature is adjusted by +"+building.adjMean+"°C and the minimum temperature by +"+building.adjMin+"°C (estimate).";
+ const adjPending="Because many buildings keep nights warmer, the mean temperature is adjusted by "+tempDelta(building.adjMean)+" and the minimum temperature by "+tempDelta(building.adjMin)+" (estimate).";
  if(building.status==="pending")return "How built-up the area is will be checked automatically when you press the calculate button. Until it finishes, calculated as 'Normal'."+adjPending;
- const adj=(building.adjMean===0&&building.adjMin===0)?"The temperature is not adjusted.":"Because many buildings keep nights warmer, the mean temperature is adjusted by +"+building.adjMean+"°C and the minimum temperature by +"+building.adjMin+"°C (estimate).";
+ const adj=(building.adjMean===0&&building.adjMin===0)?"The temperature is not adjusted.":"Because many buildings keep nights warmer, the mean temperature is adjusted by "+tempDelta(building.adjMean)+" and the minimum temperature by "+tempDelta(building.adjMin)+" (estimate).";
  if(building.status==="loading")return "Checking how built-up the area is automatically. Until it finishes, calculated as 'Normal'."+adj;
  if(building.status==="fail")return "It could not be checked automatically. For now it is calculated with the hand-chosen 'Normal'."+adj;
  if(building.source==="manual")return "You chose '"+BLEVELS[building.level].name+"' by hand. "+adj;
@@ -517,6 +517,8 @@ sel.value="Potato";
 const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function fmt(doy){doy=((Math.round(doy)-1)%365+365)%365+1;const d=new Date(2025,0,doy);return MONTHS[d.getMonth()]+" "+d.getDate();}
 function r1(x){return Math.round(x*10)/10;}
+function tempC(x){return x+"°C ("+Math.round(x*9/5+32)+"°F)";}
+function tempDelta(x){const v=Number(x);return (v>0?"+":"")+x+"°C ("+(v>0?"+":"")+r1(v*9/5)+"°F)";}
 function avg(key,start,n){if(!clim[key])return 0;let s=0;for(let o=0;o<n;o++)s+=clim[key][((start+o)%365+365)%365];return s/n;}
 function coldProp(ft,start,n){
  if(climRaw&&climRaw.minDaily){
@@ -560,7 +562,7 @@ function score(c,doy,mulch){
  s-= Math.max(0,c.hmin-hm)*4;
  s-= Math.max(0,hx-c.heat)*3;
  s-= Math.max(0,hr-35)*0.12*c.rhw;
- const sw=shiftedWin(c);if(sw[0]<=4||(lat!=null&&lat<0))s-=Math.max(0,((doy-winRange(sw)[0])%365+365)%365)*0.08;
+ const sw=shiftedWin(c);if(!isTropics()&&(sw[0]<=4||(lat!=null&&lat<0)))s-=Math.max(0,((doy-winRange(sw)[0])%365+365)%365)*0.08;
  return s;
 }
 function penaltyParts(c,doy,mulch){
@@ -601,7 +603,8 @@ function penaltyParts(c,doy,mulch){
  const pct=function(v){return total>0?Math.round(v/total*100):0;};
  return {temp:pct(temp),frost:pct(frost),soil:pct(soil),harvest:pct(harvest),rain:pct(rain),elev:pct(elevInf),building:pct(buildInf),mulch:pct(mulchInf)};
 }
-function shiftedWin(c){if(lat==null||lat>=0)return c.win;return [((c.win[0]+5)%12)+1,((c.win[1]+5)%12)+1];} // Southern hemisphere: seasons are 6 months opposite
+function isTropics(){return lat!=null&&Math.abs(lat)<23.5;}
+function shiftedWin(c){if(isTropics())return [1,12];if(lat==null||lat>=0)return c.win;return [((c.win[0]+5)%12)+1,((c.win[1]+5)%12)+1];} // Tropics: warm all year, search the whole year. Southern hemisphere: seasons are 6 months opposite
 function winRange(win){const start=ML.slice(0,win[0]-1).reduce(function(a,b){return a+b;},0)+1;let end=ML.slice(0,win[1]).reduce(function(a,b){return a+b;},0);if(end<start)end+=365;return [start,end];}
 function bestDate(c,mulch){
  const wr=winRange(shiftedWin(c)),start=wr[0],end=wr[1];
@@ -698,7 +701,7 @@ function forecastText(f){
  const parts=[];
  if(f.prob!=null)parts.push("chance of rain "+Math.round(f.prob)+"%");
  if(f.rain!=null)parts.push("rainfall "+r1(f.rain)+"mm");
- if(f.tmax!=null&&f.tmin!=null)parts.push("high "+Math.round(f.tmax)+"°C, low "+Math.round(f.tmin)+"°C");
+ if(f.tmax!=null&&f.tmin!=null)parts.push("high "+tempC(Math.round(f.tmax))+", low "+tempC(Math.round(f.tmin)));
  return parts.join(", ");
 }
 function weatherAdviceText(days,optimal,today,label){
@@ -786,7 +789,7 @@ function renderAllCrops(box,btn,mulch,sort){
  if(sort==="date")data.sort(function(a,b){return a.doy-b.doy;});
  box.innerHTML=
   "<div class='allCropsTitle'>Best day for all vegetables ("+Object.keys(CROPS).length+" kinds)</div>"+
-  "<p class='note' style='margin:0 0 6px'>"+esc(placeName||"Chosen place")+" • "+seasonChoice+" planting • Black mulch: "+(mulch?"using":"not using")+" conditions. Vegetables without the chosen season are shown in the season they have.</p>"+
+  "<p class='note' style='margin:0 0 6px'>"+esc(placeName||"Chosen place")+" • "+seasonChoice+" planting • Black mulch: "+(mulch?"using":"not using")+" conditions. Vegetables without the chosen season are shown in the season they have."+(isTropics()?" 🌴 This area is warm all year, so the whole year was searched for the best day.":"")+"</p>"+
   "<button type='button' class='sortBtn"+(sort==="name"?" on":"")+"' id='sortNameBtn'>Name order</button>"+
   "<button type='button' class='sortBtn"+(sort==="date"?" on":"")+"' id='sortDateBtn'>Planting date order</button>"+
   data.map(function(x){return x.html;}).join("");
@@ -826,11 +829,12 @@ function calc(){
  const seedNote=(ok&&ex.kind==="both"&&ex.base!=="seed")?"Sowing is around "+fmt(datesFor(c,ex,b).seed)+" , assuming warm indoor or nursery growing.":"";
  const plantAct=c.act;
  const frostWhen=(ex.kind==="seed"||(ex.kind==="both"&&ex.base==="seed"))?"About "+c.em+" days after sowing, sprouts appear. In the following 2 weeks":(ex.kind==="seedling"||ex.kind==="both")?"About "+c.em+"-"+(c.em+14)+" days after planting seedlings, in the following 2 weeks":plantAct+", about "+c.em+" days after sowing, sprouts appear. In the following 2 weeks";
- const frostText=frostWhen+", the expected share of days with a minimum temperature below "+c.ft+"°C is about "+Math.round(coldProp(c.ft,i+c.em,14)*100)+"%.";
+ const frostText=frostWhen+", the expected share of days with a minimum temperature below "+tempC(c.ft)+" is about "+Math.round(coldProp(c.ft,i+c.em,14)*100)+"%.";
  document.getElementById("result").innerHTML=
   "<div class='resultPlace'>"+esc(placeName||"Chosen place")+"<br> ("+elevText()+") <br><button type='button' id='allCropsBtn' class='allCropsBtn' aria-expanded='false'>See the best day for all vegetables</button></div>"+
   "<div class='resultCrop'>"+esc(name)+"</div>"+
   seasonLines(c,ex,seasonChoice,b).map(function(s){return "<div class='resultMain'>"+esc(s)+"</div>";}).join("")+
+  (isTropics()?"<div class='resultLine'>🌴 This area is warm all year, so we searched the whole year for the best day, not only "+seasonChoice+".</div>":"")+
   (ok?"<div class='resultLine'>Guide range: "+fmt(b.lo)+"-"+fmt(b.hi)+actLabel+"</div>"+
   "<div class='resultLine'>With black mulch: around "+fmt(withM.doy)+""+actLabel+"</div>"+
   "<div class='resultLine'>Without black mulch: around "+fmt(without.doy)+""+actLabel+"</div>"+
@@ -850,19 +854,21 @@ function calc(){
  const frostPct=Math.round(coldProp(c.ft,i+c.em,14)*100);
  const harvestMean=r1(avg("mean",h,7)), harvestMax=r1(avg("max",h,7));
  const summaryBullets=[];
- summaryBullets.push("Temperature (suitable about "+c.t+"°C): the expected mean around "+(ok?"the best day":"the best-condition time")+" is about "+meanTemp+"°C, "+(tempDiff<=1.5?"which is close.":(tempDiff<=4?"rather ":"much ")+(meanTemp>c.t?"higher":"lower")+(ok?", but among the candidates this is a good time.":".")));
+ summaryBullets.push("Temperature (suitable about "+tempC(c.t)+"): the expected mean around "+(ok?"the best day":"the best-condition time")+" is about "+tempC(meanTemp)+", "+(tempDiff<=1.5?"which is close.":(tempDiff<=4?"rather ":"much ")+(meanTemp>c.t?"higher":"lower")+(ok?", but among the candidates this is a good time.":".")));
  if(clim.soil0){
   const soilTemp=r1(avg("soil0",i,7)+mulchAdj), soilDiff=Math.abs(soilTemp-(c.t+1));
-  summaryBullets.push("Soil temperature (guide about "+(c.t+1)+"°C): the expected value around "+(ok?"the best day":"the best-condition time")+" is about "+soilTemp+"°C, "+(soilDiff<=1.5?"which is close.":(soilDiff<=4?"rather ":"much ")+(soilTemp>c.t+1?"higher":"lower")+"."));
+  summaryBullets.push("Soil temperature (guide about "+tempC(c.t+1)+"): the expected value around "+(ok?"the best day":"the best-condition time")+" is about "+tempC(soilTemp)+", "+(soilDiff<=1.5?"which is close.":(soilDiff<=4?"rather ":"much ")+(soilTemp>c.t+1?"higher":"lower")+"."));
  }
  if(moistureUnavailable)summaryBullets.push("Soil moisture: data is not available for this area, so it is not included in the calculation.");
- summaryBullets.push("Cold: in the 2 weeks after sprouting, the expected share of days with a minimum temperature below "+c.ft+"°C is about "+frostPct+"%."+(frostPct<=5?"The risk of frost is low.":frostPct<=20?"The risk is relatively low.":"Some risk remains, but it is among the smaller ones in the candidates."));
+ summaryBullets.push("Cold: in the 2 weeks after sprouting, the expected share of days with a minimum temperature below "+tempC(c.ft)+" is about "+frostPct+"%."+(frostPct<=5?"The risk of frost is low.":frostPct<=20?"The risk is relatively low.":"Some risk remains, but it is among the smaller ones in the candidates."));
  const harvestInRange=harvestMean>=c.hmin&&harvestMean<=c.hmax;
- summaryBullets.push("Suitable temperature around harvest (mean temperature "+c.hmin+"-"+c.hmax+"°C): the expected mean temperature for that week is about "+harvestMean+"°C, expected high about "+harvestMax+"°C, "+(harvestInRange?"within the range.":ok?"slightly outside the range, but among the candidates this is a good time.":"outside the range."));
+ summaryBullets.push("Suitable temperature around harvest (mean temperature "+tempC(c.hmin)+"-"+tempC(c.hmax)+"): the expected mean temperature for that week is about "+tempC(harvestMean)+", expected high about "+tempC(harvestMax)+", "+(harvestInRange?"within the range.":ok?"slightly outside the range, but among the candidates this is a good time.":"outside the range."));
  if(ok&&rainWeek>35&&!wetLover)summaryBullets.push(rainReason);
  else summaryBullets.push("Rainfall: "+afterAct+", expected about "+rainWeek+" mm in one week, "+(rainWeek<15?"rather little. Take care with watering.":rainWeek<=35?"moderate.":wetLover?name+" likes moisture, but avoid places where water pools.":"rather a lot. Please plant in a well-drained place."));
  if(ok&&ex.kind==="both")summaryBullets.push("Sowing is around "+fmt(datesFor(c,ex,b).seed)+", and planting seedlings is around "+fmt(datesFor(c,ex,b).seedling)+".");
- const seasonNote=seasonChoice==="autumn"
+ const seasonNote=isTropics()
+  ?"This area is warm all year, so the whole year was searched and this time had the best balance of temperature and rain."
+  :seasonChoice==="autumn"
   ?"Too early is hot; too late, and cold slows growth."
   :"Too early is cold; too late, and harvest-time temperatures fit less well.";
  const summaryTitle=ok?"Why this best day was chosen":"Why no best day was chosen";
@@ -880,13 +886,13 @@ function calc(){
  const src=usingFallback?"<br>(Estimate data)":"<br>(Source: Open-Meteo)";
  const soilSrc=usingFallback?"<br>(Estimate data)":(radSource.indexOf("Himawari")>=0?"<br>(Source: Open-Meteo; radiation from the Himawari satellite, JMA/JAXA)":"<br>(Source: Open-Meteo)");
  const rows=[
-  ["Temperature around planting (importance about 30%)"+src,name+", "+seasonChoice+" planting ("+tempAct+"), suitable temperature is about "+c.t+"°C. "+tempWhen+" ("+(usingFallback?"estimate":"past 5-year average")+") the mean is about "+r1(clim.mean[i]+mulchAdj)+"°C"+(mulch?" (after black-mulch adjustment)":"")+", minimum about "+r1(clim.min[i])+"°C. "+seedNote+(ok?"From the above, there is no problem.":"")],
+  ["Temperature around planting (importance about 30%)"+src,name+", "+seasonChoice+" planting ("+tempAct+"), suitable temperature is about "+tempC(c.t)+". "+tempWhen+" ("+(usingFallback?"estimate":"past 5-year average")+") the mean is about "+tempC(r1(clim.mean[i]+mulchAdj))+(mulch?" (after black-mulch adjustment)":"")+", minimum about "+tempC(r1(clim.min[i]))+". "+seedNote+(ok?"From the above, there is no problem.":"")],
   ["Frost and cold after sprouting (importance about 25%)"+src,frostText+(ok?" From the above, there is no problem.":"")],
-  ["Soil temperature, soil moisture and radiation (importance about 15%)"+soilSrc,(clim.soil0&&clim.rad)?"The suitable soil temperature for "+name+", "+seasonChoice+" planting, is about "+(c.t+1)+"°C.<br>"+soilWhen+"<br>• Soil temperature"+(mulch?" (after black-mulch adjustment)":"")+": depth 0-7 cm about "+r1(avg("soil0",i,7)+mulchAdj)+"°C, 7-28 cm about "+r1(avg("soil7",i,7)+mulchAdj7)+"°C<br>"+(clim.moist0?"• Soil moisture: about "+Math.round(avg("moist0",i,7)*100)+"%":"• Soil moisture: data is not available for this area, so it is not included in the calculation.")+"<br>• "+radSource+": daily average about "+r1(avg("rad",i,7))+" MJ/m² (the sun's heat; more warms the soil more)"+((ok&&!moistureUnavailable)?"<br>From the above, there is no problem.":""):"Soil temperature, soil moisture and radiation data could not be obtained, so they are not included in the calculation."],
-  ok?["Temperature from the best sowing/planting day to harvest (importance about 15%)"+src,"The suitable temperature around harvest time is a mean temperature of "+c.hmin+"-"+c.hmax+"°C, with a high-temperature limit of "+c.heat+"°C<br>(too much heat causes wilting and lower yield, so the best day is calculated to avoid it).<br>• Past 5-year mean temperature from the best day to harvest time: about "+r1(avg("mean",i,c.days+1))+"°C<br>• Past 5-year mean high temperature from the best day to harvest time: about "+r1(avg("max",i,c.days+1))+"°C<br>• Past 5-year mean temperature for the week around harvest time: about "+r1(avg("mean",h,7))+"°C, high about "+r1(avg("max",h,7))+"°C<br>From the above, there is no problem."]
-   :["Harvest-time temperature (importance about 15%)"+src,"The suitable temperature around harvest time is a mean temperature of "+c.hmin+"-"+c.hmax+"°C, with a high-temperature limit of "+c.heat+"°C<br>• Past 5-year mean temperature for the week around harvest time: about "+r1(avg("mean",h,7))+"°C, high about "+r1(avg("max",h,7))+"°C"],
+  ["Soil temperature, soil moisture and radiation (importance about 15%)"+soilSrc,(clim.soil0&&clim.rad)?"The suitable soil temperature for "+name+", "+seasonChoice+" planting, is about "+tempC(c.t+1)+".<br>"+soilWhen+"<br>• Soil temperature"+(mulch?" (after black-mulch adjustment)":"")+": depth 0-7 cm about "+tempC(r1(avg("soil0",i,7)+mulchAdj))+", 7-28 cm about "+tempC(r1(avg("soil7",i,7)+mulchAdj7))+"<br>"+(clim.moist0?"• Soil moisture: about "+Math.round(avg("moist0",i,7)*100)+"%":"• Soil moisture: data is not available for this area, so it is not included in the calculation.")+"<br>• "+radSource+": daily average about "+r1(avg("rad",i,7))+" MJ/m² (the sun's heat; more warms the soil more)"+((ok&&!moistureUnavailable)?"<br>From the above, there is no problem.":""):"Soil temperature, soil moisture and radiation data could not be obtained, so they are not included in the calculation."],
+  ok?["Temperature from the best sowing/planting day to harvest (importance about 15%)"+src,"The suitable temperature around harvest time is a mean temperature of "+tempC(c.hmin)+"-"+tempC(c.hmax)+", with a high-temperature limit of "+tempC(c.heat)+"<br>(too much heat causes wilting and lower yield, so the best day is calculated to avoid it).<br>• Past 5-year mean temperature from the best day to harvest time: about "+tempC(r1(avg("mean",i,c.days+1)))+"<br>• Past 5-year mean high temperature from the best day to harvest time: about "+tempC(r1(avg("max",i,c.days+1)))+"<br>• Past 5-year mean temperature for the week around harvest time: about "+tempC(r1(avg("mean",h,7)))+", high about "+tempC(r1(avg("max",h,7)))+"<br>From the above, there is no problem."]
+   :["Harvest-time temperature (importance about 15%)"+src,"The suitable temperature around harvest time is a mean temperature of "+tempC(c.hmin)+"-"+tempC(c.hmax)+", with a high-temperature limit of "+tempC(c.heat)+"<br>• Past 5-year mean temperature for the week around harvest time: about "+tempC(r1(avg("mean",h,7)))+", high about "+tempC(r1(avg("max",h,7)))],
   ["Rainfall, humidity, wind speed and sunshine (importance about 5%)"+src,rainText],
-  ["Black mulch or not (importance about 5%)<br>(Calculation assumption)",ok?"Black mulch warms the soil by about 1.2°C, so the best day changes.":"Calculated assuming black mulch warms the soil by about 1.2°C, but no best day is shown because this area is difficult."],
+  ["Black mulch or not (importance about 5%)<br>(Calculation assumption)",ok?"Black mulch warms the soil by about 1.2°C (+2.2°F), so the best day changes.":"Calculated assuming black mulch warms the soil by about 1.2°C (+2.2°F), but no best day is shown because this area is difficult."],
   ["Elevation (importance about 3%)<br>(Source: Open-Meteo)",elevAdjText()+gridInfo],
   [buildingTableLabel().replace("<br>"," (importance about 2%)<br>"),buildingTableText()]
  ];
@@ -1076,10 +1082,10 @@ async function runPlace(token,signal){
  const nameP=(async function(){
   if(placeName)return;
   try{
-   const j=await fetchJson("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+lat+"&lon="+lon+"&zoom=18&accept-language=en",signal,8000);
+   const j=await fetchJson("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+lat+"&lon="+lon+"&zoom=10&accept-language=en",signal,8000);
    const a=j.address||{};
    if(token!==placeToken)return;
-   placeName=[a.state,a.city||a.town||a.village,a.suburb||a.neighbourhood,a.road].filter(Boolean).join(", ")||j.display_name||"Chosen place";
+   placeName=[...new Set([a.city||a.town||a.village||a.municipality||a.county,a.state||a.province||a.region,a.country].filter(Boolean))].join(", ")||"Chosen place";
   }catch(e){if(token!==placeToken||e.name==="AbortError")return;placeName="Chosen place";}
  })();
  await Promise.all([elevP,nameP]);
