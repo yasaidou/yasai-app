@@ -4,22 +4,22 @@
 <link rel="apple-touch-icon" href="icon-512.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Your Garden's Sowing Day | Best sowing and planting dates by area</title>
-<meta name="description" content="Find the best sowing and planting day for 28 vegetables in your garden, anywhere in the world. Just tap the map. We calculate from the past 5 years of temperature, frost, rain and sunshine, soil temperature and moisture, Himawari satellite radiation where available, elevation, black mulch, and harvest-time temperature. Spring and autumn planting, seeds and seedlings. Free, no sign-up.">
-<meta name="keywords" content="gardening calendar,sowing calendar,planting calendar,sowing date,planting date,best day to sow,by area,home gardening,vegetables,seeds,seedlings,spring planting,autumn planting,black mulch,soil temperature,Himawari satellite">
+<meta name="description" content="Find the best sowing and planting day for 30 vegetables in your garden, anywhere in the world. Just tap the map. We calculate from the past 5 years of temperature, frost, rain and sunshine, soil temperature and moisture, satellite radiation where available, elevation, black mulch, and harvest-time temperature. Spring and autumn planting, seeds and seedlings. Free, no sign-up.">
+<meta name="keywords" content="gardening calendar,sowing calendar,planting calendar,sowing date,planting date,best day to sow,by area,home gardening,vegetables,seeds,seedlings,spring planting,autumn planting,black mulch,soil temperature">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://yasai-harvest-app.onrender.com/sowing-world.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="How Was This Year\'s Harvest?">
 <meta property="og:title" content="Your Garden's Sowing Day | Best sowing and planting dates by area">
-<meta property="og:description" content="Find the best sowing and planting day for 28 vegetables in your garden, anywhere in the world. Just tap the map. We calculate from the past 5 years of temperature, frost, rain and sunshine, soil temperature and moisture, Himawari satellite radiation where available, elevation, black mulch, and harvest-time temperature. Spring and autumn planting, seeds and seedlings. Free, no sign-up.">
+<meta property="og:description" content="Find the best sowing and planting day for 30 vegetables in your garden, anywhere in the world. Just tap the map. We calculate from the past 5 years of temperature, frost, rain and sunshine, soil temperature and moisture, satellite radiation where available, elevation, black mulch, and harvest-time temperature. Spring and autumn planting, seeds and seedlings. Free, no sign-up.">
 <meta property="og:url" content="https://yasai-harvest-app.onrender.com/sowing-world.html">
 <meta property="og:image" content="https://yasai-harvest-app.onrender.com/sowing-myu.jpg">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://yasai-harvest-app.onrender.com/sowing-myu.jpg">
 <meta name="twitter:title" content="Your Garden's Sowing Day | Best sowing and planting dates by area">
-<meta name="twitter:description" content="Find the best sowing and planting day for 28 vegetables in your garden, anywhere in the world. Just tap the map. We calculate from the past 5 years of temperature, frost, rain and sunshine, soil temperature and moisture, Himawari satellite radiation where available, elevation, black mulch, and harvest-time temperature. Spring and autumn planting, seeds and seedlings. Free, no sign-up.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Your Garden's Sowing Day","url":"https://yasai-harvest-app.onrender.com/sowing-world.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"en","description":"Find the best sowing and planting day for 28 vegetables in your garden, anywhere in the world. Just tap the map. We calculate from the past 5 years of temperature, frost, rain and sunshine, soil temperature and moisture, Himawari satellite radiation where available, elevation, black mulch, and harvest-time temperature. Spring and autumn planting, seeds and seedlings. Free, no sign-up.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<meta name="twitter:description" content="Find the best sowing and planting day for 30 vegetables in your garden, anywhere in the world. Just tap the map. We calculate from the past 5 years of temperature, frost, rain and sunshine, soil temperature and moisture, satellite radiation where available, elevation, black mulch, and harvest-time temperature. Spring and autumn planting, seeds and seedlings. Free, no sign-up.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Your Garden's Sowing Day","url":"https://yasai-harvest-app.onrender.com/sowing-world.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"en","description":"Find the best sowing and planting day for 30 vegetables in your garden, anywhere in the world. Just tap the map. We calculate from the past 5 years of temperature, frost, rain and sunshine, soil temperature and moisture, satellite radiation where available, elevation, black mulch, and harvest-time temperature. Spring and autumn planting, seeds and seedlings. Free, no sign-up.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
@@ -28,6 +28,7 @@ main{max-width:900px;margin:auto;padding:16px}
 h1{font-size:30px;color:#2e6b2e}
 select,button{font-size:22px;padding:12px;border-radius:10px}
 select{width:calc(100% - 1em);margin:8px 0 8px 1em;box-sizing:border-box}
+.placeSearch{display:flex;gap:8px;margin:10px 0 4px}.placeSearch input{flex:1;min-width:0;font-size:20px;padding:10px;border:2px solid #7aa66a;border-radius:10px;box-sizing:border-box}.placeSearch button{flex:0 0 auto;min-height:48px;font-size:18px;padding:8px 16px;border-radius:10px;border:2px solid #2e6b2e;background:#2e6b2e;color:#fff;font-weight:bold;cursor:pointer}.placeResult{display:block;width:100%;text-align:left;font-size:18px;padding:10px 12px;margin:6px 0;background:#fff;border:2px solid #7aa66a;border-radius:10px;cursor:pointer;box-sizing:border-box}#placeSearchStatus{font-size:16px;color:#555;margin:4px 0}
 #map{height:380px;width:calc(100% - 72px);margin:0 auto;border-radius:12px;border:2px solid #7aa66a}
 .leaflet-control-scale{z-index:1000;margin:0 0 8px 8px}.leaflet-control-scale-line{font-size:14px;line-height:1.3;background:rgba(255,255,255,.9);color:#222;border:2px solid #555;border-top:none;padding:1px 5px}
 .card{background:#fff;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 2px 8px #0002}
@@ -88,9 +89,9 @@ th{background:#eef6e8}
 <h1 style="margin-bottom:2px">Your Garden's Sowing Day</h1>
 <p style="text-align:center;font-size:17px;color:#2e6b2e;margin:0 0 10px">~ We calculate the best day, considering elevation and how built-up the area is! ~</p>
 <img src="sowing-myu.jpg" alt="A parent and child in work clothes sowing seeds in a garden" style="width:100%;height:auto;border-radius:12px;margin:4px 0 0;display:block">
-<p style="margin:0">We calculate a suitable sowing and planting time from the past 5 years of weather at the garden you choose, Himawari satellite information where available, temperatures from planting to harvest, elevation, and how built-up the area is.</p>
+<p style="margin:0">We calculate a suitable sowing and planting time from the past 5 years of weather at the garden you choose, satellite information where available, temperatures from planting to harvest, elevation, and how built-up the area is.</p>
 <p class="note" style="font-size:14px;margin-top:0">* The best day calculated on this site is only a guide and does not guarantee successful growing.</p>
-<div class="control"><span class="boldLabel">• Choose your garden place</span><br><span style="font-size:16px">Tap the map, or use your location.</span><br><button type="button" id="geoBtn" class="helpBtn" style="margin-top:8px">Use my location</button> <span id="geoStatus" style="font-size:16px;color:#555"></span></div>
+<div class="control"><span class="boldLabel">• Choose your garden place</span><br><span style="font-size:16px">Search by city name, tap the map, or use your location.</span><div class="placeSearch"><input type="search" id="placeSearchInput" placeholder="City name, e.g. Alabama" aria-label="City or place name"><button type="button" id="placeSearchBtn">Search</button></div><div id="placeSearchResults" aria-live="polite"></div><button type="button" id="geoBtn" class="helpBtn" style="margin-top:8px">Use my location</button> <span id="geoStatus" style="font-size:16px;color:#555"></span></div>
 <div id="map" role="application" aria-label="Map for choosing a place. Tap to choose your garden place"></div>
 <p id="place"></p>
 <label for="crop">• Choose a vegetable</label>
@@ -139,6 +140,7 @@ const CROPS={
 "Taro":{act:"Plant seed potatoes",win:[4,6],t:17,ft:3,em:14,days:160,hmin:16,hmax:27,heat:32,rhw:0.3,hum:90,note:"You can harvest in autumn",humNote:"It likes moisture; dryness makes it grow poorly"},
 "Potato":{act:"Plant seed potatoes",win:[2,4],t:8,ft:0,em:21,days:95,hmin:14,hmax:24,heat:30,rhw:1.0,hum:80,note:"You can harvest before the rainy season",humNote:"Seed potatoes rot easily in cold, wet soil"},
 "Ginger":{act:"Plant seed ginger",win:[4,6],t:18,ft:3,em:21,days:150,hmin:16,hmax:27,heat:32,rhw:0.3,hum:85,note:"You can harvest in autumn",humNote:"It likes moisture, but rots if water pools"},
+"Watermelon":{act:"Plant seedlings",win:[4,6],t:21,ft:5,em:7,days:95,hmin:24,hmax:32,heat:36,rhw:0.3,hum:80,note:"You can harvest in summer",humNote:"High humidity makes disease more likely"},
 "Zucchini":{act:"Plant seedlings",win:[4,6],t:17,ft:2,em:7,days:55,hmin:20,hmax:29,heat:34,rhw:0.2,hum:85,note:"You can harvest in summer",humNote:"High humidity makes powdery mildew more likely"},
 "Daikon radish":{act:"Sow seeds",win:[8,10],t:23,ft:-2,em:5,days:70,hmin:8,hmax:22,heat:28,rhw:0.3,hum:85,note:"You can harvest from autumn to winter",humNote:"Too dry, and the roots crack easily"},
 "Onion":{act:"Plant seedlings",win:[10,12],t:13,ft:-5,em:10,days:190,hmin:16,hmax:27,heat:32,rhw:1.0,hum:80,note:"You can harvest from spring to early summer",humNote:"Much rain at harvest time makes rotting more likely"},
@@ -153,6 +155,7 @@ const CROPS={
 "Beetroot":{act:"Sow seeds",win:[2,4],t:11,ft:-2,em:10,days:70,hmin:14,hmax:24,heat:30,rhw:0.3,hum:85,note:"You can harvest in early summer",humNote:"Well-drained soil suits it"},
 "Broccoli":{act:"Plant seedlings",win:[7,9],t:23,ft:-2,em:7,days:90,hmin:8,hmax:20,heat:27,rhw:0.3,hum:85,note:"You can harvest in winter",humNote:"High humidity makes disease more likely"},
 "Spinach":{act:"Sow seeds",win:[2,4],t:10,ft:-5,em:7,days:45,hmin:10,hmax:20,heat:27,rhw:0.3,hum:85,note:"You can harvest in spring",humNote:"Heat and humidity bring disease"},
+"Melon":{act:"Plant seedlings",win:[4,6],t:21,ft:5,em:7,days:90,hmin:24,hmax:32,heat:36,rhw:0.3,hum:75,note:"You can harvest in summer",humNote:"High humidity makes disease more likely"},
 "Lettuce":{act:"Plant seedlings",win:[2,4],t:12,ft:-2,em:7,days:55,hmin:14,hmax:23,heat:29,rhw:0.3,hum:85,note:"You can harvest in spring",humNote:"High humidity makes rotting more likely"},
 };
 
@@ -170,6 +173,7 @@ const EXTRA={
 "Taro":{kind:"plant",season:"spring"},
 "Potato":{kind:"plant",season:"spring",alt:{season:"autumn",win:[8,9],t:21,days:85,hmin:8,hmax:22,heat:28,rhw:0.5,note:"Autumn planting can be harvested in winter. Take care: planting in hot weather can cause rotting"}},
 "Ginger":{kind:"plant",season:"spring"},
+"Watermelon":{kind:"both",nursery:30,season:"spring"},
 "Zucchini":{kind:"both",nursery:25,season:"spring",alt:{season:"autumn",autumnHarvestSummer:true,win:[7,8],t:25,days:50,hmin:18,hmax:28,heat:32,note:"You can harvest in autumn"}},
 "Daikon radish":{kind:"seed",season:"autumn",alt:{season:"spring",win:[3,4],t:13,days:65,hmin:15,hmax:25,heat:30,note:"Spring sowing can be harvested in early summer"}},
 "Onion":{kind:"both",nursery:60,season:"autumn"},
@@ -184,14 +188,15 @@ const EXTRA={
 "Beetroot":{kind:"seed",season:"spring",alt:{season:"autumn",win:[8,10],t:21,days:70,hmin:8,hmax:20,heat:27,note:"You can harvest in winter"}},
 "Broccoli":{kind:"both",nursery:35,season:"autumn",alt:{season:"spring",win:[2,4],t:11,days:80,hmin:15,hmax:24,heat:30,note:"Spring planting can be harvested in early summer"}},
 "Spinach":{kind:"seed",season:"spring",alt:{season:"autumn",win:[9,11],t:18,days:50,hmin:5,hmax:18,heat:26,note:"You can harvest from autumn to winter"}},
+"Melon":{kind:"both",nursery:30,season:"spring"},
 "Lettuce":{kind:"both",nursery:30,season:"spring",alt:{season:"autumn",win:[8,10],t:21,days:60,hmin:8,hmax:20,heat:27,note:"You can harvest from autumn to winter"}},
 };
 const ML=[31,28,31,30,31,30,31,31,30,31,30,31];
 let lat=null, lon=null, elev=null, gridElev=null, gridLat=null, gridLon=null, gridPlaceName="", elevAdj=0, elevOk=false, placeName="";
 let clim=null, climRaw=null, gridInfo="", radSource="Solar radiation", satLabel="Satellite radiation";
-let dataWarnings=[], usingFallback=false, placeToken=0, placeLoading=false, climateUnavailable=false;
+let dataWarnings=[], usingFallback=false, moistureUnavailable=false, placeToken=0, placeLoading=false, climateUnavailable=false;
 let climateTick=null, climateTickToken=0, climateStarted=0;
-let placeLoadStarted=0, climateCooldownUntil=0, climate429Count=0;
+let placeLoadStarted=0, climateCooldownUntil=0, climate429Count=0, climatePct=0;
 function noteClimate429(){climate429Count++;climateCooldownUntil=Date.now()+(climate429Count>=2?300000:60000);}
 function nearestClimateCache(){let best=null,bd=0.15;climateCache.forEach(function(v,k){const p=k.split(",");const dy=parseFloat(p[0])-lat,dx=(parseFloat(p[1])-lon)*Math.cos(lat*Math.PI/180);const d=Math.sqrt(dx*dx+dy*dy);if(d<bd){bd=d;best=v;}});return best;}
 const CLIMATE_LIMIT_MESSAGE="Checking many times in a short time reaches the weather data limit and the calculation may not be possible. If it still does not work after waiting 5 minutes, please wait at least 12 hours before pressing again.";
@@ -231,7 +236,7 @@ function startClimateProgress(token){
  if(climateTick&&climateTickToken===token)return;
  stopClimateProgress();
  climateTickToken=token;
- climateStarted=Date.now();
+ climateStarted=Date.now();climatePct=0;
  const show=function(){
   if(token!==placeToken||!placeLoading){stopClimateProgress();return;}
   const sec=Math.floor((Date.now()-climateStarted)/1000);
@@ -239,7 +244,7 @@ function startClimateProgress(token){
   if(sec>=45)extra="<br><span style='font-size:20px;color:#444'>The connection is taking time. Press the 'Calculate the best day' button again to check again.</span>";
   else if(sec>=30)extra="<br><span style='font-size:20px;color:#444'>The connection is taking time. Please wait a little more.</span>";
   else if(sec>=15)extra="<br><span style='font-size:20px;color:#444'>It is taking a little time. Please keep waiting.</span>";
-  document.getElementById("result").innerHTML="Checking the climate of the past 5 years...<br><span style='font-size:20px;color:#444'> ("+sec+" seconds passed, usually about 5-15 seconds)<br>Checking many times in a short time reaches the weather data limit and the calculation may not be possible. If it still does not work after waiting 5 minutes, please wait at least 12 hours before pressing again.</span>"+extra;
+  document.getElementById("result").innerHTML="Checking the climate of the past 5 years...<br><span style='font-size:20px;color:#444'> ("+sec+" seconds passed)<br><span style='font-size:24px;font-weight:bold;color:#2e6b2e'>Data received "+Math.max(climatePct,Math.min(95,Math.floor(sec/60*95)))+"%</span><br>Checking many times in a short time reaches the weather data limit and the calculation may not be possible. If it still does not work after waiting 5 minutes, please wait at least 12 hours before pressing again.</span>"+extra;
  };
  show();
  climateTick=setInterval(show,1000);
@@ -850,6 +855,7 @@ function calc(){
   const soilTemp=r1(avg("soil0",i,7)+mulchAdj), soilDiff=Math.abs(soilTemp-(c.t+1));
   summaryBullets.push("Soil temperature (guide about "+(c.t+1)+"°C): the expected value around "+(ok?"the best day":"the best-condition time")+" is about "+soilTemp+"°C, "+(soilDiff<=1.5?"which is close.":(soilDiff<=4?"rather ":"much ")+(soilTemp>c.t+1?"higher":"lower")+"."));
  }
+ if(moistureUnavailable)summaryBullets.push("Soil moisture: data is not available for this area, so it is not included in the calculation.");
  summaryBullets.push("Cold: in the 2 weeks after sprouting, the expected share of days with a minimum temperature below "+c.ft+"°C is about "+frostPct+"%."+(frostPct<=5?"The risk of frost is low.":frostPct<=20?"The risk is relatively low.":"Some risk remains, but it is among the smaller ones in the candidates."));
  const harvestInRange=harvestMean>=c.hmin&&harvestMean<=c.hmax;
  summaryBullets.push("Suitable temperature around harvest (mean temperature "+c.hmin+"-"+c.hmax+"°C): the expected mean temperature for that week is about "+harvestMean+"°C, expected high about "+harvestMax+"°C, "+(harvestInRange?"within the range.":ok?"slightly outside the range, but among the candidates this is a good time.":"outside the range."));
@@ -876,7 +882,7 @@ function calc(){
  const rows=[
   ["Temperature around planting (importance about 30%)"+src,name+", "+seasonChoice+" planting ("+tempAct+"), suitable temperature is about "+c.t+"°C. "+tempWhen+" ("+(usingFallback?"estimate":"past 5-year average")+") the mean is about "+r1(clim.mean[i]+mulchAdj)+"°C"+(mulch?" (after black-mulch adjustment)":"")+", minimum about "+r1(clim.min[i])+"°C. "+seedNote+(ok?"From the above, there is no problem.":"")],
   ["Frost and cold after sprouting (importance about 25%)"+src,frostText+(ok?" From the above, there is no problem.":"")],
-  ["Soil temperature, soil moisture and radiation (importance about 15%)"+soilSrc,(clim.soil0&&clim.moist0&&clim.rad)?"The suitable soil temperature for "+name+", "+seasonChoice+" planting, is about "+(c.t+1)+"°C.<br>"+soilWhen+"<br>• Soil temperature"+(mulch?" (after black-mulch adjustment)":"")+": depth 0-7 cm about "+r1(avg("soil0",i,7)+mulchAdj)+"°C, 7-28 cm about "+r1(avg("soil7",i,7)+mulchAdj7)+"°C<br>• Soil moisture: about "+Math.round(avg("moist0",i,7)*100)+"%<br>• "+radSource+": daily average about "+r1(avg("rad",i,7))+" MJ/m² (the sun's heat; more warms the soil more)"+(ok?"<br>From the above, there is no problem.":""):"Soil temperature, soil moisture and radiation data could not be obtained, so they are not included in the calculation."],
+  ["Soil temperature, soil moisture and radiation (importance about 15%)"+soilSrc,(clim.soil0&&clim.rad)?"The suitable soil temperature for "+name+", "+seasonChoice+" planting, is about "+(c.t+1)+"°C.<br>"+soilWhen+"<br>• Soil temperature"+(mulch?" (after black-mulch adjustment)":"")+": depth 0-7 cm about "+r1(avg("soil0",i,7)+mulchAdj)+"°C, 7-28 cm about "+r1(avg("soil7",i,7)+mulchAdj7)+"°C<br>"+(clim.moist0?"• Soil moisture: about "+Math.round(avg("moist0",i,7)*100)+"%":"• Soil moisture: data is not available for this area, so it is not included in the calculation.")+"<br>• "+radSource+": daily average about "+r1(avg("rad",i,7))+" MJ/m² (the sun's heat; more warms the soil more)"+((ok&&!moistureUnavailable)?"<br>From the above, there is no problem.":""):"Soil temperature, soil moisture and radiation data could not be obtained, so they are not included in the calculation."],
   ok?["Temperature from the best sowing/planting day to harvest (importance about 15%)"+src,"The suitable temperature around harvest time is a mean temperature of "+c.hmin+"-"+c.hmax+"°C, with a high-temperature limit of "+c.heat+"°C<br>(too much heat causes wilting and lower yield, so the best day is calculated to avoid it).<br>• Past 5-year mean temperature from the best day to harvest time: about "+r1(avg("mean",i,c.days+1))+"°C<br>• Past 5-year mean high temperature from the best day to harvest time: about "+r1(avg("max",i,c.days+1))+"°C<br>• Past 5-year mean temperature for the week around harvest time: about "+r1(avg("mean",h,7))+"°C, high about "+r1(avg("max",h,7))+"°C<br>From the above, there is no problem."]
    :["Harvest-time temperature (importance about 15%)"+src,"The suitable temperature around harvest time is a mean temperature of "+c.hmin+"-"+c.hmax+"°C, with a high-temperature limit of "+c.heat+"°C<br>• Past 5-year mean temperature for the week around harvest time: about "+r1(avg("mean",h,7))+"°C, high about "+r1(avg("max",h,7))+"°C"],
   ["Rainfall, humidity, wind speed and sunshine (importance about 5%)"+src,rainText],
@@ -926,6 +932,10 @@ function buildClim(d,sat){
   climRaw[k]=smooth(sum[k].map(function(s,i){return cnt[k][i]?s/cnt[k][i]:0;}));
  });
  climRaw.minDaily=minDaily;
+ // Sea-biased grid cells report soil moisture as almost all zero (no soil there); treat it as unavailable and exclude it from scoring
+ const moistVals=(d.soil_moisture_0_to_7cm_mean||[]).filter(function(v){return v!=null;});
+ moistureUnavailable=moistVals.length>0&&(moistVals.filter(function(v){return v===0;}).length/moistVals.length>0.9||moistVals.reduce(function(a,b){return a+b;},0)/moistVals.length<0.01);
+ if(moistureUnavailable)delete climRaw.moist0;
  applyBuilding();
  return missing;
 }
@@ -943,19 +953,28 @@ function fallbackClim(){
  });
  if(lat!=null&&lat<0){Object.keys(climRaw).forEach(function(k){climRaw[k]=climRaw[k].slice(182).concat(climRaw[k].slice(0,182));});} // sample climate shifted 6 months for the southern hemisphere
  applyBuilding();
- usingFallback=true;
+ usingFallback=true;moistureUnavailable=false;
  radSource="Solar radiation (estimate)";
  gridInfo="";
 }
 async function fetchClimateYears(signal){
- const years=[2021,2022,2023,2024,2025];
- const parts=await Promise.all(years.map(function(y){
-  const u="https://archive-api.open-meteo.com/v1/archive?latitude="+lat+"&longitude="+lon+"&start_date="+y+"-01-01&end_date="+y+"-12-31&daily=temperature_2m_mean,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,wind_speed_10m_mean,precipitation_sum,sunshine_duration,soil_temperature_0_to_7cm_mean,soil_temperature_7_to_28cm_mean,soil_moisture_0_to_7cm_mean,shortwave_radiation_sum&timezone=auto&elevation=nan";
-  return fetchJson(u,signal,60000);
- }));
- const j=parts[0];
- parts.slice(1).forEach(function(part){Object.keys(j.daily).forEach(function(k){j.daily[k]=j.daily[k].concat(part.daily[k]);});});
- return j;
+ try{
+  const sj=await fetchJson("/api/climate?lat="+lat+"&lon="+lon+"&tz=auto",signal,90000);
+  if(sj&&sj.daily&&sj.daily.time){climatePct=100;return sj;}
+  throw new Error("server climate no data");
+ }catch(e){
+  if(e.name==="AbortError")throw e;
+  // Server cache unavailable: fetch directly, progress by completed years.
+  climatePct=0;
+  const years=[2021,2022,2023,2024,2025];let done=0;
+  const parts=await Promise.all(years.map(async function(y){
+   const u="https://archive-api.open-meteo.com/v1/archive?latitude="+lat+"&longitude="+lon+"&start_date="+y+"-01-01&end_date="+y+"-12-31&daily=temperature_2m_mean,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,wind_speed_10m_mean,precipitation_sum,sunshine_duration,soil_temperature_0_to_7cm_mean,soil_temperature_7_to_28cm_mean,soil_moisture_0_to_7cm_mean,shortwave_radiation_sum&timezone=auto&elevation=nan";
+   const part=await fetchJson(u,signal,60000);done++;climatePct=Math.round(done/years.length*100);return part;
+  }));
+  const j=parts[0];
+  parts.slice(1).forEach(function(part){Object.keys(j.daily).forEach(function(k){j.daily[k]=j.daily[k].concat(part.daily[k]);});});
+  return j;
+ }
 }
 async function loadClimate(token,signal){
  if(lat==null||lon==null||token!==placeToken)return;
@@ -1055,6 +1074,7 @@ async function runPlace(token,signal){
   }
  })();
  const nameP=(async function(){
+  if(placeName)return;
   try{
    const j=await fetchJson("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+lat+"&lon="+lon+"&zoom=18&accept-language=en",signal,8000);
    const a=j.address||{};
@@ -1090,6 +1110,40 @@ function setPlace(la,lo){
  updateCalcButton();
 }
 map.on("click",function(e){setPlace(e.latlng.lat,e.latlng.lng);});
+let placeSearchToken=0;
+async function searchPlace(){
+ const input=document.getElementById("placeSearchInput"),box=document.getElementById("placeSearchResults");
+ const q=input.value.trim();
+ if(!q){box.innerHTML='<p id="placeSearchStatus">Please enter a city name.</p>';input.focus();return;}
+ const token=++placeSearchToken;
+ box.innerHTML='<p id="placeSearchStatus">Searching...</p>';
+ try{
+  const j=await fetchJson("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(q)+"&count=5&language=en&format=json",null,8000);
+  if(token!==placeSearchToken)return;
+  const results=(j&&j.results)||[];
+  if(!results.length){box.innerHTML='<p id="placeSearchStatus">No place found. Please check the spelling, or tap the map.</p>';return;}
+  box.innerHTML="";
+  results.forEach(function(r){
+   const label=[r.name,r.admin1,r.country].filter(Boolean).join(", ");
+   const btn=document.createElement("button");
+   btn.type="button";btn.className="placeResult";btn.textContent=label;
+   btn.addEventListener("click",function(){
+    map.setView([r.latitude,r.longitude],11);
+    setPlace(r.latitude,r.longitude);
+    placeName=label;
+    document.getElementById("place").textContent=label;
+    box.innerHTML='<p id="placeSearchStatus">Chosen: '+esc(label)+'. Please press the \'Calculate the best day\' button.</p>';
+   });
+   box.appendChild(btn);
+  });
+ }catch(e){
+  if(token!==placeSearchToken)return;
+  box.innerHTML='<p id="placeSearchStatus">Search did not work. Please wait about 1 minute and try again, or tap the map.</p>';
+ }
+}
+document.getElementById("placeSearchBtn").addEventListener("click",searchPlace);
+document.getElementById("placeSearchInput").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();searchPlace();}});
+
 function updateCalcButton(){
  document.getElementById("calcBtn").textContent=calcButtonMode==="recalc"?"Recalculate the best day":"Calculate the best day";
 }
@@ -1182,7 +1236,7 @@ document.querySelectorAll(".buildingBtn").forEach(function(btn){btn.addEventList
 function startCalculation(){
  if(lat==null||lon==null){
   clearResultDisplay();
-  document.getElementById("result").textContent="Please choose your garden place by tapping the map or using your location, then press the 'Calculate the best day' button.";
+  document.getElementById("result").textContent="Please choose your garden place by searching a city name, tapping the map or using your location, then press the 'Calculate the best day' button.";
   document.getElementById("map").scrollIntoView({behavior:"smooth",block:"start"});
   return;
  }
