@@ -138,7 +138,7 @@ const CROPS={
 "Col rizada":{act:"Sembrar semillas",win:[2,4],t:11,ft:-5,em:7,days:70,hmin:12,hmax:24,heat:30,rhw:0.3,hum:85,note:"Puedes cosechar durante mucho tiempo",humNote:"Le va bien un suelo con buen drenaje"},
 "Batata":{act:"Plantar plántulas",win:[4,6],t:19,ft:5,em:10,days:130,hmin:16,hmax:28,heat:33,rhw:0.5,hum:85,note:"Puedes cosechar en otoño",humNote:"El mal drenaje hace que los tubérculos se pudran fácilmente"},
 "Taro":{act:"Plantar taro",win:[4,6],t:17,ft:3,em:14,days:160,hmin:16,hmax:27,heat:32,rhw:0.3,hum:90,note:"Puedes cosechar en otoño",humNote:"Le gusta la humedad; la sequedad hace que crezca mal"},
-"Patata":{act:"Plantar patatas de siembra",win:[2,4],t:8,ft:0,em:21,days:95,hmin:14,hmax:24,heat:30,rhw:1.0,hum:80,note:"Puedes cosechar antes de la época de lluvias",humNote:"Las patatas de siembra se pudren fácilmente en suelo frío y húmedo"},
+"Patata":{act:"Plantar patatas de siembra",win:[2,4],t:8,ft:0,em:21,days:95,hmin:14,hmax:24,heat:30,rhw:1.0,hum:80,note:"Puedes cosechar antes del tiempo caluroso y húmedo",humNote:"Las patatas de siembra se pudren fácilmente en suelo frío y húmedo"},
 "Jengibre":{act:"Plantar jengibre de siembra",win:[4,6],t:18,ft:3,em:21,days:150,hmin:16,hmax:27,heat:32,rhw:0.3,hum:85,note:"Puedes cosechar en otoño",humNote:"Le gusta la humedad, pero se pudre si el agua se acumula"},
 "Sandía":{act:"Plantar plántulas",win:[4,6],t:21,ft:5,em:7,days:95,hmin:24,hmax:32,heat:36,rhw:0.3,hum:80,note:"Puedes cosechar en verano",humNote:"La humedad alta hace más probable la enfermedad"},
 "Calabacín":{act:"Plantar plántulas",win:[4,6],t:17,ft:2,em:7,days:55,hmin:20,hmax:29,heat:34,rhw:0.2,hum:85,note:"Puedes cosechar en verano",humNote:"La humedad alta hace más probable el oídio"},
@@ -534,6 +534,46 @@ function coldProp(ft,start,n){
  for(let o=0;o<n;o++)s+=Math.max(0,Math.min(1,(ft+2-clim.min[((start+o)%365+365)%365])/8));
  return s/n;
 }
+
+// Harvest date from past-5-year climate (guide for a general variety, not a fixed day count):
+// daily growth accumulates with temperature (capped in heat), soil temperature/moisture,
+// radiation or sunshine, rain, humidity, wind, frost and day length from latitude/date.
+// Calibrated (0.88) so typical Tokyo/Zama harvest timing stays close to the former fixed days.
+let growthCache={};
+function dayLengthHours(doy){
+ if(lat==null)return 12;
+ const decl=-23.44*Math.PI/180*Math.cos(2*Math.PI/365*(doy+10));
+ const cosH=Math.max(-1,Math.min(1,-Math.tan(lat*Math.PI/180)*Math.tan(decl)));
+ return 2*Math.acos(cosH)*180/Math.PI/15;
+}
+function growthPrefix(c,mulch){
+ const key=[c.days,c.t,c.ft,c.hmin,c.hmax,c.heat,c.hum,mulch?1:0,lat==null?"":lat.toFixed(2),building.adjMean,building.adjMin,elevAdj.toFixed(2),clim.mean[100].toFixed(2),moistureUnavailable?1:0,clim.rad?"r":"s"].join("|");
+ if(growthCache[key])return growthCache[key];
+ const opt=(c.hmin+c.hmax)/2, baseT=opt-16, pre=[0];
+ for(let o=0;o<730;o++){
+  const idx=o%365, mean=clim.mean[idx]+(mulch?0.3:0);
+  let f=Math.sqrt(Math.max(0,Math.min(1.15,(mean-baseT)/(opt-baseT))));
+  if(mean>c.hmax)f*=Math.max(0.3,1-(mean-c.hmax)*0.06);
+  if(clim.max&&clim.max[idx]>c.heat)f*=Math.max(0.7,1-(clim.max[idx]-c.heat)*0.02);
+  if(clim.soil0){const st=clim.soil0[idx]+(mulch?1.2:0);f*=Math.max(0.85,Math.min(1.05,1-Math.abs(st-(opt+1))*0.008));}
+  if(clim.moist0&&!moistureUnavailable){const mo=clim.moist0[idx];f*=mo<0.15?Math.max(0.82,1-(0.15-mo)*1.2):mo>0.42?Math.max(0.88,1-(mo-0.42)*0.6):1;}
+  if(clim.rad)f*=0.9+Math.min(clim.rad[idx],25)/25*0.2;
+  else if(clim.sun)f*=0.9+Math.min(clim.sun[idx],10)/10*0.2;
+  if(clim.rain){const rn=clim.rain[idx];f*=rn>20?0.92:rn>10?0.97:rn<0.3?0.97:1;}
+  if(clim.hum&&clim.hum[idx]>c.hum)f*=0.94;
+  if(clim.wind)f*=clim.wind[idx]>7?0.9:clim.wind[idx]>4?0.95:1;
+  if(clim.min&&clim.min[idx]<c.ft)f*=0.7; else if(clim.min&&clim.min[idx]<0)f*=0.85;
+  f*=Math.max(0.85,Math.min(1.08,0.88+dayLengthHours(idx+1)/12*0.12));
+  pre.push(pre[o]+f);
+ }
+ growthCache={};growthCache[key]=pre;return pre;
+}
+function harvestInfo(c,startIdx,mulch){
+ const pre=growthPrefix(c,mulch), target=c.days*0.88, cap=c.days*2;
+ const s=((startIdx%365)+365)%365, base=pre[s];
+ for(let o=1;o<=cap;o++){if(pre[s+o]-base>=target)return {offset:o,reached:true};}
+ return {offset:cap,reached:false};
+}
 function score(c,doy,mulch){
  doy=((doy-1)%365+365)%365+1;const i=doy-1, mean=clim.mean[i]+(mulch?1.2:0);
  let s=100; const diff=mean-c.t;
@@ -558,12 +598,11 @@ function score(c,doy,mulch){
  }
  if(clim.rad)s+= Math.min(avg("rad",i,7),22)*0.25;
  else if(clim.sun)s+= Math.min(clim.sun[i],9)*0.5;
- const h=i+c.days, hm=avg("mean",h,7), hx=avg("max",h,7), hr=avg("rain",h,7)*7;
+ const h=i+harvestInfo(c,i,mulch).offset, hm=avg("mean",h,7), hx=avg("max",h,7), hr=avg("rain",h,7)*7;
  s-= Math.max(0,hm-c.hmax)*4;
  s-= Math.max(0,c.hmin-hm)*4;
  s-= Math.max(0,hx-c.heat)*3;
  s-= Math.max(0,hr-35)*0.12*c.rhw;
- const sw=shiftedWin(c);if(!isTropics()&&(sw[0]<=4||(lat!=null&&lat<0)))s-=Math.max(0,((doy-winRange(sw)[0])%365+365)%365)*0.08;
  return s;
 }
 function penaltyParts(c,doy,mulch){
@@ -582,7 +621,7 @@ function penaltyParts(c,doy,mulch){
   const mo=avg("moist0",i,7);
   soil+=Math.max(0,0.15-mo)*80+Math.max(0,mo-0.42)*60*(c.rhw>=1?1.5:1);
  }
- const h=i+c.days, hm=avg("mean",h,7), hx=avg("max",h,7), hr=avg("rain",h,7)*7;
+ const h=i+harvestInfo(c,i,mulch).offset, hm=avg("mean",h,7), hx=avg("max",h,7), hr=avg("rain",h,7)*7;
  const harvest=Math.max(0,hm-c.hmax)*4+Math.max(0,c.hmin-hm)*4+Math.max(0,hx-c.heat)*3+Math.max(0,hr-35)*0.12*c.rhw;
  let rain=Math.max(0,avg("rain",i,7)*7-35)*0.12;
  if(clim.hum)rain+=Math.max(0,clim.hum[i]-c.hum)*0.4;
@@ -605,7 +644,24 @@ function penaltyParts(c,doy,mulch){
  return {temp:pct(temp),frost:pct(frost),soil:pct(soil),harvest:pct(harvest),rain:pct(rain),elev:pct(elevInf),building:pct(buildInf),mulch:pct(mulchInf)};
 }
 function isTropics(){return lat!=null&&Math.abs(lat)<23.5;}
-function shiftedWin(c){if(isTropics())return [1,12];if(lat==null||lat>=0)return c.win;return [((c.win[0]+5)%12)+1,((c.win[1]+5)%12)+1];} // Tropics: warm all year, search the whole year. Southern hemisphere: seasons are 6 months opposite
+function baseWin(c){if(lat==null||lat>=0)return c.win;return [((c.win[0]+5)%12)+1,((c.win[1]+5)%12)+1];}
+function shiftedWin(c){
+ if(isTropics())return [1,12];
+ const bw=baseWin(c);if(lat==null)return bw;
+ // Search window follows local climate, not Japan's calendar (estimate):
+ // higher latitude / higher elevation = seasons come later in spring, earlier in autumn.
+ const effLat=Math.abs(lat)+(elev?Math.max(0,elev)/200:0);
+ const shift=Math.max(-2,Math.min(3,Math.round((effLat-35)/9)));
+ const center=Math.round((winRange(bw)[0]+winRange(bw)[1])/2);
+ let dir=1;
+ if(clim&&clim.mean)dir=(clim.mean[((center+29)%365+365)%365]-clim.mean[((center-31)%365+365)%365])>=0?1:-1;
+ else{const m=bw[0];dir=((lat>=0&&(m>=7&&m<=12))||(lat<0&&(m>=1&&m<=6)))?-1:1;}
+ const wrap=function(m){return ((m-1)%12+12)%12+1;};
+ const sh=dir<0?Math.min(shift,2):shift;
+ let st=wrap(bw[0]+dir*sh-2),en=wrap(bw[1]+dir*sh+2);
+ if(dir>0&&bw[0]<=4&&(st===12||st===11))st=1; // spring search does not jump back into December
+ return [st,en];
+}
 function winRange(win){const start=ML.slice(0,win[0]-1).reduce(function(a,b){return a+b;},0)+1;let end=ML.slice(0,win[1]).reduce(function(a,b){return a+b;},0);if(end<start)end+=365;return [start,end];}
 function bestDate(c,mulch){
  const wr=winRange(shiftedWin(c)),start=wr[0],end=wr[1];
@@ -624,8 +680,8 @@ function datesFor(c,ex,b){
  return {plant:b.doy};
 }
 function viable(c,b){
- const i=b.doy-1,h=i+c.days,hm=avg("mean",h,7),hx=avg("max",h,7),fp=coldProp(c.ft,i+c.em,14);
- return !(b.score<70||(c.ft>=0&&fp>0.35)||hm<c.hmin-6||hm>c.hmax+6||hx>c.heat+6);
+ const i=b.doy-1,hi=harvestInfo(c,i,mulchChoice==="yes"),h=i+hi.offset,hm=avg("mean",h,7),hx=avg("max",h,7),fp=coldProp(c.ft,i+c.em,14);
+ return !(!hi.reached||b.score<70||(c.ft>=0&&fp>0.35)||hm<c.hmin-6||hm>c.hmax+6||hx>c.heat+6);
 }
 
 function monthOf(doy){doy=((Math.round(doy)-1)%365+365)%365+1;return new Date(2025,0,doy).getMonth()+1;}
@@ -808,7 +864,7 @@ function calc(){
  const isAlt=!!ex.alt&&seasonChoice===ex.alt.season;
  const c=isAlt?Object.assign({},baseC,ex.alt):baseC;
  const b=bestDate(c,mulch), withM=bestDate(c,true), without=bestDate(c,false);
- const i=b.doy-1,h=i+c.days,hdoy=((h%365)+365)%365+1;
+ const i=b.doy-1,hi=harvestInfo(c,i,mulch),h=i+hi.offset,hdoy=((h%365)+365)%365+1;
  const ok=viable(c,b);
  const mulchAdj=mulch?1.2:0, mulchAdj7=mulch?0.6:0;
  const actLabel=baseActionLabel(ex);
@@ -822,7 +878,7 @@ function calc(){
  const rainAdvice=rainWeek<15?"El suelo se seca fácilmente, así que ten cuidado con el riego."
   :rainWeek>35?(wetLover?"A "+name+" le gusta la humedad, pero evita lugares donde el agua se acumula.":"Planta en un lugar con buen drenaje."):"";
  const rainReason=(ok&&rainWeek>35&&!wetLover)?
-  (seasonChoice==="spring"&&c.hmax<=25&&hdoy>=120&&hdoy<=215?"La lluvia es bastante fuerte, pero retrasarlo llevaría la cosecha a la época de lluvias o al calor, así que este momento es el mejor."
+  (seasonChoice==="spring"&&c.hmax<=25?"La lluvia es bastante fuerte, pero retrasarlo llevaría la cosecha a un tiempo más caluroso y húmedo, así que este momento es el mejor."
   :seasonChoice==="autumn"?"La lluvia es bastante fuerte, pero retrasarlo haría más frío y el crecimiento sería más lento, así que este momento es el mejor."
   :"La lluvia es bastante fuerte, pero retrasarlo empeoraría la temperatura y las condiciones de la cosecha, así que este momento es el mejor."):"";
  const rainText=rainWhen+"<br>• Lluvia: unos "+rainWeek+" mm ("+rainJudge+")<br>• Humedad: "+humWeek+"%"+(humWeek>c.hum?" (alta)":"")+"　• Velocidad del viento: "+windWeek+" m/s"+(windWeek>4?" (fuerte)":"")+"　• Sol: "+sunWeek+" horas/día"+(name==="__none__"?" (la sombra parcial está bien)":sunWeek<4?" (bastante poco)":"")+((rainReason||rainAdvice)?"<br>"+rainReason+rainAdvice:(ok?"<br>Por lo anterior, no hay problema.":""));
@@ -836,10 +892,10 @@ function calc(){
   "<div class='resultCrop'>"+esc(name)+"</div>"+
   seasonLines(c,ex,seasonChoice,b).map(function(s){return "<div class='resultMain'>"+esc(s)+"</div>";}).join("")+
   (isTropics()?"<div class='resultLine'>🌴 Esta zona es cálida todo el año, así que buscamos el mejor día en todo el año, no solo en "+seasonName(seasonChoice)+".</div>":"")+
-  (ok?"<div class='resultLine'>Rango guía: del "+fmt(b.lo)+" al "+fmt(b.hi)+actLabel+"</div>"+
+  (ok?"<div class='resultLine'>Rango guía: "+(b.lo===b.hi?fmt(b.lo):"del "+fmt(b.lo)+" al "+fmt(b.hi))+actLabel+"</div>"+
   "<div class='resultLine'>Con acolchado negro: alrededor del "+fmt(withM.doy)+""+actLabel+"</div>"+
   "<div class='resultLine'>Sin acolchado negro: alrededor del "+fmt(without.doy)+""+actLabel+"</div>"+
-  "<div class='resultLine'>Cosecha esperada: unos "+c.days+" días después, alrededor del "+fmt(hdoy)+"</div>"
+  "<div class='resultLine'>Cosecha esperada: unos "+hi.offset+" días después, alrededor del "+fmt(hdoy)+"</div>"
   :"");
  // 全野菜リストの箱は、結果欄への文字代入（調べています…等）で消えていることがある。無い時は作り直す（消えたままだとここで止まり、要約・詳細が出なくなる）
  let acBox=document.getElementById("allCrops");
@@ -863,6 +919,7 @@ function calc(){
  if(moistureUnavailable)summaryBullets.push("Humedad del suelo: no hay datos para esta zona, así que no se incluye en el cálculo.");
  summaryBullets.push("Frío: en las 2 semanas después de brotar, la proporción esperada de días con temperatura mínima por debajo de "+tempC(c.ft)+" es de alrededor del "+frostPct+"%. "+(frostPct<=5?"El riesgo de helada es bajo.":frostPct<=20?"El riesgo es relativamente bajo.":"Queda algo de riesgo, pero es de los menores entre los candidatos."));
  const harvestInRange=harvestMean>=c.hmin&&harvestMean<=c.hmax;
+ summaryBullets.push("El día de cosecha esperado se calcula acumulando el crecimiento con la temperatura, la lluvia, la radiación, la temperatura y humedad del suelo, la humedad, el viento y las heladas de los últimos 5 años, más la duración del día (guía para una variedad general)."+(hi.reached?"":" Aquí el crecimiento es lento, así que la cosecha puede ser mucho más tarde."));
  summaryBullets.push("Temperatura adecuada alrededor de la cosecha (temperatura media "+tempC(c.hmin)+"-"+tempC(c.hmax)+"): la temperatura media esperada de esa semana es de unos "+tempC(harvestMean)+", máxima esperada de unos "+tempC(harvestMax)+", "+(harvestInRange?"dentro del rango.":ok?"un poco fuera del rango, pero entre los candidatos este es un buen momento.":"fuera del rango."));
  if(ok&&rainWeek>35&&!wetLover)summaryBullets.push(rainReason);
  else summaryBullets.push("Lluvia: "+afterAct+", se esperan unos "+rainWeek+" mm en una semana, "+(rainWeek<15?"bastante poca. Ten cuidado con el riego.":rainWeek<=35?"moderada.":wetLover?"a "+name+" le gusta la humedad, pero evita lugares donde el agua se acumula.":"bastante. Planta en un lugar con buen drenaje."));
@@ -890,7 +947,7 @@ function calc(){
   ["Temperatura alrededor de la plantación (importancia de alrededor del 30%)"+src,name+", plantación de "+seasonName(seasonChoice)+" ("+tempAct+"), la temperatura adecuada es de unos "+tempC(c.t)+". "+tempWhen+" ("+(usingFallback?"estimación":"media de los últimos 5 años")+") la media es de unos "+tempC(r1(clim.mean[i]+mulchAdj))+(mulch?" (después del ajuste por acolchado negro)":"")+", mínima de unos "+tempC(r1(clim.min[i]))+". "+seedNote+(ok?"Por lo anterior, no hay problema.":"")],
   ["Heladas y frío después de brotar (importancia de alrededor del 25%)"+src,frostText+(ok?" Por lo anterior, no hay problema.":"")],
   ["Temperatura del suelo, humedad del suelo y radiación (importancia de alrededor del 15%)"+soilSrc,(clim.soil0&&clim.rad)?"La temperatura adecuada del suelo para "+name+", plantación de "+seasonName(seasonChoice)+", es de unos "+tempC(c.t+1)+".<br>"+soilWhen+"<br>• Temperatura del suelo"+(mulch?" (después del ajuste por acolchado negro)":"")+": profundidad de 0-7 cm, unos "+tempC(r1(avg("soil0",i,7)+mulchAdj))+", 7-28 cm, unos "+tempC(r1(avg("soil7",i,7)+mulchAdj7))+"<br>"+(clim.moist0?"• Humedad del suelo: alrededor del "+Math.round(avg("moist0",i,7)*100)+"%":"• Humedad del suelo: no hay datos para esta zona, así que no se incluye en el cálculo.")+"<br>• "+radSource+": media diaria de unos "+r1(avg("rad",i,7))+" MJ/m² (el calor del sol; más calienta más el suelo)"+((ok&&!moistureUnavailable)?"<br>Por lo anterior, no hay problema.":""):"No se pudieron obtener los datos de temperatura del suelo, humedad del suelo y radiación, así que no se incluyen en el cálculo."],
-  ok?["Temperatura desde el mejor día de siembra/plantación hasta la cosecha (importancia de alrededor del 15%)"+src,"La temperatura adecuada alrededor de la cosecha es una temperatura media de "+tempC(c.hmin)+"-"+tempC(c.hmax)+", con un límite de temperatura alta de "+tempC(c.heat)+"<br>(demasiado calor causa marchitez y menor rendimiento, así que el mejor día se calcula para evitarlo).<br>• Temperatura media de los últimos 5 años desde el mejor día hasta la cosecha: unos "+tempC(r1(avg("mean",i,c.days+1)))+"<br>• Temperatura máxima media de los últimos 5 años desde el mejor día hasta la cosecha: unos "+tempC(r1(avg("max",i,c.days+1)))+"<br>• Temperatura media de los últimos 5 años en la semana alrededor de la cosecha: unos "+tempC(r1(avg("mean",h,7)))+", máxima de unos "+tempC(r1(avg("max",h,7)))+"<br>Por lo anterior, no hay problema."]
+  ok?["Temperatura desde el mejor día de siembra/plantación hasta la cosecha (importancia de alrededor del 15%)"+src,"La temperatura adecuada alrededor de la cosecha es una temperatura media de "+tempC(c.hmin)+"-"+tempC(c.hmax)+", con un límite de temperatura alta de "+tempC(c.heat)+"<br>(demasiado calor causa marchitez y menor rendimiento, así que el mejor día se calcula para evitarlo).<br>• Temperatura media de los últimos 5 años desde el mejor día hasta la cosecha: unos "+tempC(r1(avg("mean",i,hi.offset+1)))+"<br>• Temperatura máxima media de los últimos 5 años desde el mejor día hasta la cosecha: unos "+tempC(r1(avg("max",i,hi.offset+1)))+"<br>• Temperatura media de los últimos 5 años en la semana alrededor de la cosecha: unos "+tempC(r1(avg("mean",h,7)))+", máxima de unos "+tempC(r1(avg("max",h,7)))+"<br>Por lo anterior, no hay problema."]
    :["Temperatura en la cosecha (importancia de alrededor del 15%)"+src,"La temperatura adecuada alrededor de la cosecha es una temperatura media de "+tempC(c.hmin)+"-"+tempC(c.hmax)+", con un límite de temperatura alta de "+tempC(c.heat)+"<br>• Temperatura media de los últimos 5 años en la semana alrededor de la cosecha: unos "+tempC(r1(avg("mean",h,7)))+", máxima de unos "+tempC(r1(avg("max",h,7)))],
   ["Lluvia, humedad, velocidad del viento y sol (importancia de alrededor del 5%)"+src,rainText],
   ["Acolchado negro o no (importancia de alrededor del 5%)<br>(Supuesto de cálculo)",ok?"El acolchado negro calienta el suelo unos 1.2°C (+2.2°F), así que el mejor día cambia.":"Calculado suponiendo que el acolchado negro calienta el suelo unos 1.2°C (+2.2°F), pero no se muestra ningún mejor día porque esta zona es difícil."],
