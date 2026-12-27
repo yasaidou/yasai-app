@@ -84,7 +84,7 @@ th{background:#eef6e8}
 #weatherAdvice:empty{display:none}
 .warn{display:none;background:#fff3cd;border:2px solid #e0a800;color:#664d03;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:18px;font-weight:bold;line-height:1.6}
 </style></head><body><main>
-<div style="text-align:right;margin-bottom:8px"><a href="sowing.html">Japanese →</a></div>
+<div style="text-align:right;margin-bottom:8px"><a href="sowing-es.html">Español →</a> <a href="sowing.html">Japanese →</a></div>
 <p><a href="world.html">← Back to top</a></p>
 <h1 style="margin-bottom:2px">Your Garden's Sowing Day</h1>
 <p style="text-align:center;font-size:17px;color:#2e6b2e;margin:0 0 10px">~ We calculate the best day, considering elevation and how built-up the area is! ~</p>
@@ -97,7 +97,7 @@ th{background:#eef6e8}
 <label for="crop">• Choose a vegetable</label>
 <select id="crop"></select>
 <div class="control seasonBtns"><span class="boldLabel">• Planting season</span><button type="button" class="seasonBtn selected" data-season="spring" aria-pressed="true">Spring planting</button><button type="button" class="seasonBtn" data-season="autumn" aria-pressed="false">Autumn planting</button></div>
-<div class="control mulchBtns"><span class="boldLabel">• Black mulch</span><button type="button" class="mulchBtn selected" data-mulch="no" aria-pressed="true">Not using</button><button type="button" class="mulchBtn" data-mulch="yes" aria-pressed="false">Using</button></div>
+<div class="control mulchBtns"><span class="boldLabel">• Black mulch</span> <span style="font-size:0.85em;color:#555">Black plastic sheet on the soil. It warms the soil, so you can plant earlier.</span><button type="button" class="mulchBtn selected" data-mulch="no" aria-pressed="true">Not using</button><button type="button" class="mulchBtn" data-mulch="yes" aria-pressed="false">Using</button></div>
 <div class="control"><label style="display:inline">• How built-up the area is</label> <button type="button" id="buildingHelpBtn" class="helpBtn" aria-expanded="false" aria-controls="buildingHelp">Explanation</button>
 <div id="buildingHelp" hidden style="font-size:16px;color:#444;background:#eef6e8;border-radius:10px;padding:10px 14px;margin:8px 0;line-height:1.7">
 🏘️ Where there are many buildings, nights stay warmer, so the temperature is adjusted a little. If "Check automatically" does not proceed because it is busy, please choose manually.<br>
@@ -1130,7 +1130,7 @@ async function searchPlace(){
   if(!results.length){box.innerHTML='<p id="placeSearchStatus">No place found. Please check the spelling, or tap the map.</p>';return;}
   box.innerHTML="";
   results.forEach(function(r){
-   const label=[r.name,r.admin1,r.country].filter(Boolean).join(", ");
+   const label=[...new Set([r.name,r.admin1,r.country].filter(Boolean))].join(", ");
    const btn=document.createElement("button");
    btn.type="button";btn.className="placeResult";btn.textContent=label;
    btn.addEventListener("click",function(){
