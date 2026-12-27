@@ -108,6 +108,11 @@ async function initDb() {
       select m.device_id, u.n from missing m join unused u on u.rn = m.rn
       on conflict(device_id) do nothing;
     create index if not exists board_posts_geo_idx on board_posts(lat,lng,created_at desc);
+    create table if not exists climate_cache (
+      cache_key text primary key,
+      data jsonb not null,
+      created_at timestamptz not null default now()
+    );
   `);
 }
 
@@ -382,10 +387,53 @@ async function recordVisit(input) {
   return { today: new Set(memory.visits.filter(v => v.day === day).map(v => v.deviceId)).size, total: new Set(memory.visits.map(v => v.deviceId + '|' + v.day)).size };
 }
 
+// Climate cache: first visitor for an area waits, later visitors get it instantly.
+const climateMemoryCache = new Map();
+const climateInFlight = new Map();
+async function getClimate(params) {
+  const lat = num(params.get('lat')), lon = num(params.get('lon'));
+  const tz = params.get('tz') || 'auto';
+  if (lat === null || lon === null || lat < -90 || lat > 90 || lon < -180 || lon > 180) throw new Error('bad place');
+  if (!['Asia/Tokyo', 'auto'].includes(tz)) throw new Error('bad timezone');
+  const glat = Math.round(lat * 20) / 20, glon = Math.round(lon * 20) / 20;
+  const key = glat.toFixed(2) + ',' + glon.toFixed(2) + ',' + tz;
+  if (climateMemoryCache.has(key)) return climateMemoryCache.get(key);
+  if (climateInFlight.has(key)) return climateInFlight.get(key);
+  const job = (async () => {
+    if (pool) {
+      try {
+        const r = await pool.query('select data from climate_cache where cache_key=$1', [key]);
+        if (r.rows[0]) { climateMemoryCache.set(key, r.rows[0].data); return r.rows[0].data; }
+      } catch (e) { console.error('climate cache read', e.message); }
+    }
+    const years = [2021, 2022, 2023, 2024, 2025];
+    const parts = await Promise.all(years.map(async y => {
+      const u = 'https://archive-api.open-meteo.com/v1/archive?latitude=' + glat + '&longitude=' + glon +
+        '&start_date=' + y + '-01-01&end_date=' + y + '-12-31&daily=temperature_2m_mean,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,wind_speed_10m_mean,precipitation_sum,sunshine_duration,soil_temperature_0_to_7cm_mean,soil_temperature_7_to_28cm_mean,soil_moisture_0_to_7cm_mean,shortwave_radiation_sum&timezone=' + encodeURIComponent(tz) + '&elevation=nan';
+      const r = await fetch(u, { signal: AbortSignal.timeout(90000) });
+      if (!r.ok) { const e = new Error('climate http ' + r.status); e.status = r.status; throw e; }
+      return r.json();
+    }));
+    const j = parts[0];
+    if (!j.daily || !j.daily.time) throw new Error('climate no data');
+    parts.slice(1).forEach(part => Object.keys(j.daily).forEach(k => { j.daily[k] = j.daily[k].concat(part.daily[k]); }));
+    climateMemoryCache.set(key, j);
+    if (climateMemoryCache.size > 200) climateMemoryCache.delete(climateMemoryCache.keys().next().value);
+    if (pool) {
+      try { await pool.query('insert into climate_cache(cache_key,data) values($1,$2) on conflict(cache_key) do update set data=excluded.data, created_at=now()', [key, JSON.stringify(j)]); }
+      catch (e) { console.error('climate cache write', e.message); }
+    }
+    return j;
+  })();
+  climateInFlight.set(key, job);
+  try { return await job; } finally { climateInFlight.delete(key); }
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host}`);
     if (url.pathname === '/healthz') return sendJson(res, 200, { ok: true });
+    if (url.pathname === '/api/climate' && req.method === 'GET') return sendJson(res, 200, await getClimate(url.searchParams));
     if (url.pathname === '/api/state' && req.method === 'GET') return sendJson(res, 200, await getState(url.searchParams));
     if (url.pathname === '/api/visit' && req.method === 'POST') return sendJson(res, 200, await recordVisit(await readJson(req)));
     if (url.pathname === '/api/harvest' && req.method === 'POST') return sendJson(res, 201, await createHarvest(await readJson(req)));
