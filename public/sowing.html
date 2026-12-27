@@ -127,7 +127,7 @@ th{background:#eef6e8}
 <div id="cropSummary"></div>
 <div id="cropData"></div>
 </div>
-<p class="note">※近年の気候変動を考え、30年平均ではなく直近5年（2021〜2025年）のデータを用いています。ただし5年は年の変動の影響を受けやすく、結果は目安です。気温・地温・土の水分は、「詳細を見る」ボタンを押して表示される「標高」欄に記載の気象データの場所を中心とする広い範囲の平均で、選択した畑の実測値とは異なる場合があります。日射量はひまわり衛星の観測（約5kmの格子）から求めた値です。</p>
+<p class="note">※近年の気候変動を考え、30年平均ではなく直近5年（2021〜2025年）のデータを用いています。ただし5年は年の変動の影響を受けやすく、結果は目安です。気温・地温・土の水分は、「詳細を見る」ボタンを押して表示される「標高」欄に記載の気象データの場所を中心とする広い範囲の平均で、選択した畑の実測値とは異なる場合があります。日射量は衛星の観測（約5kmの格子）から求めた値です。</p>
 <p><a href="index.html">← トップへもどる</a></p>
 </main>
 <script>
@@ -1007,6 +1007,16 @@ function fallbackClim(){
  radSource="日射量（目安）";
  gridInfo="";
 }
+async function fetchClimateYears(signal){
+ const years=[2021,2022,2023,2024,2025];
+ const parts=await Promise.all(years.map(function(y){
+  const u="https://archive-api.open-meteo.com/v1/archive?latitude="+lat+"&longitude="+lon+"&start_date="+y+"-01-01&end_date="+y+"-12-31&daily=temperature_2m_mean,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,wind_speed_10m_mean,precipitation_sum,sunshine_duration,soil_temperature_0_to_7cm_mean,soil_temperature_7_to_28cm_mean,soil_moisture_0_to_7cm_mean,shortwave_radiation_sum&timezone=Asia%2FTokyo&elevation=nan";
+  return fetchJson(u,signal,60000);
+ }));
+ const j=parts[0];
+ parts.slice(1).forEach(function(part){Object.keys(j.daily).forEach(function(k){j.daily[k]=j.daily[k].concat(part.daily[k]);});});
+ return j;
+}
 async function loadClimate(token,signal){
  if(lat==null||lon==null||token!==placeToken)return;
  startClimateProgress(token);
@@ -1043,7 +1053,7 @@ async function loadClimate(token,signal){
     }
     return null;
    })();
-   try{j=await fetchJson(url,signal,60000);}catch(e){
+   try{j=await fetchClimateYears(signal);}catch(e){
     if(satCtrl)satCtrl.abort();
     if(e.name==="AbortError")throw e;
     if(e.status===429)noteClimate429();

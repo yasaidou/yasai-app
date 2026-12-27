@@ -121,7 +121,7 @@ The adjustment is an estimate. You can change it with the buttons by your own ju
 <div id="cropSummary"></div>
 <div id="cropData"></div>
 </div>
-<p class="note">* Because of recent climate change, we use data for the most recent 5 years (2021-2025), not a 30-year average. Five years is easily affected by year-to-year variation, so the result is a guide. Temperature, soil temperature and soil moisture are averages over a wide area centred on the weather-data place written in the "Elevation" section shown by pressing the "See details" button, and may differ from measurements at the garden you selected. Radiation is from satellite observation (about a 5 km grid) where a satellite covers the area (Asia-Pacific, Europe, Africa and part of South America); elsewhere, other radiation data is used and labelled as such.</p>
+<p class="note">* Because of recent climate change, we use data for the most recent 5 years (2021-2025), not a 30-year average. Five years is easily affected by year-to-year variation, so the result is a guide. Temperature, soil temperature and soil moisture are averages over a wide area centred on the weather-data place written in the "Elevation" section shown by pressing the "See details" button, and may differ from measurements at the garden you selected. Radiation is from satellite observation where a satellite covers the area; elsewhere, other radiation data is used and labelled as such.</p>
 <p><a href="world.html">← Back to top</a></p>
 </main>
 <script>
@@ -947,6 +947,16 @@ function fallbackClim(){
  radSource="Solar radiation (estimate)";
  gridInfo="";
 }
+async function fetchClimateYears(signal){
+ const years=[2021,2022,2023,2024,2025];
+ const parts=await Promise.all(years.map(function(y){
+  const u="https://archive-api.open-meteo.com/v1/archive?latitude="+lat+"&longitude="+lon+"&start_date="+y+"-01-01&end_date="+y+"-12-31&daily=temperature_2m_mean,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,wind_speed_10m_mean,precipitation_sum,sunshine_duration,soil_temperature_0_to_7cm_mean,soil_temperature_7_to_28cm_mean,soil_moisture_0_to_7cm_mean,shortwave_radiation_sum&timezone=auto&elevation=nan";
+  return fetchJson(u,signal,60000);
+ }));
+ const j=parts[0];
+ parts.slice(1).forEach(function(part){Object.keys(j.daily).forEach(function(k){j.daily[k]=j.daily[k].concat(part.daily[k]);});});
+ return j;
+}
 async function loadClimate(token,signal){
  if(lat==null||lon==null||token!==placeToken)return;
  startClimateProgress(token);
@@ -988,7 +998,7 @@ async function loadClimate(token,signal){
     }
     return null;
    })();
-   try{j=await fetchJson(url,signal,60000);}catch(e){
+   try{j=await fetchClimateYears(signal);}catch(e){
     if(satCtrl)satCtrl.abort();
     if(e.name==="AbortError")throw e;
     if(e.status===429)noteClimate429();
