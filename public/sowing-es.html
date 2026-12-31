@@ -87,7 +87,7 @@ th{background:#eef6e8}
 <div style="text-align:right;margin-bottom:8px"><a href="sowing-world.html">English →</a> <a href="sowing.html">Japanese →</a></div>
 <p><a href="world.html">← Volver al inicio</a></p>
 <h1 style="margin-bottom:2px">El día de siembra de tu huerto</h1>
-<p style="text-align:center;font-size:17px;color:#2e6b2e;margin:0 0 10px">~ ¡Calculamos el mejor día teniendo en cuenta la altitud y cuántos edificios hay en la zona! ~</p>
+<p style="text-align:center;font-size:17px;color:#2e6b2e;margin:0 0 10px">~ ¡Calculamos teniendo en cuenta la altitud y cuántos edificios hay en la zona! ~</p>
 <img src="sowing-myu.jpg" alt="Un padre y un niño con ropa de trabajo sembrando semillas en un huerto" style="width:100%;height:auto;border-radius:12px;margin:4px 0 0;display:block">
 <p style="margin:0">Calculamos un momento adecuado para sembrar y plantar con el tiempo de los últimos 5 años en el huerto que elijas, la información por satélite donde está disponible, las temperaturas desde la plantación hasta la cosecha, la altitud y cuántos edificios hay en la zona.</p>
 <p class="note" style="font-size:14px;margin-top:0">* El mejor día calculado en este sitio es solo una guía y no garantiza una buena cosecha.</p>
@@ -672,6 +672,28 @@ function bestDate(c,mulch){
  while(hi<end&&score(c,hi+1,mulch)>=bs-3)hi++;
  return {doy:best,score:bs,lo:lo,hi:hi};
 }
+function secondPeak(c,mulch,b){
+ // Some places plant twice a year (e.g. tropical / highland areas). Search the
+ // whole year for a second, distinct good time. Thresholds are guides chosen
+ // for this page, with no official basis: >60 days from the best day, a local
+ // peak, viable, and within 15 points of the best score.
+ if(!(isTropics()||(elev!=null&&elev>=1500)))return null;
+ const bd=((Math.round(b.doy)-1)%365+365)%365+1;
+ let best=null,bs=-1e9;
+ for(let d=1;d<=365;d++){
+  const dist=Math.min(Math.abs(d-bd),365-Math.abs(d-bd));
+  if(dist<=60)continue;
+  const s=score(c,d,mulch);
+  if(s>bs){bs=s;best=d;}
+ }
+ if(best==null||bs<70||bs<b.score-15)return null;
+ for(let k=-14;k<=14;k++){
+  if(k===0)continue;
+  if(score(c,best+k,mulch)>bs+0.01)return null; // not a distinct local peak
+ }
+ const cand={doy:best,score:bs,lo:best,hi:best};
+ return viable(c,cand)?cand:null;
+}
 function datesFor(c,ex,b){
  if(ex.kind==="both"&&ex.base==="seed")return {seed:b.doy,seedling:b.doy+ex.nursery};
  if(ex.kind==="both")return {seed:b.doy-ex.nursery,seedling:b.doy};
@@ -696,6 +718,12 @@ function seasonLines(c,ex,label,b){
  if(d.seed!=null)lines.push(head+"Siembra ➡ el mejor día es alrededor del "+fmt(d.seed)+"");
  if(d.seedling!=null)lines.push(head+"Plantar plántulas ➡ el mejor día es alrededor del "+fmt(d.seedling)+"");
  if(d.plant!=null)lines.push(head+c.act+" ➡ el mejor día es alrededor del "+fmt(d.plant)+"");
+ const sp=secondPeak(c,mulchChoice==="yes",b);
+ if(sp){const sd=datesFor(c,ex,sp);
+  if(sd.seed!=null)lines.push("🌱 Otro buen momento del año (guía): siembra alrededor del "+fmt(sd.seed));
+  if(sd.seedling!=null)lines.push("🌱 Otro buen momento del año (guía): plantar plántulas alrededor del "+fmt(sd.seedling));
+  if(sd.plant!=null)lines.push("🌱 Otro buen momento del año (guía): "+c.act+" alrededor del "+fmt(sd.plant));
+ }
  return lines;
 }
 function baseActionLabel(ex){
@@ -1350,4 +1378,4 @@ loadBuilding();
 </script><script>
 document.getElementById("buildingHelpBtn").addEventListener("click",function(){var h=document.getElementById("buildingHelp");h.hidden=!h.hidden;this.setAttribute("aria-expanded",String(!h.hidden));});
 </script>
-</body></html>
+<p id="sowingVisitCount" style="text-align:center;margin:10px 0 2px;font-size:11px;line-height:1.2"></p><script>(async()=>{try{let deviceId=localStorage.getItem("yasai-device-id");if(!deviceId){deviceId=crypto.randomUUID();localStorage.setItem("yasai-device-id",deviceId)}const r=await fetch("/api/visit",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({deviceId,page:"sowing"})});const d=await r.json();const el=document.getElementById("sowingVisitCount");if(el&&d&&typeof d.total==="number")el.textContent=`Visitantes hoy: ${d.today} / Total: ${d.total}`;}catch(e){}})();</script></body></html>

@@ -83,9 +83,9 @@ th{background:#eef6e8}
 #weatherAdvice:empty{display:none}
 .warn{display:none;background:#fff3cd;border:2px solid #e0a800;color:#664d03;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:18px;font-weight:bold;line-height:1.6}
 </style></head><body><main>
-<p><a href="index.html">← トップへもどる</a></p>
+<p><a href="index.html">← トップへもどる</a></p><div style="text-align:right;margin-bottom:8px"><a href="sowing-world.html">English →</a> <a href="sowing-es.html">Español →</a></div>
 <h1 style="margin-bottom:2px">あなたの畑の種まき日</h1>
-<p style="text-align:center;font-size:17px;color:#2e6b2e;margin:0 0 10px">〜畑の標高も建物の多さも考えて最適日を計算します！〜</p>
+<p style="text-align:center;font-size:17px;color:#2e6b2e;margin:0 0 10px">〜畑の標高も建物の多さも考えて計算します！〜</p>
 <img src="sowing-myu.jpg" alt="作業服の親子が畑で種をまいている様子" style="width:100%;height:auto;border-radius:12px;margin:4px 0 0;display:block">
 <p style="margin:0">あなたが選択した畑の過去5年の気象情報、ひまわり衛星の情報、植えてから収穫時期までの気温、標高、建物の密集具合などから適切な種まき・植え付け時期を計算します。</p>
 <p class="note" style="font-size:14px;margin-top:0">※当サイトを利用して算出した最適日はあくまでも目安であり、実際の栽培の成功を保証するものではありません。</p>
@@ -285,6 +285,19 @@ function elevAdjText(){
  if(!elevOk)return gridPlaceText()+"畑の標高が調べられなかったため、標高による気温の補正はしていません。";
  return gridPlaceText()+"畑との標高の差で、気温・地温を"+(elevAdj>0?"+":"")+r1(elevAdj)+"℃補正しています（標高100mで約0.65℃）。";
 }
+function jpPlaceName(a){
+ a=a||{};
+ const townName=a.quarter||a.suburb||a.neighbourhood||"";
+ const isRoadName=/(?:バイパス|高速道路|自動車道|有料道路|国道|県道|府道|道道|市道|町道|村道|道路|街道|大通り|通り|号線)$/.test(townName);
+ const parts=[
+  a.state||a.province,
+  (a.town||a.village)?a.county:"",
+  a.city||a.town||a.village||a.municipality,
+  a.city_district||a.borough,
+  isRoadName?"":townName
+ ].filter(Boolean);
+ return [...new Set(parts)].join("");
+}
 async function reverseGridPlace(token,signal){
  gridPlaceName="";
  if(gridLat==null||gridLon==null)return;
@@ -299,7 +312,7 @@ async function reverseGridPlace(token,signal){
   try{j=await fetchJson("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+gridLat+"&lon="+gridLon+"&zoom=14&accept-language=ja",ctrl?ctrl.signal:signal);}
   finally{if(timer)clearTimeout(timer);if(signal)signal.removeEventListener("abort",onAbort);}
   const a=j.address||{};
-  const name=[a.state||a.province,a.city||a.town||a.village||a.county,a.quarter||a.suburb||a.neighbourhood].filter(Boolean).join("");
+  const name=jpPlaceName(a);
   gridPlaceCache.set(key,name);
   if(token!==placeToken)return;
   gridPlaceName=name;
@@ -1198,7 +1211,7 @@ async function runPlace(token,signal){
    const j=await fetchJson("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+lat+"&lon="+lon+"&zoom=18&accept-language=ja",signal,8000);
    const a=j.address||{};
    if(token!==placeToken)return;
-   placeName=[a.state,a.city||a.town||a.village,a.suburb||a.neighbourhood,a.road].filter(Boolean).join("")||j.display_name||"選んだ場所";
+   placeName=jpPlaceName(a)||"選んだ場所";
   }catch(e){if(token!==placeToken||e.name==="AbortError")return;placeName="選んだ場所";}
  })();
  await Promise.all([elevP,nameP]);
@@ -1404,4 +1417,4 @@ loadBuilding();
 </script><script>
 document.getElementById("buildingHelpBtn").addEventListener("click",function(){var h=document.getElementById("buildingHelp");h.hidden=!h.hidden;this.setAttribute("aria-expanded",String(!h.hidden));});
 </script>
-</body></html>
+<p><a href="sowing-prototype.html">試作ページ</a></p><p id="sowingVisitCount" style="text-align:center;margin:10px 0 2px;font-size:11px;line-height:1.2"></p><script>(async()=>{try{let deviceId=localStorage.getItem("yasai-device-id");if(!deviceId){deviceId=crypto.randomUUID();localStorage.setItem("yasai-device-id",deviceId)}const r=await fetch("/api/visit",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({deviceId,page:"sowing"})});const d=await r.json();const el=document.getElementById("sowingVisitCount");if(el&&d&&typeof d.total==="number")el.textContent=`今日の訪問者: ${d.today} / 合計: ${d.total}`;}catch(e){}})();</script></body></html>
