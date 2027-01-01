@@ -97,7 +97,7 @@ th{background:#eef6e8}
 <p id="place"></p>
 <label for="crop">• Elige una verdura</label>
 <select id="crop"></select>
-<div class="control seasonBtns"><span class="boldLabel">• Época de plantación</span><button type="button" class="seasonBtn selected" data-season="spring" aria-pressed="true">Plantación de primavera</button><button type="button" class="seasonBtn" data-season="autumn" aria-pressed="false">Plantación de otoño</button></div>
+<div class="control seasonBtns"><span class="boldLabel">• Época de plantación</span><button type="button" class="seasonBtn selected" data-season="spring" aria-pressed="true">Plantación de primavera</button><button type="button" class="seasonBtn" data-season="autumn" aria-pressed="false">Plantación de otoño</button><button type="button" class="seasonBtn" data-season="other" aria-pressed="false">Otra estación</button></div>
 <div class="control mulchBtns"><span class="boldLabel">• Acolchado negro</span> <span style="font-size:0.85em;color:#555">Lámina de plástico negro sobre el suelo. Calienta el suelo, así puedes plantar antes.</span><button type="button" class="mulchBtn selected" data-mulch="no" aria-pressed="true">No uso</button><button type="button" class="mulchBtn" data-mulch="yes" aria-pressed="false">Uso</button></div>
 <div class="control"><label style="display:inline">• Cuántos edificios hay en la zona</label> <button type="button" id="buildingHelpBtn" class="helpBtn" aria-expanded="false" aria-controls="buildingHelp">Explicación</button>
 <div id="buildingHelp" hidden style="font-size:16px;color:#444;background:#eef6e8;border-radius:10px;padding:10px 14px;margin:8px 0;line-height:1.7">
@@ -517,7 +517,8 @@ const sel=document.getElementById("crop");
 Object.keys(CROPS).forEach(function(n){const o=document.createElement("option");o.value=n;o.textContent=n;sel.appendChild(o);});
 sel.value="Patata";
 const MONTHS=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
-function seasonName(v){return v==="spring"?"primavera":"otoño";}
+function seasonName(v){return v==="other"?"otra estación":v==="spring"?"primavera":"otoño";}
+function seasonPhrase(){return seasonChoice==="other"?"plantación en otra estación":"plantación de "+seasonName(seasonChoice);}
 function fmt(doy){doy=((Math.round(doy)-1)%365+365)%365+1;const d=new Date(2025,0,doy);return d.getDate()+" de "+MONTHS[d.getMonth()];}
 function r1(x){return Math.round(x*10)/10;}
 function tempC(x){return x+"°C ("+Math.round(x*9/5+32)+"°F)";}
@@ -648,7 +649,7 @@ function penaltyParts(c,doy,mulch){
 function isTropics(){return lat!=null&&Math.abs(lat)<23.5;}
 function baseWin(c){if(lat==null||lat>=0)return c.win;return [((c.win[0]+5)%12)+1,((c.win[1]+5)%12)+1];}
 function shiftedWin(c){
- if(isTropics())return [1,12];
+ if(seasonChoice==="other"||isTropics())return [1,12]; // Otra estación busca todo el año
  const bw=baseWin(c);if(lat==null)return bw;
  // Search window follows local climate, not Japan's calendar (estimate):
  // higher latitude / higher elevation = seasons come later in spring, earlier in autumn.
@@ -696,6 +697,12 @@ function secondPeak(c,mulch,b){
  const cand={doy:best,score:bs,lo:best,hi:best};
  return viable(c,cand)?cand:null;
 }
+function chooseSeasonCrop(baseC,ex,mulch){
+ if(seasonChoice!=="other"||!ex.alt)return baseC;
+ const altC=Object.assign({},baseC,ex.alt),b1=bestDate(baseC,mulch),b2=bestDate(altC,mulch);
+ if(viable(altC,b2)&&(!viable(baseC,b1)||b2.score>b1.score))return altC;
+ return baseC;
+}
 function datesFor(c,ex,b){
  if(ex.kind==="both"&&ex.base==="seed")return {seed:b.doy,seedling:b.doy+ex.nursery};
  if(ex.kind==="both")return {seed:b.doy-ex.nursery,seedling:b.doy};
@@ -711,7 +718,7 @@ function viable(c,b){
 function monthOf(doy){doy=((Math.round(doy)-1)%365+365)%365+1;return new Date(2025,0,doy).getMonth()+1;}
 function seasonLabel(c,label,b){
  if(label==="autumn"&&c.autumnHarvestSummer){const m=monthOf(b.doy);const summer=(lat!=null&&lat<0)?(m>=12||m<=2):(m>=6&&m<=8);if(summer)return "Plantación de otoño (para cosecha de otoño, plantado en verano)";}
- return label==="spring"?"Plantación de primavera":"Plantación de otoño";
+ return label==="other"?"Otra estación":label==="spring"?"Plantación de primavera":"Plantación de otoño";
 }
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function seasonLines(c,ex,label,b){
@@ -867,8 +874,8 @@ function renderAllCrops(box,btn,mulch,sort){
  const data=Object.keys(CROPS).map(function(name){
   const baseC=CROPS[name],ex=EXTRA[name];
   const seasons=ex.alt?[ex.season,ex.alt.season]:[ex.season];
-  const label=seasons.indexOf(seasonChoice)>=0?seasonChoice:ex.season;
-  const c=(ex.alt&&label===ex.alt.season)?Object.assign({},baseC,ex.alt):baseC;
+  const label=seasonChoice==="other"?"other":(seasons.indexOf(seasonChoice)>=0?seasonChoice:ex.season);
+  const c=seasonChoice==="other"?chooseSeasonCrop(baseC,ex,mulch):((ex.alt&&label===ex.alt.season)?Object.assign({},baseC,ex.alt):baseC);
   const b=bestDate(c,mulch);
   const lines=seasonLines(c,ex,label,b).map(function(s){return "<div class='allCropLine'>"+esc(s)+"</div>";}).join("");
   const dd=datesFor(c,ex,b);const early=Math.min.apply(null,Object.keys(dd).map(function(k){return ((dd[k]-1)%365+365)%365+1;}));return {name:name,doy:viable(c,b)?early:999,html:"<div class='allCrop'><div class='allCropName'>"+esc(name)+"</div>"+lines+"</div>"};
@@ -876,7 +883,7 @@ function renderAllCrops(box,btn,mulch,sort){
  if(sort==="date")data.sort(function(a,b){return a.doy-b.doy;});
  box.innerHTML=
   "<div class='allCropsTitle'>Mejor día para todas las verduras ("+Object.keys(CROPS).length+" tipos)</div>"+
-  "<p class='note' style='margin:0 0 6px'>"+esc(placeName||"Lugar elegido")+" • plantación de "+seasonName(seasonChoice)+" • Acolchado negro: "+(mulch?"uso":"no uso")+". Las verduras sin la época elegida se muestran en la época que tienen."+(isTropics()?" 🌴 Esta zona es cálida todo el año, así que se buscó el mejor día en todo el año.":"")+"</p>"+
+  "<p class='note' style='margin:0 0 6px'>"+esc(placeName||"Lugar elegido")+" • "+seasonPhrase()+" • Acolchado negro: "+(mulch?"uso":"no uso")+". "+(seasonChoice==="other"?"Se buscó en todo el año.":"Las verduras sin la época elegida se muestran en la época que tienen.")+(seasonChoice!=="other"&&isTropics()?" 🌴 Esta zona es cálida todo el año, así que se buscó el mejor día en todo el año.":"")+"</p>"+
   "<button type='button' class='sortBtn"+(sort==="name"?" on":"")+"' id='sortNameBtn'>Por nombre</button>"+
   "<button type='button' class='sortBtn"+(sort==="date"?" on":"")+"' id='sortDateBtn'>Por fecha de plantación</button>"+
   data.map(function(x){return x.html;}).join("");
@@ -890,9 +897,9 @@ function calc(){
  stopClimateProgress();
  const name=sel.value,baseC=CROPS[name],ex=EXTRA[name],mulch=mulchChoice==="yes";
  const seasons=ex.alt?[ex.season,ex.alt.season]:[ex.season];
- if(seasons.indexOf(seasonChoice)<0){seasonChoice=ex.season;selectSeasonButton(seasonChoice);}
+ if(seasonChoice!=="other"&&seasons.indexOf(seasonChoice)<0){seasonChoice=ex.season;selectSeasonButton(seasonChoice);}
  const isAlt=!!ex.alt&&seasonChoice===ex.alt.season;
- const c=isAlt?Object.assign({},baseC,ex.alt):baseC;
+ const c=seasonChoice==="other"?chooseSeasonCrop(baseC,ex,mulch):(isAlt?Object.assign({},baseC,ex.alt):baseC);
  const b=bestDate(c,mulch), withM=bestDate(c,true), without=bestDate(c,false);
  const i=b.doy-1,hi=harvestInfo(c,i,mulch),h=i+hi.offset,hdoy=((h%365)+365)%365+1;
  const ok=viable(c,b);
@@ -921,7 +928,7 @@ function calc(){
   "<div class='resultPlace'>"+esc(placeName||"Lugar elegido")+"<br> ("+elevText()+") <br><button type='button' id='allCropsBtn' class='allCropsBtn' aria-expanded='false'>Ver el mejor día para todas las verduras</button></div>"+
   "<div class='resultCrop'>"+esc(name)+"</div>"+
   seasonLines(c,ex,seasonChoice,b).map(function(s){return "<div class='resultMain'>"+esc(s)+"</div>";}).join("")+
-  (isTropics()?"<div class='resultLine'>🌴 Esta zona es cálida todo el año, así que buscamos el mejor día en todo el año, no solo en "+seasonName(seasonChoice)+".</div>":"")+
+  (seasonChoice==="other"?"<div class='resultLine'>Otra estación: buscamos en todo el año el momento de mejores condiciones.</div>":isTropics()?"<div class='resultLine'>🌴 Esta zona es cálida todo el año, así que buscamos el mejor día en todo el año, no solo en "+seasonName(seasonChoice)+".</div>":"")+
   (ok?"<div class='resultLine'>Rango guía: "+(b.lo===b.hi?fmt(b.lo):"del "+fmt(b.lo)+" al "+fmt(b.hi))+actLabel+"</div>"+
   "<div class='resultLine'>Con acolchado negro: alrededor del "+fmt(withM.doy)+""+actLabel+"</div>"+
   "<div class='resultLine'>Sin acolchado negro: alrededor del "+fmt(without.doy)+""+actLabel+"</div>"+
@@ -954,7 +961,7 @@ function calc(){
  if(ok&&rainWeek>35&&!wetLover)summaryBullets.push(rainReason);
  else summaryBullets.push("Lluvia: "+afterAct+", se esperan unos "+rainWeek+" mm en una semana, "+(rainWeek<15?"bastante poca. Ten cuidado con el riego.":rainWeek<=35?"moderada.":wetLover?"a "+name+" le gusta la humedad, pero evita lugares donde el agua se acumula.":"bastante. Planta en un lugar con buen drenaje."));
  if(ok&&ex.kind==="both")summaryBullets.push("La siembra es alrededor del "+fmt(datesFor(c,ex,b).seed)+", y plantar las plántulas es alrededor del "+fmt(datesFor(c,ex,b).seedling)+".");
- const seasonNote=isTropics()
+ const seasonNote=seasonChoice==="other"?"Sin limitarse a la plantación de primavera o de otoño, se buscó en todo el año el momento de mejores condiciones.":isTropics()
   ?"Esta zona es cálida todo el año, así que se buscó en todo el año y este momento tuvo el mejor equilibrio de temperatura y lluvia."
   :seasonChoice==="autumn"
   ?"Demasiado temprano hace calor; demasiado tarde, el frío frena el crecimiento."
@@ -974,9 +981,9 @@ function calc(){
  const src=usingFallback?"<br>(Datos estimados)":"<br>(Fuente: Open-Meteo)";
  const soilSrc=usingFallback?"<br>(Datos estimados)":(radSource.indexOf("Himawari")>=0?"<br>(Fuente: Open-Meteo; radiación del satélite Himawari, JMA/JAXA)":"<br>(Fuente: Open-Meteo)");
  const rows=[
-  ["Temperatura alrededor de la plantación (importancia de alrededor del 30%)"+src,name+", plantación de "+seasonName(seasonChoice)+" ("+tempAct+"), la temperatura adecuada es de unos "+tempC(c.t)+". "+tempWhen+" ("+(usingFallback?"estimación":"media de los últimos 5 años")+") la media es de unos "+tempC(r1(clim.mean[i]+mulchAdj))+(mulch?" (después del ajuste por acolchado negro)":"")+", mínima de unos "+tempC(r1(clim.min[i]))+". "+seedNote+(ok?"Por lo anterior, no hay problema.":"")],
+  ["Temperatura alrededor de la plantación (importancia de alrededor del 30%)"+src,name+", "+seasonPhrase()+" ("+tempAct+"), la temperatura adecuada es de unos "+tempC(c.t)+". "+tempWhen+" ("+(usingFallback?"estimación":"media de los últimos 5 años")+") la media es de unos "+tempC(r1(clim.mean[i]+mulchAdj))+(mulch?" (después del ajuste por acolchado negro)":"")+", mínima de unos "+tempC(r1(clim.min[i]))+". "+seedNote+(ok?"Por lo anterior, no hay problema.":"")],
   ["Heladas y frío después de brotar (importancia de alrededor del 25%)"+src,frostText+(ok?" Por lo anterior, no hay problema.":"")],
-  ["Temperatura del suelo, humedad del suelo y radiación (importancia de alrededor del 15%)"+soilSrc,(clim.soil0&&clim.rad)?"La temperatura adecuada del suelo para "+name+", plantación de "+seasonName(seasonChoice)+", es de unos "+tempC(c.t+1)+".<br>"+soilWhen+"<br>• Temperatura del suelo"+(mulch?" (después del ajuste por acolchado negro)":"")+": profundidad de 0-7 cm, unos "+tempC(r1(avg("soil0",i,7)+mulchAdj))+", 7-28 cm, unos "+tempC(r1(avg("soil7",i,7)+mulchAdj7))+"<br>"+(clim.moist0?"• Humedad del suelo: alrededor del "+Math.round(avg("moist0",i,7)*100)+"%":"• Humedad del suelo: no hay datos para esta zona, así que no se incluye en el cálculo.")+"<br>• "+radSource+": media diaria de unos "+r1(avg("rad",i,7))+" MJ/m² (el calor del sol; más calienta más el suelo)"+((ok&&!moistureUnavailable)?"<br>Por lo anterior, no hay problema.":""):"No se pudieron obtener los datos de temperatura del suelo, humedad del suelo y radiación, así que no se incluyen en el cálculo."],
+  ["Temperatura del suelo, humedad del suelo y radiación (importancia de alrededor del 15%)"+soilSrc,(clim.soil0&&clim.rad)?"La temperatura adecuada del suelo para "+name+", "+seasonPhrase()+", es de unos "+tempC(c.t+1)+".<br>"+soilWhen+"<br>• Temperatura del suelo"+(mulch?" (después del ajuste por acolchado negro)":"")+": profundidad de 0-7 cm, unos "+tempC(r1(avg("soil0",i,7)+mulchAdj))+", 7-28 cm, unos "+tempC(r1(avg("soil7",i,7)+mulchAdj7))+"<br>"+(clim.moist0?"• Humedad del suelo: alrededor del "+Math.round(avg("moist0",i,7)*100)+"%":"• Humedad del suelo: no hay datos para esta zona, así que no se incluye en el cálculo.")+"<br>• "+radSource+": media diaria de unos "+r1(avg("rad",i,7))+" MJ/m² (el calor del sol; más calienta más el suelo)"+((ok&&!moistureUnavailable)?"<br>Por lo anterior, no hay problema.":""):"No se pudieron obtener los datos de temperatura del suelo, humedad del suelo y radiación, así que no se incluyen en el cálculo."],
   ok?["Temperatura desde el mejor día de siembra/plantación hasta la cosecha (importancia de alrededor del 15%)"+src,"La temperatura adecuada alrededor de la cosecha es una temperatura media de "+tempC(c.hmin)+"-"+tempC(c.hmax)+", con un límite de temperatura alta de "+tempC(c.heat)+"<br>(demasiado calor causa marchitez y menor rendimiento, así que el mejor día se calcula para evitarlo).<br>• Temperatura media de los últimos 5 años desde el mejor día hasta la cosecha: unos "+tempC(r1(avg("mean",i,hi.offset+1)))+"<br>• Temperatura máxima media de los últimos 5 años desde el mejor día hasta la cosecha: unos "+tempC(r1(avg("max",i,hi.offset+1)))+"<br>• Temperatura media de los últimos 5 años en la semana alrededor de la cosecha: unos "+tempC(r1(avg("mean",h,7)))+", máxima de unos "+tempC(r1(avg("max",h,7)))+"<br>Por lo anterior, no hay problema."]
    :["Temperatura en la cosecha (importancia de alrededor del 15%)"+src,"La temperatura adecuada alrededor de la cosecha es una temperatura media de "+tempC(c.hmin)+"-"+tempC(c.hmax)+", con un límite de temperatura alta de "+tempC(c.heat)+"<br>• Temperatura media de los últimos 5 años en la semana alrededor de la cosecha: unos "+tempC(r1(avg("mean",h,7)))+", máxima de unos "+tempC(r1(avg("max",h,7)))],
   ["Lluvia, humedad, velocidad del viento y sol (importancia de alrededor del 5%)"+src,rainText],
@@ -1285,7 +1292,7 @@ function markSettingsDirty(){
 }
 sel.addEventListener("change",function(){
  const ex=EXTRA[sel.value],seasons=ex.alt?[ex.season,ex.alt.season]:[ex.season];
- if(seasons.indexOf(seasonChoice)<0){seasonChoice=ex.season;selectSeasonButton(seasonChoice);}
+ if(seasonChoice!=="other"&&seasons.indexOf(seasonChoice)<0){seasonChoice=ex.season;selectSeasonButton(seasonChoice);}
  markSettingsDirty();
 });
 document.querySelectorAll(".mulchBtn").forEach(function(btn){btn.addEventListener("click",function(){
