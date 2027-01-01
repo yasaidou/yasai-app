@@ -515,7 +515,7 @@ async function loadBuilding(){
  updateBuildingInfo();applyBuilding();calc();finishCalculationIfDone();
 }
 const sel=document.getElementById("crop");
-Object.keys(CROPS).forEach(function(n){const o=document.createElement("option");o.value=n;o.textContent=n;sel.appendChild(o);});
+Object.keys(CROPS).sort(function(a,b){return a.localeCompare(b,"es");}).forEach(function(n){const o=document.createElement("option");o.value=n;o.textContent=n;sel.appendChild(o);});
 sel.value="Patata";
 const MONTHS=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 function seasonName(v){return v==="other"?"otra estación":v==="spring"?"primavera":"otoño";}
@@ -901,7 +901,7 @@ function renderAllCrops(box,btn,mulch,sort){
   const early=earlyVals.length?Math.min.apply(null,earlyVals):999;
   return {name:name,doy:early,html:"<div class='allCrop'><div class='allCropName'>"+esc(name)+"</div>"+lines+"</div>"};
  });
- if(sort==="date")data.sort(function(a,b){return a.doy-b.doy;});
+ if(sort==="date")data.sort(function(a,b){return a.doy-b.doy;}); else data.sort(function(a,b){return a.name.localeCompare(b.name,"es");});
  box.innerHTML=
   "<div class='allCropsTitle'>Mejor día para todas las verduras ("+Object.keys(CROPS).length+" tipos)</div>"+
   "<p class='note' style='margin:0 0 6px'>"+esc(placeName||"Lugar elegido")+" • "+seasonPhrase()+" • Acolchado negro: "+(mulch?"uso":"no uso")+". "+(seasonChoice==="other"?"Las verduras con plantación de primavera y de otoño muestran ambas. En zonas cálidas todo el año, se buscó en todo el año.":"Las verduras sin la época elegida se muestran en la época que tienen.")+(seasonChoice!=="other"&&isTropics()?" 🌴 Esta zona es cálida todo el año, así que se buscó el mejor día en todo el año.":"")+"</p>"+

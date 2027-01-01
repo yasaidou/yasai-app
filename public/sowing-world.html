@@ -515,7 +515,7 @@ async function loadBuilding(){
  updateBuildingInfo();applyBuilding();calc();finishCalculationIfDone();
 }
 const sel=document.getElementById("crop");
-Object.keys(CROPS).forEach(function(n){const o=document.createElement("option");o.value=n;o.textContent=n;sel.appendChild(o);});
+Object.keys(CROPS).sort(function(a,b){return a.localeCompare(b,"en");}).forEach(function(n){const o=document.createElement("option");o.value=n;o.textContent=n;sel.appendChild(o);});
 sel.value="Potato";
 const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function fmt(doy){doy=((Math.round(doy)-1)%365+365)%365+1;const d=new Date(2025,0,doy);return MONTHS[d.getMonth()]+" "+d.getDate();}
@@ -900,7 +900,7 @@ function renderAllCrops(box,btn,mulch,sort){
   const early=earlyVals.length?Math.min.apply(null,earlyVals):999;
   return {name:name,doy:early,html:"<div class='allCrop'><div class='allCropName'>"+esc(name)+"</div>"+lines+"</div>"};
  });
- if(sort==="date")data.sort(function(a,b){return a.doy-b.doy;});
+ if(sort==="date")data.sort(function(a,b){return a.doy-b.doy;}); else data.sort(function(a,b){return a.name.localeCompare(b.name,"en");});
  box.innerHTML=
   "<div class='allCropsTitle'>Best day for all vegetables ("+Object.keys(CROPS).length+" kinds)</div>"+
   "<p class='note' style='margin:0 0 6px'>"+esc(placeName||"Chosen place")+" • "+seasonPhrase()+" • Black mulch: "+(mulch?"using":"not using")+" conditions. "+(seasonChoice==="other"?"Vegetables with both spring and autumn planting show both. In areas warm all year, the whole year was searched.":"Vegetables without the chosen season are shown in the season they have.")+(seasonChoice!=="other"&&isTropics()?" 🌴 This area is warm all year, so the whole year was searched for the best day.":"")+"</p>"+
