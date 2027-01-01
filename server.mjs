@@ -412,13 +412,21 @@ async function getClimate(params) {
       } catch (e) { console.error('climate cache read', e.message); }
     }
     const years = [2021, 2022, 2023, 2024, 2025];
-    const parts = await Promise.all(years.map(async y => {
+    // One year at a time: a 5-request burst from the shared server address
+    // can trip the weather source's limit even for a first-time visitor.
+    const parts = [];
+    for (const y of years) {
       const u = 'https://archive-api.open-meteo.com/v1/archive?latitude=' + glat + '&longitude=' + glon +
         '&start_date=' + y + '-01-01&end_date=' + y + '-12-31&daily=temperature_2m_mean,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,wind_speed_10m_mean,precipitation_sum,sunshine_duration,soil_temperature_0_to_7cm_mean,soil_temperature_7_to_28cm_mean,soil_moisture_0_to_7cm_mean,shortwave_radiation_sum&timezone=' + encodeURIComponent(tz) + '&elevation=nan';
-      const r = await fetch(u, { signal: AbortSignal.timeout(90000) });
-      if (!r.ok) { const e = new Error('climate http ' + r.status); e.status = r.status; throw e; }
-      return r.json();
-    }));
+      let part = null;
+      for (let attempt = 0; attempt < 2 && !part; attempt++) {
+        if (attempt) await new Promise(r => setTimeout(r, 2000));
+        const r = await fetch(u, { signal: AbortSignal.timeout(45000) });
+        if (r.ok) part = await r.json();
+        else if (attempt === 1 || (r.status !== 429 && r.status < 500)) { const e = new Error('climate http ' + r.status); e.status = r.status; throw e; }
+      }
+      parts.push(part);
+    }
     const j = parts[0];
     if (!j.daily || !j.daily.time) throw new Error('climate no data');
     parts.slice(1).forEach(part => Object.keys(j.daily).forEach(k => { j.daily[k] = j.daily[k].concat(part.daily[k]); }));
@@ -458,7 +466,7 @@ const server = http.createServer(async (req, res) => {
     res.end(data);
   } catch (error) {
     console.error(error);
-    sendJson(res, error.code === 'ENOENT' ? 404 : 400, { error: error.message || 'error' });
+    sendJson(res, error.code === 'ENOENT' ? 404 : (error.status || 400), { error: error.message || 'error' });
   }
 });
 
