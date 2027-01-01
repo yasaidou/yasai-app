@@ -217,12 +217,13 @@ const EXTRA={
 const ML=[31,28,31,30,31,30,31,31,30,31,30,31];
 let lat=null, lon=null, elev=null, gridElev=null, gridLat=null, gridLon=null, gridPlaceName="", elevAdj=0, elevOk=false, placeName="";
 let clim=null, climRaw=null, gridInfo="", radSource="日射量";
-let dataWarnings=[], usingFallback=false, moistureUnavailable=false, placeToken=0, placeLoading=false, climateUnavailable=false;
+let dataWarnings=[], usingFallback=false, moistureUnavailable=false, placeToken=0, placeLoading=false, climateUnavailable=false, climateRateLimited=false;
 let climateTick=null, climateTickToken=0, climateStarted=0;
 let placeLoadStarted=0, climateCooldownUntil=0, climate429Count=0, climatePct=0;
 function noteClimate429(){climate429Count++;climateCooldownUntil=Date.now()+(climate429Count>=2?300000:60000);}
 function nearestClimateCache(){let best=null,bd=0.15;climateCache.forEach(function(v,k){const p=k.split(",");const dy=parseFloat(p[0])-lat,dx=(parseFloat(p[1])-lon)*Math.cos(lat*Math.PI/180);const d=Math.sqrt(dx*dx+dy*dy);if(d<bd){bd=d;best=v;}});return best;}
 const CLIMATE_LIMIT_MESSAGE="短時間に何回も調べると気象情報の取得上限に達して、計算できないことがあります。5分待ってもだめな場合は、12時間以上あけてから押してください。";
+const CLIMATE_FAIL_MESSAGE="気候データを取得できませんでした。通信の調子かもしれません。1分くらい待ってから、「最適日を計算する」ボタンをもう一度押してください。";
 // 海老名付近の目安は、海老名から約50km以内の場所でだけ使う。遠い場所（硫黄島など）では使わない
 function fallbackAllowed(){if(lat==null||lon==null)return false;const dy=(lat-35.45)*111,dx=(lon-139.39)*111*Math.cos(lat*Math.PI/180);return Math.sqrt(dx*dx+dy*dy)<=50;}
 // 地図を何回も押した時に通信が詰まらないよう、最後のタップだけ取得し、古い通信は止める
@@ -270,7 +271,7 @@ function startClimateProgress(token){
   if(sec>=45)extra="<br><span style='font-size:20px;color:#444'>通信に時間がかかっています。「最適日を計算する」ボタンをもう一度押すと、調べ直します。</span>";
   else if(sec>=30)extra="<br><span style='font-size:20px;color:#444'>通信に時間がかかっています。もう少しお待ちください。</span>";
   else if(sec>=15)extra="<br><span style='font-size:20px;color:#444'>少し時間がかかっています。そのままお待ちください。</span>";
-  document.getElementById("result").innerHTML="過去5年の気候を調べています…<br><span style='font-size:20px;color:#444'>（"+sec+"秒経過）<br><span style='font-size:24px;font-weight:bold;color:#2e6b2e'>情報の取得率 "+Math.max(climatePct,Math.min(95,Math.floor(sec/60*95)))+"％</span><br>短時間に何回も調べると気象情報の取得上限に達して、計算できないことがあります。5分待ってもだめな場合は、12時間以上あけてから押してください。</span>"+extra;
+  document.getElementById("result").innerHTML="過去5年の気候を調べています…<br><span style='font-size:20px;color:#444'>（"+sec+"秒経過）<br><span style='font-size:24px;font-weight:bold;color:#2e6b2e'>情報の取得率 "+Math.max(climatePct,Math.min(95,Math.floor(sec/60*95)))+"％</span></span>"+extra;
  };
  show();
  climateTick=setInterval(show,1000);
@@ -1098,10 +1099,11 @@ async function fetchClimateYears(signal){
   // Server cache unavailable: fetch directly, progress by completed years.
   climatePct=0;
   const years=[2021,2022,2023,2024,2025];let done=0;
-  const parts=await Promise.all(years.map(async function(y){
+  const parts=[];
+  for(const y of years){
    const u="https://archive-api.open-meteo.com/v1/archive?latitude="+lat+"&longitude="+lon+"&start_date="+y+"-01-01&end_date="+y+"-12-31&daily=temperature_2m_mean,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,wind_speed_10m_mean,precipitation_sum,sunshine_duration,soil_temperature_0_to_7cm_mean,soil_temperature_7_to_28cm_mean,soil_moisture_0_to_7cm_mean,shortwave_radiation_sum&timezone=Asia%2FTokyo&elevation=nan";
-   const part=await fetchJson(u,signal,60000);done++;climatePct=Math.round(done/years.length*100);return part;
-  }));
+   const part=await fetchJson(u,signal,45000);done++;climatePct=Math.round(done/years.length*100);parts.push(part);
+  }
   const j=parts[0];
   parts.slice(1).forEach(function(part){Object.keys(j.daily).forEach(function(k){j.daily[k]=j.daily[k].concat(part.daily[k]);});});
   return j;
@@ -1130,6 +1132,7 @@ async function loadClimate(token,signal){
    if(signal&&satCtrl)signal.addEventListener("abort",function(){satCtrl.abort();});
    const satSignal=satCtrl?satCtrl.signal:signal;
    const satPromise=(async function(){
+    if(lon<70)return null; // ひまわりの範囲外（ワシントンDCなど）では待たずに他の日射量を使う
     for(let attempt=0;attempt<2;attempt++){
      try{
       const sj=await fetchJson(satUrl,satSignal,12000);
@@ -1164,7 +1167,7 @@ async function loadClimate(token,signal){
   await reverseGridPlace(token,signal);
   if(token!==placeToken)return;
   const satOk=!!(sat&&sat.time.length===j.daily.time.length);
-  usingFallback=false;climateUnavailable=false;climate429Count=0;
+  usingFallback=false;climateUnavailable=false;climateRateLimited=false;climate429Count=0;
   gridElev=(j.elevation!=null)?j.elevation:null;
   elevAdj=(elevOk&&gridElev!=null)?(gridElev-elev)*0.0065:0;
   const missing=buildClim(j.daily,satOk?sat:null);
@@ -1174,6 +1177,7 @@ async function loadClimate(token,signal){
  }catch(e){
   if(token!==placeToken||e.name==="AbortError")return;
   if(e.status===429&&Date.now()>=climateCooldownUntil)noteClimate429();
+  climateRateLimited=(e.status===429);
   gridElev=null;gridLat=null;gridLon=null;gridPlaceName="";elevAdj=0;
   if(!fallbackAllowed()){
    // 遠い場所では海老名の目安で計算しない。最適日は出さず、案内文だけ出す
@@ -1190,7 +1194,7 @@ async function loadClimate(token,signal){
  stopClimateProgress();
  placeLoading=false;
  updateWarnings();
- if(climateUnavailable){clearResultDisplay();document.getElementById("result").textContent=CLIMATE_LIMIT_MESSAGE;}else if(!calc()){activeCalcVersion=settingsVersion;if(!calc())document.getElementById("result").textContent="計算できませんでした。1分から5分くらい待ってから、「最適日を計算する」ボタンをもう一度押してください。";}
+ if(climateUnavailable){clearResultDisplay();document.getElementById("result").textContent=climateRateLimited?CLIMATE_LIMIT_MESSAGE:CLIMATE_FAIL_MESSAGE;}else if(!calc()){activeCalcVersion=settingsVersion;if(!calc())document.getElementById("result").textContent="計算できませんでした。1分から5分くらい待ってから、「最適日を計算する」ボタンをもう一度押してください。";}
  finishCalculationIfDone();
 }
 async function runPlace(token,signal){
@@ -1342,7 +1346,7 @@ function startCalculation(){
   return;
  }
  calculationRequested=true;activeCalcVersion=settingsVersion;
- document.getElementById("result").textContent="調べています…ふつう5〜15秒くらいです。短時間に何回も調べると気象情報の取得上限に達して、計算できないことがあります。5分待ってもだめな場合は、12時間以上あけてから押してください。";
+ document.getElementById("result").textContent="調べています…ふつう5〜15秒くらいです。";
  if(placeLoading&&Date.now()-placeLoadStarted<=45000){
   startClimateProgress(placeToken);
  }else if(!clim||usingFallback||placeLoading){
