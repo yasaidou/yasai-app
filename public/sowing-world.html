@@ -296,6 +296,7 @@ let building={status:"ok",count:null,coverage:null,level:1,adjMean:0.3,adjMin:0.
 let buildingToken=0;
 let buildingChoice="1";
 let seasonChoice="spring";
+let primarySeasonChoice=null;
 let mulchChoice="no";
 let hasCalculated=false, calcDirty=false, calcButtonMode="calc";
 let settingsVersion=0, activeCalcVersion=-1, calculationRequested=false;
@@ -646,8 +647,8 @@ function penaltyParts(c,doy,mulch){
 }
 function isTropics(){return lat!=null&&Math.abs(lat)<23.5;}
 function baseWin(c){if(lat==null||lat>=0)return c.win;return [((c.win[0]+5)%12)+1,((c.win[1]+5)%12)+1];}
-function shiftedWin(c){
- if(seasonChoice==="other"||isTropics())return [1,12]; // Other season searches the whole year
+function shiftedWin(c,forceSeason){
+ if(!forceSeason&&(seasonChoice==="other"||isTropics()))return [1,12]; // Other season searches the whole year
  const bw=baseWin(c);if(lat==null)return bw;
  // Search window follows local climate, not Japan's calendar (estimate):
  // higher latitude / higher elevation = seasons come later in spring, earlier in autumn.
@@ -664,8 +665,8 @@ function shiftedWin(c){
  return [st,en];
 }
 function winRange(win){const start=ML.slice(0,win[0]-1).reduce(function(a,b){return a+b;},0)+1;let end=ML.slice(0,win[1]).reduce(function(a,b){return a+b;},0);if(end<start)end+=365;return [start,end];}
-function bestDate(c,mulch){
- const wr=winRange(shiftedWin(c)),start=wr[0],end=wr[1];
+function bestDate(c,mulch,forceSeason){
+ const wr=winRange(shiftedWin(c,forceSeason)),start=wr[0],end=wr[1];
  let best=start,bs=-1e9;
  for(let d=start;d<=end;d++){const s=score(c,d,mulch);if(s>bs){bs=s;best=d;}}
  let lo=best,hi=best;
@@ -701,7 +702,21 @@ function chooseSeasonCrop(baseC,ex,mulch){
  if(viable(altC,b2)&&(!viable(baseC,b1)||b2.score>b1.score))return altC;
  return baseC;
 }
-function seasonPhrase(){return seasonChoice==="other"?"other-season planting":seasonChoice+" planting";}
+function seasonPhrase(){const s=primarySeasonChoice||seasonChoice;return s==="other"?"other-season planting":s+" planting";}
+function otherSeasonEntries(baseC,ex,mulch){
+ // Other season outside the tropics: show BOTH spring and autumn planting
+ // (each searched in its own season window) when the crop has both.
+ // In the tropics the whole-year search + second peak stays as before.
+ if(seasonChoice!=="other"||isTropics()||!ex.alt)return null;
+ const altC=Object.assign({},baseC,ex.alt);
+ const entries=[{label:ex.season,c:baseC},{label:ex.alt.season,c:altC}];
+ entries.sort(function(a,b){return (a.label==="spring"?0:1)-(b.label==="spring"?0:1);});
+ entries.forEach(function(e){e.b=bestDate(e.c,mulch,e.label);e.ok=viable(e.c,e.b);});
+ return entries;
+}
+function primaryEntry(entries){
+ return entries.slice().sort(function(a,b){return ((b.ok?1:0)-(a.ok?1:0))||(b.b.score-a.b.score);})[0];
+}
 function datesFor(c,ex,b){
  if(ex.kind==="both"&&ex.base==="seed")return {seed:b.doy,seedling:b.doy+ex.nursery};
  if(ex.kind==="both")return {seed:b.doy-ex.nursery,seedling:b.doy};
@@ -720,13 +735,13 @@ function seasonLabel(c,label,b){
  return label==="other"?"Other season":label==="spring"?"Spring planting":"Autumn planting";
 }
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
-function seasonLines(c,ex,label,b){
+function seasonLines(c,ex,label,b,noSecond){
  if(!viable(c,b))return [seasonLabel(c,label,b)+" is difficult in this area"];
  const d=datesFor(c,ex,b),lines=[],head=seasonLabel(c,label,b)+": ";
  if(d.seed!=null)lines.push(head+"Sowing ➡ best day is around "+fmt(d.seed)+"");
  if(d.seedling!=null)lines.push(head+"Planting seedlings ➡ best day is around "+fmt(d.seedling)+"");
  if(d.plant!=null)lines.push(head+c.act+" ➡ best day is around "+fmt(d.plant)+"");
- const sp=secondPeak(c,mulchChoice==="yes",b);
+ const sp=noSecond?null:secondPeak(c,mulchChoice==="yes",b);
  if(sp){const sd=datesFor(c,ex,sp);
   if(sd.seed!=null)lines.push("🌱 Another good time in the year (guide): sowing around "+fmt(sd.seed));
   if(sd.seedling!=null)lines.push("🌱 Another good time in the year (guide): planting seedlings around "+fmt(sd.seedling));
@@ -869,20 +884,26 @@ function showAllCrops(){
 }
 let allCropsSort="name";
 function renderAllCrops(box,btn,mulch,sort){
+ primarySeasonChoice=null;
  allCropsSort=sort;
  const data=Object.keys(CROPS).map(function(name){
   const baseC=CROPS[name],ex=EXTRA[name];
   const seasons=ex.alt?[ex.season,ex.alt.season]:[ex.season];
   const label=seasonChoice==="other"?"other":(seasons.indexOf(seasonChoice)>=0?seasonChoice:ex.season);
-  const c=seasonChoice==="other"?chooseSeasonCrop(baseC,ex,mulch):((ex.alt&&label===ex.alt.season)?Object.assign({},baseC,ex.alt):baseC);
-  const b=bestDate(c,mulch);
-  const lines=seasonLines(c,ex,label,b).map(function(s){return "<div class='allCropLine'>"+esc(s)+"</div>";}).join("");
-  const dd=datesFor(c,ex,b);const early=Math.min.apply(null,Object.keys(dd).map(function(k){return ((dd[k]-1)%365+365)%365+1;}));return {name:name,doy:viable(c,b)?early:999,html:"<div class='allCrop'><div class='allCropName'>"+esc(name)+"</div>"+lines+"</div>"};
+  const entries=otherSeasonEntries(baseC,ex,mulch);
+  const prim=entries?primaryEntry(entries):null;
+  const c=prim?prim.c:(seasonChoice==="other"?chooseSeasonCrop(baseC,ex,mulch):((ex.alt&&label===ex.alt.season)?Object.assign({},baseC,ex.alt):baseC));
+  const b=prim?prim.b:bestDate(c,mulch);
+  const lineArr=entries?entries.flatMap(function(e){return seasonLines(e.c,ex,e.label,e.b,true);}):seasonLines(c,ex,label,b);
+  const lines=lineArr.map(function(s){return "<div class='allCropLine'>"+esc(s)+"</div>";}).join("");
+  const earlyVals=(entries?entries.filter(function(e){return e.ok;}):(viable(c,b)?[{c:c,b:b}]:[])).flatMap(function(e){const dd=datesFor(e.c,ex,e.b);return Object.keys(dd).map(function(k){return ((dd[k]-1)%365+365)%365+1;});});
+  const early=earlyVals.length?Math.min.apply(null,earlyVals):999;
+  return {name:name,doy:early,html:"<div class='allCrop'><div class='allCropName'>"+esc(name)+"</div>"+lines+"</div>"};
  });
  if(sort==="date")data.sort(function(a,b){return a.doy-b.doy;});
  box.innerHTML=
   "<div class='allCropsTitle'>Best day for all vegetables ("+Object.keys(CROPS).length+" kinds)</div>"+
-  "<p class='note' style='margin:0 0 6px'>"+esc(placeName||"Chosen place")+" • "+seasonPhrase()+" • Black mulch: "+(mulch?"using":"not using")+" conditions. "+(seasonChoice==="other"?"The whole year was searched.":"Vegetables without the chosen season are shown in the season they have.")+(seasonChoice!=="other"&&isTropics()?" 🌴 This area is warm all year, so the whole year was searched for the best day.":"")+"</p>"+
+  "<p class='note' style='margin:0 0 6px'>"+esc(placeName||"Chosen place")+" • "+seasonPhrase()+" • Black mulch: "+(mulch?"using":"not using")+" conditions. "+(seasonChoice==="other"?"Vegetables with both spring and autumn planting show both. In areas warm all year, the whole year was searched.":"Vegetables without the chosen season are shown in the season they have.")+(seasonChoice!=="other"&&isTropics()?" 🌴 This area is warm all year, so the whole year was searched for the best day.":"")+"</p>"+
   "<button type='button' class='sortBtn"+(sort==="name"?" on":"")+"' id='sortNameBtn'>Name order</button>"+
   "<button type='button' class='sortBtn"+(sort==="date"?" on":"")+"' id='sortDateBtn'>Planting date order</button>"+
   data.map(function(x){return x.html;}).join("");
@@ -898,8 +919,12 @@ function calc(){
  const seasons=ex.alt?[ex.season,ex.alt.season]:[ex.season];
  if(seasonChoice!=="other"&&seasons.indexOf(seasonChoice)<0){seasonChoice=ex.season;selectSeasonButton(seasonChoice);}
  const isAlt=!!ex.alt&&seasonChoice===ex.alt.season;
- const c=seasonChoice==="other"?chooseSeasonCrop(baseC,ex,mulch):(isAlt?Object.assign({},baseC,ex.alt):baseC);
- const b=bestDate(c,mulch), withM=bestDate(c,true), without=bestDate(c,false);
+ const entries=otherSeasonEntries(baseC,ex,mulch);
+ const prim=entries?primaryEntry(entries):null;
+ primarySeasonChoice=prim?prim.label:null;
+ const c=prim?prim.c:(seasonChoice==="other"?chooseSeasonCrop(baseC,ex,mulch):(isAlt?Object.assign({},baseC,ex.alt):baseC));
+ const b=prim?prim.b:bestDate(c,mulch), withM=bestDate(c,true,prim?prim.label:null), without=bestDate(c,false,prim?prim.label:null);
+ const detailPrefix=entries?seasonLabel(c,prim.label,b)+" — ":"";
  const i=b.doy-1,hi=harvestInfo(c,i,mulch),h=i+hi.offset,hdoy=((h%365)+365)%365+1;
  const ok=viable(c,b);
  const mulchAdj=mulch?1.2:0, mulchAdj7=mulch?0.6:0;
@@ -926,12 +951,12 @@ function calc(){
  document.getElementById("result").innerHTML=
   "<div class='resultPlace'>"+esc(placeName||"Chosen place")+"<br> ("+elevText()+") <br><button type='button' id='allCropsBtn' class='allCropsBtn' aria-expanded='false'>See the best day for all vegetables</button></div>"+
   "<div class='resultCrop'>"+esc(name)+"</div>"+
-  seasonLines(c,ex,seasonChoice,b).map(function(s){return "<div class='resultMain'>"+esc(s)+"</div>";}).join("")+
-  (seasonChoice==="other"?"<div class='resultLine'>Other season: we searched the whole year for the best-condition time.</div>":isTropics()?"<div class='resultLine'>🌴 This area is warm all year, so we searched the whole year for the best day, not only "+seasonChoice+".</div>":"")+
-  (ok?"<div class='resultLine'>Guide range: "+(b.lo===b.hi?fmt(b.lo):fmt(b.lo)+"-"+fmt(b.hi))+actLabel+"</div>"+
-  "<div class='resultLine'>With black mulch: around "+fmt(withM.doy)+""+actLabel+"</div>"+
-  "<div class='resultLine'>Without black mulch: around "+fmt(without.doy)+""+actLabel+"</div>"+
-  "<div class='resultLine'>Expected harvest: about "+hi.offset+" days later, around "+fmt(hdoy)+"</div>"
+  (entries?entries.flatMap(function(e){return seasonLines(e.c,ex,e.label,e.b,true);}):seasonLines(c,ex,seasonChoice,b)).map(function(s){return "<div class='resultMain'>"+esc(s)+"</div>";}).join("")+
+  (seasonChoice==="other"?"<div class='resultLine'>"+(entries?"Other season: both spring planting and autumn planting are shown.":"Other season: we searched the whole year for the best-condition time.")+"</div>":isTropics()?"<div class='resultLine'>🌴 This area is warm all year, so we searched the whole year for the best day, not only "+seasonChoice+".</div>":"")+
+  (ok?"<div class='resultLine'>"+detailPrefix+"Guide range: "+(b.lo===b.hi?fmt(b.lo):fmt(b.lo)+"-"+fmt(b.hi))+actLabel+"</div>"+
+  "<div class='resultLine'>"+detailPrefix+"With black mulch: around "+fmt(withM.doy)+""+actLabel+"</div>"+
+  "<div class='resultLine'>"+detailPrefix+"Without black mulch: around "+fmt(without.doy)+""+actLabel+"</div>"+
+  "<div class='resultLine'>"+detailPrefix+"Expected harvest: about "+hi.offset+" days later, around "+fmt(hdoy)+"</div>"
   :"");
  // 全野菜リストの箱は、結果欄への文字代入（調べています…等）で消えていることがある。無い時は作り直す（消えたままだとここで止まり、要約・詳細が出なくなる）
  let acBox=document.getElementById("allCrops");
@@ -960,7 +985,7 @@ function calc(){
  if(ok&&rainWeek>35&&!wetLover)summaryBullets.push(rainReason);
  else summaryBullets.push("Rainfall: "+afterAct+", expected about "+rainWeek+" mm in one week, "+(rainWeek<15?"rather little. Take care with watering.":rainWeek<=35?"moderate.":wetLover?name+" likes moisture, but avoid places where water pools.":"rather a lot. Please plant in a well-drained place."));
  if(ok&&ex.kind==="both")summaryBullets.push("Sowing is around "+fmt(datesFor(c,ex,b).seed)+", and planting seedlings is around "+fmt(datesFor(c,ex,b).seedling)+".");
- const seasonNote=seasonChoice==="other"?"Not limited to spring or autumn planting, the whole year was searched for the best-condition time.":isTropics()
+ const seasonNote=entries?"Both spring planting and autumn planting are shown above. The summary and details below are for "+prim.label+" planting, the better-condition one.":seasonChoice==="other"?"Not limited to spring or autumn planting, the whole year was searched for the best-condition time.":isTropics()
   ?"This area is warm all year, so the whole year was searched and this time had the best balance of temperature and rain."
   :seasonChoice==="autumn"
   ?"Too early is hot; too late, and cold slows growth."
