@@ -82,8 +82,9 @@ th{background:#eef6e8}
 #sowingWardRow select{width:100%;margin:0;font-size:20px}
 #weatherAdvice:empty{display:none}
 .warn{display:none;background:#fff3cd;border:2px solid #e0a800;color:#664d03;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:18px;font-weight:bold;line-height:1.6}
+.backTopBtn{display:inline-block;background:#eee2c8;color:#3d2f1d;font:inherit;font-weight:700;border:0;border-radius:14px;padding:13px 16px;min-height:52px;box-sizing:border-box;text-decoration:none;line-height:1.3}
 </style></head><body><main>
-<p><a href="index.html">← トップへもどる</a></p><div style="text-align:right;margin-bottom:8px"><a href="sowing-world.html">English →</a> <a href="sowing-es.html">Español →</a></div>
+<p><a class="backTopBtn" href="index.html">トップへもどる</a></p><div style="text-align:right;margin-bottom:8px"><a href="sowing-world.html">English →</a> <a href="sowing-es.html">Español →</a></div>
 <h1 style="margin-bottom:2px">あなたの畑の種まき日</h1>
 <p style="text-align:center;font-size:17px;color:#2e6b2e;margin:0 0 10px">〜畑の標高も建物の多さも考えて計算します！〜</p>
 <img src="sowing-myu.jpg" alt="作業服の親子が畑で種をまいている様子" style="width:100%;height:auto;border-radius:12px;margin:4px 0 0;display:block">
@@ -128,7 +129,7 @@ th{background:#eef6e8}
 <div id="cropData"></div>
 </div>
 <p class="note">※近年の気候変動を考え、30年平均ではなく直近5年（2021〜2025年）のデータを用いています。ただし5年は年の変動の影響を受けやすく、結果は目安です。気温・地温・土の水分は、「詳細を見る」ボタンを押して表示される「標高」欄に記載の気象データの場所を中心とする広い範囲の平均で、選択した畑の実測値とは異なる場合があります。日射量は衛星の観測（約5kmの格子）から求めた値です。</p>
-<p><a href="index.html">← トップへもどる</a></p>
+<p><a class="backTopBtn" href="index.html">トップへもどる</a></p>
 </main>
 <script>
 // 野菜ごとの一般的な目安（基準日は持たない。日付は気候データから計算する）
@@ -1421,4 +1422,4 @@ loadBuilding();
 </script><script>
 document.getElementById("buildingHelpBtn").addEventListener("click",function(){var h=document.getElementById("buildingHelp");h.hidden=!h.hidden;this.setAttribute("aria-expanded",String(!h.hidden));});
 </script>
-<p><a href="sowing-prototype.html">試作ページ</a></p><p id="sowingVisitCount" style="text-align:center;margin:10px 0 2px;font-size:11px;line-height:1.2"></p><script>(async()=>{try{let deviceId=localStorage.getItem("yasai-device-id");if(!deviceId){deviceId=crypto.randomUUID();localStorage.setItem("yasai-device-id",deviceId)}const r=await fetch("/api/visit",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({deviceId,page:"sowing"})});const d=await r.json();const el=document.getElementById("sowingVisitCount");if(el&&d&&typeof d.total==="number")el.textContent=`Visitors today: ${d.today} / Total: ${d.total}`;}catch(e){}})();</script></body></html>
+<p><a href="sowing-prototype.html">試作ページ</a></p><div style="text-align:center;margin:14px 0 2px"><button type="button" id="sowingAboutBtn" aria-expanded="false" style="font-size:15px;padding:8px 18px">このサイトについて</button></div><section id="sowingAbout" hidden style="max-width:720px;margin:10px auto;padding:16px;background:#fffdf4;border:2px solid #d8cfae;border-radius:14px;text-align:left"><h2 style="margin-top:0">このサイトについて</h2><p>運営：座間こまめ（神奈川県座間市で家庭菜園をしています）</p><p>2026年、じゃがいもの栽培に失敗しました。「天気のせい？育て方？ご近所はどうだったの？」と思ったのが、このサイトを作ったきっかけです。</p><p>会社ではなく、個人が趣味で運営しています。登録はいりません。投稿されるのは地域と結果だけで、住所や本名は出ません。ピンの位置も、地域のおおよその場所です。</p><p>ご近所から世界まで、豊作や不作の情報を分かち合うことで、心身のみならず収穫も豊かになり、世界が平和へと近づく一歩と信じています。</p><p>ご意見や投稿の削除のご相談は、<a href="index.html" onclick="try{localStorage.setItem('yasai-page','board')}catch(e){}">畑のおしゃべり広場</a>へどうぞ。</p></section><script>document.getElementById("sowingAboutBtn").addEventListener("click",function(){var a=document.getElementById("sowingAbout");a.hidden=!a.hidden;this.setAttribute("aria-expanded",String(!a.hidden));if(!a.hidden)a.scrollIntoView({behavior:"smooth"});});</script><p id="sowingVisitCount" style="text-align:center;margin:10px 0 2px;font-size:11px;line-height:1.2"></p><script>(async()=>{try{let deviceId=localStorage.getItem("yasai-device-id");if(!deviceId){deviceId=crypto.randomUUID();localStorage.setItem("yasai-device-id",deviceId)}const r=await fetch("/api/visit",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({deviceId,page:"sowing"})});const d=await r.json();const el=document.getElementById("sowingVisitCount");if(el&&d&&typeof d.total==="number")el.textContent=`Visitors today: ${d.today} / Total: ${d.total}`;}catch(e){}})();</script></body></html>

@@ -83,9 +83,10 @@ th{background:#eef6e8}
 #sowingWardRow select{width:100%;margin:0;font-size:20px}
 #weatherAdvice:empty{display:none}
 .warn{display:none;background:#fff3cd;border:2px solid #e0a800;color:#664d03;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:18px;font-weight:bold;line-height:1.6}
+.backTopBtn{display:inline-block;background:#eee2c8;color:#3d2f1d;font:inherit;font-weight:700;border:0;border-radius:14px;padding:13px 16px;min-height:52px;box-sizing:border-box;text-decoration:none;line-height:1.3}
 </style></head><body><main>
 <div style="text-align:right;margin-bottom:8px"><a href="sowing-es.html">Español →</a> <a href="sowing.html">Japanese →</a></div>
-<p><a href="world.html">← Back to top</a></p>
+<p><a class="backTopBtn" href="world.html">Back to top</a></p>
 <h1 style="margin-bottom:2px">Your Garden's Sowing Day</h1>
 <p style="text-align:center;font-size:17px;color:#2e6b2e;margin:0 0 10px">~ We calculate, considering elevation and how built-up the area is! ~</p>
 <img src="sowing-myu.jpg" alt="A parent and child in work clothes sowing seeds in a garden" style="width:100%;height:auto;border-radius:12px;margin:4px 0 0;display:block">
@@ -123,7 +124,7 @@ The adjustment is an estimate. You can change it with the buttons by your own ju
 <div id="cropData"></div>
 </div>
 <p class="note">* Because of recent climate change, we use data for the most recent 5 years (2021-2025), not a 30-year average. Five years is easily affected by year-to-year variation, so the result is a guide. Temperature, soil temperature and soil moisture are averages over a wide area centred on the weather-data place written in the "Elevation" section shown by pressing the "See details" button, and may differ from measurements at the garden you selected. Radiation is from satellite observation where a satellite covers the area; elsewhere, other radiation data is used and labelled as such.</p>
-<p><a href="world.html">← Back to top</a></p>
+<p><a class="backTopBtn" href="world.html">Back to top</a></p>
 </main>
 <script>
 const CROPS={
@@ -1380,4 +1381,4 @@ loadBuilding();
 </script><script>
 document.getElementById("buildingHelpBtn").addEventListener("click",function(){var h=document.getElementById("buildingHelp");h.hidden=!h.hidden;this.setAttribute("aria-expanded",String(!h.hidden));});
 </script>
-<p id="sowingVisitCount" style="text-align:center;margin:10px 0 2px;font-size:11px;line-height:1.2"></p><script>(async()=>{try{let deviceId=localStorage.getItem("yasai-device-id");if(!deviceId){deviceId=crypto.randomUUID();localStorage.setItem("yasai-device-id",deviceId)}const r=await fetch("/api/visit",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({deviceId,page:"sowing"})});const d=await r.json();const el=document.getElementById("sowingVisitCount");if(el&&d&&typeof d.total==="number")el.textContent=`Visitors today: ${d.today} / Total: ${d.total}`;}catch(e){}})();</script></body></html>
+<div style="text-align:center;margin:14px 0 2px"><button type="button" id="sowingAboutBtn" aria-expanded="false" style="font-size:15px;padding:8px 18px">About this site</button></div><section id="sowingAbout" hidden style="max-width:720px;margin:10px auto;padding:16px;background:#fffdf4;border:2px solid #d8cfae;border-radius:14px;text-align:left"><h2 style="margin-top:0">About this site</h2><p>Run by: Zama Komame, a home gardener in Zama City, Kanagawa, Japan.</p><p>In 2026, my potato crop failed. I wondered: was it the weather, or how I grew them? And how did the neighbours do? That is how this site began.</p><p>This is a personal hobby site, not a company. No registration is needed. Posts show only the area and the result — never your address or real name. Pin positions are approximate.</p><p>I believe that sharing good and poor harvests, from the neighbourhood to the whole world, enriches body, mind and harvest alike, and is one step toward a more peaceful world.</p><p>For comments or post-deletion requests, please use the <a href="world.html" onclick="try{localStorage.setItem('yasai-page-world','board')}catch(e){}">Growers' Chat Board</a>.</p></section><script>document.getElementById("sowingAboutBtn").addEventListener("click",function(){var a=document.getElementById("sowingAbout");a.hidden=!a.hidden;this.setAttribute("aria-expanded",String(!a.hidden));if(!a.hidden)a.scrollIntoView({behavior:"smooth"});});</script><p id="sowingVisitCount" style="text-align:center;margin:10px 0 2px;font-size:11px;line-height:1.2"></p><script>(async()=>{try{let deviceId=localStorage.getItem("yasai-device-id");if(!deviceId){deviceId=crypto.randomUUID();localStorage.setItem("yasai-device-id",deviceId)}const r=await fetch("/api/visit",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({deviceId,page:"sowing"})});const d=await r.json();const el=document.getElementById("sowingVisitCount");if(el&&d&&typeof d.total==="number")el.textContent=`Visitors today: ${d.today} / Total: ${d.total}`;}catch(e){}})();</script></body></html>
